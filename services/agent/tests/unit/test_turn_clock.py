@@ -18,11 +18,13 @@ TURN_PATH = [
     *sorted((SRC / "tools").glob("*.py")),
 ]
 # (module, function): the lease statements, which no prompt or rule reads back; the helper
-# that writes the clock's stamp; and the policy's production fallback to the database clock.
+# that writes the clock's stamp; and a production fallback to the database clock, bounding a
+# windowed read under a held lease or lock, never fed to a prompt or stored content.
 ALLOWED = {
     ("turns.py", "take_lease"),
     ("turns.py", "renew_lease"),
     ("proposal.py", "load_proposal_inputs"),
+    ("start.py", "start_turn"),  # ADR-031 Part 4: bounds the limit-count queries, lease held
 }
 SQL_CLOCK_FUNCTIONS = {"now", "current_timestamp", "current_date", "localtimestamp"}
 CLOCK_TEXT = ("now()", "current_timestamp", "current_date", "localtimestamp")

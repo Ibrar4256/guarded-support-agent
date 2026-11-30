@@ -1,7 +1,7 @@
 """Reading typed settings from the environment. Every reader names the variable in its error,
 so a refused startup says exactly what to fix."""
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from datetime import timedelta
 from typing import Any
 
@@ -30,6 +30,26 @@ def count(environ: Mapping[str, str], name: str, error: type[Exception]) -> int:
         return int(raw)
     except ValueError as exc:
         raise error(f"{name} must be a whole number, got {raw!r}") from exc
+
+
+def provider_tokens(
+    environ: Mapping[str, str], name: str, error: type[Exception], providers: Iterable[str]
+) -> dict[str, int]:
+    """``provider:tokens,...``: known providers, each at most once, tokens a non-negative
+    integer."""
+    known = set(providers)
+    found: dict[str, int] = {}
+    raw = required(environ, name, error)
+    for item in raw.split(","):
+        provider, sep, tokens = item.strip().partition(":")
+        if not sep or provider not in known:
+            raise error(f"{name}: {item.strip()!r} is not known_provider:tokens")
+        if provider in found:
+            raise error(f"{name}: {provider} is listed twice")
+        if not tokens.isdigit():
+            raise error(f"{name}: {provider}'s tokens must be a whole number")
+        found[provider] = int(tokens)
+    return found
 
 
 def db_connect_args(environ: Mapping[str, str], error: type[Exception]) -> dict[str, Any]:

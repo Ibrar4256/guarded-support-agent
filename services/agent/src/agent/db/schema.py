@@ -111,6 +111,7 @@ conversations = Table(
     timestamp("turn_expires_at"),
     created_at(),
 )
+Index("ix_conversations_user_id", conversations.c.user_id)
 
 runs = Table(
     "runs",

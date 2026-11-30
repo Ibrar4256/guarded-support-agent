@@ -1732,3 +1732,50 @@ when the inputs are fixed and replay is exact, pin the outputs. And a gate is on
 the branch it protects can't be pushed to around it.
 
 **Next:** S5's cases (the bypass measured, the complaint corpus), then the chat API and UI.
+
+### Chat API: a customer's own limits and the demo's shared ceiling (ADR-031 Part 4) (2026-12-01)
+
+**What shipped:** per-user rate and token limits, checked inside `turn/start.py`'s own
+transaction, right after the lease is taken, before the customer's message is saved: at most
+`CHAT_USER_MESSAGES_PER_MINUTE`/`_PER_DAY` (counted from `customer_message` events, joined
+through `conversations.user_id`) and `CHAT_USER_TOKENS_PER_DAY` (from `llm_calls`, every
+purpose, with unreported usage over-counted from prompt/output bytes); then a global
+`CHAT_DEMO_RESERVE_TOKENS` ceiling, per provider, summed across every user. Any hit rolls back
+the whole transaction — the lease included — and answers 429 with a reason (`rate`, `daily`,
+`demo_budget`) and `Retry-After`; nothing is saved, no model is called. New migration: an index
+on `conversations.user_id`, needed by these queries and by the existing conversation listing,
+which had none.
+
+**The open design question, settled:** the ADR said "in the turn-start transaction," which
+could mean the transaction itself or a same-shaped pre-check in the API layer (how
+`customer_exists` already works). Pushed into `turn/start.py`: one connection, one atomicity
+boundary with the save, instead of a second racy round trip. A `check_against` cross-check
+(the same mechanism that validates the warrant deadline against the model's minimum attempt)
+now also refuses to start if any configured provider has no `CHAT_DEMO_RESERVE_TOKENS` entry —
+except `scripted` models, which are test fakes, never a real provider spend.
+
+**What broke:** nothing in CI; two things caught locally first. Naming the new setting
+`API_DEMO_RESERVE_TOKENS` collided with an existing regression test asserting every `API_`/
+`CHAT_STREAM_`-prefixed `.env.example` variable belongs to `ApiSettings` — this one belongs to
+`TurnSettings`, so it's `CHAT_DEMO_RESERVE_TOKENS` instead. And a separate static check
+(`test_no_turn_path_sql_reads_the_clock_outside_the_lease`) flagged the new `db_now` call in
+`start_turn`; it's the same legitimate pattern `load_proposal_inputs` already uses — a
+production fallback to the database clock, bounding a windowed read under a held lease — so it
+joined that allowlist rather than the check being weakened. A fast-forward bug of my own was
+also caught this session: `git merge --ff-only main` picked up a stale local `main` branch ref
+(never updated after a PR merged via `gh`), silently missing a whole slice; fixed by re-pointing
+local `main` at `origin/main` before merging.
+
+**What I learned:** a settings name should match the class that validates and reads it, not
+just the API surface it protects — the existing `.env.example` contract test exists precisely
+to catch that kind of drift. And a static analysis test (the clock-reads scan) is a contract on
+*where* a pattern is allowed, not just *whether* it's used correctly; extending it by name,
+with the reason recorded, keeps that contract legible instead of bypassing it.
+
+**Known trade-off:** the check is exact for repeated attempts on the same conversation (the
+lease serializes them) but not across a user's different conversations at once; closing that
+gap needs SERIALIZABLE isolation or a per-user advisory lock, neither built. Also:
+`CHAT_DEMO_RESERVE_TOKENS` and the eval harness's `EVAL_DEMO_RESERVE_TOKENS` are the same number
+for two separate settings, kept in sync by hand.
+
+**Next:** reviewer endpoints (ADR-031's last slice), then the UI ADR.

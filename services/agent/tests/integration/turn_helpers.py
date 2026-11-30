@@ -34,6 +34,10 @@ SETTINGS = TurnSettings(
     proposal_lock_attempts=3,
     review_deadline=timedelta(days=1),
     warrant_deadline=timedelta(seconds=8),
+    messages_per_minute=100,
+    messages_per_day=1000,
+    user_tokens_per_day=1_000_000,
+    demo_reserve_tokens={"groq": 1_000_000},
 )
 FAST = TurnSettings(
     **{

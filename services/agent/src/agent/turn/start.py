@@ -9,23 +9,30 @@ for a later proposal to read (ADR-029 S1); they change nothing here.
 A message while a proposal is pending gets a status template and the lease back at once: it
 never reaches the model (ADR-009). An oversized or empty message is refused before anything is
 written. A missing conversation and another customer's get the same ``ConversationNotFound``,
-so the start can't be used to learn which conversation ids exist.
+so the start can't be used to learn which conversation ids exist. Once the lease is held, a
+customer's own rate and token limits and the demo's shared ceiling are checked, still before the
+message is saved (ADR-031 Part 4): over any of them, the whole transaction rolls back, the lease
+included, and nothing about the attempt is written.
 """
 
 import logging
 import uuid
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from agent.core import c02
 from agent.core.c01 import classify_customer_message
 from agent.core.lifecycle import RunStatus
 from agent.core.replies import ReplyTemplate
-from agent.db import turns
+from agent.db import limits, turns
 from agent.db.claims import worker_transaction
 from agent.db.clock import Clock, IdSource
+from agent.db.presend import db_now
 from agent.turn.settings import TurnSettings
+
+MINUTE = timedelta(minutes=1)
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +52,15 @@ class ConversationNotFound(Exception):
 
 class TurnInProgress(Exception):
     """Another turn holds the conversation (the chat API answers 409)."""
+
+
+class LimitExceeded(Exception):
+    """A customer or demo limit (ADR-031 Part 4); the chat API answers 429."""
+
+    def __init__(self, reason: str, retry_after: timedelta) -> None:
+        super().__init__(reason)
+        self.reason = reason
+        self.retry_after = retry_after
 
 
 @dataclass(frozen=True)
@@ -78,6 +94,25 @@ def check_message(message: str, settings: TurnSettings) -> None:
         raise MessageRejected("too_long")
 
 
+async def check_limits(
+    conn: AsyncConnection, user: str, now: datetime, settings: TurnSettings
+) -> None:
+    """ADR-031 Part 4: a customer's own rate and token limits, then the demo's shared ceiling,
+    every one read fresh. Raises before anything about this message is saved."""
+    day = limits.day_start(now)
+    if (await limits.user_message_count(conn, user, now - MINUTE)) >= settings.messages_per_minute:
+        raise LimitExceeded("rate", MINUTE)
+    retry_after = limits.until_next_day(now)
+    if (await limits.user_message_count(conn, user, day)) >= settings.messages_per_day:
+        raise LimitExceeded("daily", retry_after)
+    if (await limits.user_token_count(conn, user, day)) >= settings.user_tokens_per_day:
+        raise LimitExceeded("daily", retry_after)
+    totals = await limits.provider_token_counts(conn, day)
+    for provider, reserve in settings.demo_reserve_tokens.items():
+        if totals.get(provider, 0) >= reserve:
+            raise LimitExceeded("demo_budget", retry_after)
+
+
 async def start_turn(
     engine: AsyncEngine,
     settings: TurnSettings,
@@ -100,6 +135,8 @@ async def start_turn(
                 raise TurnInProgress(str(conversation_id))
             raise ConversationNotFound(str(conversation_id))
         at = clock.stamp()
+        now = at if at is not None else await db_now(conn)
+        await check_limits(conn, user, now, settings)
         found = await turns.unfinished_run(conn, conversation_id)
         if found is None:
             run_id = await turns.create_run(conn, conversation_id, user, run_id=new_id(), at=at)

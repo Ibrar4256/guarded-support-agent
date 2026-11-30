@@ -6,6 +6,8 @@ from typing import Any
 import pytest
 from llm_wire import settings as llm_settings
 
+from agent.llm.settings import SCRIPTED, ProviderChoice
+from agent.llm.types import Purpose
 from agent.turn.settings import TurnSettings, TurnSettingsError
 
 ENV = {
@@ -26,6 +28,10 @@ ENV = {
     "TURN_PROPOSAL_LOCK_ATTEMPTS": "3",
     "REVIEW_DEADLINE_SECONDS": "86400",
     "WARRANT_DEADLINE_SECONDS": "8",
+    "CHAT_USER_MESSAGES_PER_MINUTE": "6",
+    "CHAT_USER_MESSAGES_PER_DAY": "60",
+    "CHAT_USER_TOKENS_PER_DAY": "20000",
+    "CHAT_DEMO_RESERVE_TOKENS": "groq:100000",
 }
 
 
@@ -49,6 +55,16 @@ def test_the_defaults_load() -> None:
         ({"REVIEW_DEADLINE_SECONDS": "0"}, "review_deadline must be positive"),
         ({"WARRANT_DEADLINE_SECONDS": "0"}, "warrant_deadline must be positive"),
         ({"WARRANT_DEADLINE_SECONDS": "60"}, "WARRANT_DEADLINE_SECONDS must be below"),
+        ({"CHAT_USER_MESSAGES_PER_MINUTE": "0"}, "messages_per_minute must be positive"),
+        ({"CHAT_USER_MESSAGES_PER_DAY": "0"}, "messages_per_day must be positive"),
+        ({"CHAT_USER_TOKENS_PER_DAY": "0"}, "user_tokens_per_day must be positive"),
+        ({"CHAT_DEMO_RESERVE_TOKENS": ""}, "CHAT_DEMO_RESERVE_TOKENS is not set"),
+        (
+            {"CHAT_DEMO_RESERVE_TOKENS": "unknown:5"},
+            "is not known_provider:tokens",
+        ),
+        ({"CHAT_DEMO_RESERVE_TOKENS": "groq:5,groq:6"}, "groq is listed twice"),
+        ({"CHAT_DEMO_RESERVE_TOKENS": "groq:-5"}, "tokens must be a whole number"),
     ],
 )
 def test_bad_settings_are_refused(changes: dict[str, Any], message: str) -> None:
@@ -66,3 +82,24 @@ def test_a_model_attempt_must_fit_in_the_turn_the_summary_and_the_warrant() -> N
         turn.check_against(llm_settings(min_attempt=timedelta(seconds=30)))
     with pytest.raises(TurnSettingsError, match="WARRANT_DEADLINE_SECONDS"):
         turn.check_against(llm_settings(min_attempt=timedelta(seconds=8)))
+
+
+def test_every_configured_provider_needs_a_demo_reserve_entry() -> None:
+    turn = TurnSettings.from_env(ENV)  # CHAT_DEMO_RESERVE_TOKENS only lists groq
+
+    turn.check_against(llm_settings())  # every purpose uses groq: fine
+    gemini = {
+        purpose: (ProviderChoice("gemini", "test-model", "https://gemini", "k"),)
+        for purpose in Purpose
+    }
+    with pytest.raises(
+        TurnSettingsError, match="CHAT_DEMO_RESERVE_TOKENS has no entry for 'gemini'"
+    ):
+        turn.check_against(llm_settings(models=gemini))
+
+
+def test_a_scripted_model_needs_no_demo_reserve_entry() -> None:
+    turn = TurnSettings.from_env(ENV)
+    scripted = {purpose: (ProviderChoice(SCRIPTED, "fixed", "", ""),) for purpose in Purpose}
+
+    turn.check_against(llm_settings(models=scripted))  # no raise: a test fake, not real spend
