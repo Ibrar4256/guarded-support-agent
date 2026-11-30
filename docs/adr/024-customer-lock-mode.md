@@ -5,6 +5,9 @@
 **Locked 2026-11-16.** No further revisions; issues found from here on are fixed in code
 and tests, or recorded in a new ADR that supersedes this one.
 
+**Extended by [ADR-031](031-chat-api.md):** a lock timeout at a turn's start is answered with
+503 and `Retry-After` (Option C's mapping, left here to the chat API).
+
 **Supersedes:** ADR-005's lock clause only: step 2 of *Concurrency control* (`SELECT … FROM
 customers WHERE id = :user_id FOR UPDATE`) becomes `FOR NO KEY UPDATE`, and its claim that
 "unrelated writes never contend with limit checks" is corrected below. Everything else in
