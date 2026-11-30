@@ -5,11 +5,14 @@ description = "Agent service: state machine, bounded tool loop, worker"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.20.0",
+    "fastapi>=0.143.0",
     "httpx>=0.28.1",
     "openai>=3.51.0",
     "psycopg[binary]>=3.3.6",
     "pydantic>=2.13.5",
+    "pyjwt[crypto]>=2.10",
     "sqlalchemy[asyncio]>=2.1.4",
+    "uvicorn>=0.54.0",
 ]
 
 [build-system]
