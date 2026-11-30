@@ -18,6 +18,10 @@ MALFORMED_BUDGET = "malformed_budget"
 STEP_BUDGET = "step_budget"
 # C01 on a customer message (ADR-009).
 C01 = "c01"
+# A reviewer's decline (ADR-031 reviewer endpoints): the reviewer's own reason text is audit-only
+# and lives in the decision log, not here (ADR-009 non-disclosure; this reason is fixed and
+# constrained, the customer never sees it either way).
+REVIEWER_DECLINED = "reviewer_declined"
 # The worker (ADR-014 S12, ADR-012, ADR-016).
 RELEASE_STREAK = "release_streak"
 REFUND_REJECTED = "refund_rejected"

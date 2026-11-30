@@ -784,3 +784,17 @@ lives in `WEEKLY_LOG.md`.
 - **The thresholds are unmeasured starting points** (6/minute, 60/day, 20,000 tokens/day), same
   as every other ADR-031 default: numbers to tune from real telemetry, not measurements.
 
+## Chat API reviewer endpoints (ADR-031 last slice)
+
+- **A02 only catches the same Clerk account** (ADR-009's own documented limit): a reviewer
+  using a second customer account to approve their own refund isn't detected.
+- **No rate limit on reviewer actions.** ADR-031 Part 4's limits are customer-scoped; a
+  compromised or careless reviewer token can approve or decline as fast as it can send requests.
+- **Approve and decline deliberately bind to different things.** Approve checks A01
+  (`review_hash`) because it moves money; decline doesn't, since it sends nothing — a reviewer
+  who declines based on a stale hash (but a current revision) isn't blocked, which is correct
+  per the ADR's own request shape, but worth knowing if that asymmetry looks like a bug later.
+- **R18's `_declines_on_order` had no real data until this slice.** The schema already listed
+  `reviewer_decline` as a valid decision stage and R18 already read it, but nothing wrote one
+  before now — a dormant policy rule, not a new one, starts actually mattering from here.
+

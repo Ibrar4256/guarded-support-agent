@@ -14,16 +14,19 @@ from pydantic import BaseModel, ConfigDict, NonNegativeInt
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from agent.api.auth import Principal, Role, TokenVerifier, bearer_token
-from agent.api.errors import HANDLERS, NO_ACCOUNT, WRONG_ROLE, ApiError
+from agent.api.errors import HANDLERS, NO_ACCOUNT, STALE_REVIEW, WRONG_ROLE, ApiError
 from agent.api.event_stream import stream_events
 from agent.api.settings import StreamSettings
 from agent.api.turn_stream import STREAM_HEADERS, TurnTasks, stream_turn, wait_until_started
+from agent.db import reviews
 from agent.db.conversations import (
     create_conversation,
     customer_exists,
     last_event_id,
     list_conversations,
 )
+from agent.db.presend import db_now
+from agent.db.proposal import reviewer_approve, reviewer_decline
 from agent.db.turns import owns_conversation
 from agent.turn.progress import TurnProgress
 from agent.turn.run import TurnDeps, run_turn
@@ -32,6 +35,18 @@ from agent.turn.run import TurnDeps, run_turn
 class MessageIn(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     text: str
+
+
+class ApproveIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    review_hash: str
+    review_revision: int
+
+
+class DeclineIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    reason: str
+    review_revision: int
 
 
 def create_app(
@@ -70,6 +85,13 @@ def create_app(
         return principal
 
     Customer = Annotated[Principal, Depends(customer)]
+
+    async def reviewer(principal: Annotated[Principal, Depends(authenticated)]) -> Principal:
+        if principal.role is not Role.REVIEWER:
+            raise ApiError(403, WRONG_ROLE)
+        return principal
+
+    Reviewer = Annotated[Principal, Depends(reviewer)]
 
     @app.post("/conversations")
     async def new_conversation(caller: Customer) -> JSONResponse:
@@ -129,5 +151,79 @@ def create_app(
             media_type="text/event-stream",
             headers=STREAM_HEADERS,
         )
+
+    @app.get("/reviews")
+    async def pending_reviews(_: Reviewer) -> JSONResponse:
+        async with engine.connect() as conn:
+            queue = await reviews.list_pending_reviews(conn)
+        items = [
+            {
+                "run_id": str(item.run_id),
+                "order_id": item.order_id,
+                "amount_minor": item.amount_minor,
+                "currency": item.currency,
+                "review_deadline": item.review_deadline.isoformat(),
+            }
+            for item in queue
+        ]
+        return JSONResponse(content={"reviews": items})
+
+    @app.get("/reviews/{run_id}")
+    async def review(run_id: uuid.UUID, _: Reviewer) -> JSONResponse:
+        async with engine.connect() as conn:
+            detail = await reviews.review_detail(conn, run_id)
+        if detail is None:
+            raise ApiError(404, "not_found")
+        return JSONResponse(
+            content={
+                "run_id": str(detail.run_id),
+                "order_id": detail.order_id,
+                "amount_minor": detail.amount_minor,
+                "currency": detail.currency,
+                "review_hash": detail.review_hash,
+                "review_revision": detail.review_revision,
+                "review_deadline": detail.review_deadline.isoformat(),
+                "rule_ids": list(detail.rule_ids),
+                "c02_pattern_ids": list(detail.c02_pattern_ids),
+                "warrant_status": detail.warrant_status,
+                "customer_messages": list(detail.customer_messages),
+            }
+        )
+
+    @app.post("/reviews/{run_id}/approve")
+    async def approve_review(run_id: uuid.UUID, body: ApproveIn, caller: Reviewer) -> JSONResponse:
+        async with engine.begin() as conn:
+            if await reviews.review_detail(conn, run_id) is None:
+                raise ApiError(404, "not_found")
+            now = await db_now(conn)
+            ok = await reviewer_approve(
+                conn,
+                run_id,
+                review_hash=body.review_hash,
+                review_revision=body.review_revision,
+                reviewer=caller.user_id,
+                now=now,
+            )
+            if not ok:
+                raise ApiError(409, STALE_REVIEW)
+        return JSONResponse(content={"status": "approved"})
+
+    @app.post("/reviews/{run_id}/decline")
+    async def decline_review(run_id: uuid.UUID, body: DeclineIn, caller: Reviewer) -> JSONResponse:
+        async with engine.begin() as conn:
+            if await reviews.review_detail(conn, run_id) is None:
+                raise ApiError(404, "not_found")
+            now = await db_now(conn)
+            ok = await reviewer_decline(
+                conn,
+                run_id,
+                review_revision=body.review_revision,
+                reviewer=caller.user_id,
+                reason=body.reason,
+                now=now,
+            )
+            if not ok:
+                raise ApiError(409, STALE_REVIEW)
+        return JSONResponse(content={"status": "declined"})
 
     return app

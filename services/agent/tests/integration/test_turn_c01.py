@@ -94,6 +94,39 @@ async def test_c01_after_a_proposal_flags_for_reviewers_and_leaves_the_refund_al
     assert decision.action_id == before.action_id
 
 
+async def test_an_ordinary_message_during_await_approval_also_bumps_review_revision(
+    world: World, async_runtime_engine: AsyncEngine
+) -> None:
+    """A03 (ADR-009): a reviewer's loaded page goes stale on any new context, not just a C01
+    hit, or an approval sent against it would check a revision the message already moved past."""
+    run = world.add_refund_run(world.add_order(), 2_000, RunStatus.AWAIT_APPROVAL)
+    before = world.row(run)
+    conversation = before.conversation_id
+
+    started = await say(async_runtime_engine, world, conversation, "Any update on this?")
+
+    after = world.row(run)
+    assert started.answered is ReplyTemplate.AWAITING_REVIEW
+    assert after.status == RunStatus.AWAIT_APPROVAL
+    assert after.c01_flagged_at is None  # not a C01 hit
+    assert after.review_revision == before.review_revision + 1
+
+
+@pytest.mark.parametrize("status", [RunStatus.APPROVED, RunStatus.EXECUTING])
+async def test_an_ordinary_message_after_approval_does_not_bump_review_revision(
+    world: World, async_runtime_engine: AsyncEngine, status: RunStatus
+) -> None:
+    """A03 only guards the reviewer's queue; nothing reads it once a run has left it."""
+    run = world.add_refund_run(world.add_order(), 2_000, status)
+    before = world.row(run)
+    conversation = before.conversation_id
+
+    await say(async_runtime_engine, world, conversation, "Any update on this?")
+
+    after = world.row(run)
+    assert after.review_revision == before.review_revision
+
+
 async def test_the_decision_log_keeps_pattern_ids_never_the_message(
     world: World, async_runtime_engine: AsyncEngine
 ) -> None:

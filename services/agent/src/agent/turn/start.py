@@ -4,8 +4,10 @@ One short transaction: take the lease, find or create the run, save the customer
 and run C01 on it. C01 is deterministic, which is the only reason it may run inside this
 transaction (ADR-022 S1). A C01 hit in ``AGENT_STEP`` escalates the run with ``needs_person``
 and no model call; a hit after a proposal flags the run for reviewers and bumps its
-``review_revision`` (A03), without touching the refund. C02's ids are stored with the message
-for a later proposal to read (ADR-029 S1); they change nothing here.
+``review_revision`` (A03), without touching the refund. Any other message while
+``AWAIT_APPROVAL`` also bumps ``review_revision`` (ADR-009: a reviewer's loaded page goes stale
+on any new context, not just a C01 hit). C02's ids are stored with the message for a later
+proposal to read (ADR-029 S1); they change nothing here.
 A message while a proposal is pending gets a status template and the lease back at once: it
 never reaches the model (ADR-009). An oversized or empty message is refused before anything is
 written. A missing conversation and another customer's get the same ``ConversationNotFound``,
@@ -147,6 +149,9 @@ async def start_turn(
         await turns.append_event(
             conn, conversation_id, run_id, turns.CUSTOMER_MESSAGE, payload, at=at
         )
+        if status is RunStatus.AWAIT_APPROVAL and not c01.flagged:
+            # C01 bumps it itself below; this covers every other message (A03).
+            await turns.bump_review_revision(conn, run_id)
         if signals.flagged:
             logger.info("C02 on run %s: %s", run_id, ", ".join(signals.patterns))
         ids = TurnIds(conversation_id, run_id, turn_id)
