@@ -74,11 +74,13 @@ class EscalateArgs(ToolArgs):
     )
 
 
+LOOKUP_ORDER = "lookup_order"
+
 READ_TOOLS: dict[str, ReadTool] = {
     tool.name: tool
     for tool in (
         ReadTool(
-            name="lookup_order",
+            name=LOOKUP_ORDER,
             description=(
                 "Look up one of this customer's orders by its ID. Returns the order's status, "
                 "amount and delivery date, or not_found."

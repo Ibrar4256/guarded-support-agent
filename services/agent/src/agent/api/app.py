@@ -1,23 +1,41 @@
 """The chat API's app (ADR-031): every route verifies the caller's token itself (ADR-003), and the
 user is the token's ``sub``, never anything the request or the model supplies."""
 
+import asyncio
 import uuid
+from dataclasses import replace
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from agent.api.auth import Principal, Role, TokenVerifier, bearer_token
 from agent.api.errors import HANDLERS, NO_ACCOUNT, WRONG_ROLE, ApiError
-from agent.db.conversations import create_conversation, customer_exists, list_conversations
+from agent.api.turn_stream import STREAM_HEADERS, TurnTasks, stream_turn, wait_until_started
+from agent.db.conversations import (
+    create_conversation,
+    customer_exists,
+    last_event_id,
+    list_conversations,
+)
+from agent.turn.progress import TurnProgress
+from agent.turn.run import TurnDeps, run_turn
 
 
-def create_app(*, engine: AsyncEngine, verifier: TokenVerifier) -> FastAPI:
+class MessageIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    text: str
+
+
+def create_app(*, engine: AsyncEngine, verifier: TokenVerifier, turn_deps: TurnDeps) -> FastAPI:
     # No interactive docs or public spec: the contract is ADR-031, not a browsable surface.
     app = FastAPI(title="agent", docs_url=None, redoc_url=None, openapi_url=None)
     for error, handler in HANDLERS.items():
         app.add_exception_handler(error, handler)
+    turns = TurnTasks()
+    app.state.turns = turns
 
     async def authenticated(request: Request) -> Principal:
         return await verifier.verify(bearer_token(request.headers.get("authorization")))
@@ -46,5 +64,29 @@ def create_app(*, engine: AsyncEngine, verifier: TokenVerifier) -> FastAPI:
             rows = await list_conversations(conn, caller.user_id)
         items = [{"id": str(cid), "created_at": at.isoformat()} for cid, at in rows]
         return JSONResponse(content={"conversations": items})
+
+    @app.post("/conversations/{conversation_id}/messages")
+    async def post_message(
+        conversation_id: uuid.UUID, message: MessageIn, caller: Customer
+    ) -> StreamingResponse:
+        async with engine.connect() as conn:
+            if not await customer_exists(conn, caller.user_id):
+                raise ApiError(403, NO_ACCOUNT)
+            snapshot = await last_event_id(conn, conversation_id)
+        progress: asyncio.Queue[TurnProgress] = asyncio.Queue()
+        task = turns.start(
+            run_turn(
+                replace(turn_deps, progress=progress.put_nowait),
+                conversation_id=conversation_id,
+                user=caller.user_id,
+                message=message.text,
+            )
+        )
+        await wait_until_started(task, progress, turn_deps.settings)
+        return StreamingResponse(
+            stream_turn(engine, task, progress, conversation_id, snapshot),
+            media_type="text/event-stream",
+            headers=STREAM_HEADERS,
+        )
 
     return app

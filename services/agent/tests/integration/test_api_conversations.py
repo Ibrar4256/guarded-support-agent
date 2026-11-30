@@ -8,9 +8,12 @@ from datetime import timedelta
 
 import httpx
 import pytest
+from agent_testing.fakes import RecordingAlerter
+from agent_testing.scripted_llm import ScriptedLLM
 from agent_testing.tokens import AZP, ROLE_CLAIM, SigningKey
 from sqlalchemy import Engine, delete, func, select
 from sqlalchemy.ext.asyncio import AsyncEngine
+from turn_helpers import turn_deps
 from worker_world import World
 
 from agent.api.app import create_app
@@ -28,7 +31,8 @@ VERIFIER = TokenVerifier(
 
 @pytest.fixture
 async def client(async_runtime_engine: AsyncEngine) -> AsyncIterator[httpx.AsyncClient]:
-    app = create_app(engine=async_runtime_engine, verifier=VERIFIER)
+    deps = turn_deps(async_runtime_engine, ScriptedLLM([]), alerter=RecordingAlerter(), records=[])
+    app = create_app(engine=async_runtime_engine, verifier=VERIFIER, turn_deps=deps)
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://api.test") as http:
         yield http
