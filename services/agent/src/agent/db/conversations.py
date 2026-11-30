@@ -3,11 +3,16 @@ who the customers are is the deploy-time seed's decision (ADR-019)."""
 
 import uuid
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import exists, insert, select
+from sqlalchemy import exists, func, insert, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from agent.db.schema import conversations, customers
+from agent.db.proposal import PENDING_REVIEW
+from agent.db.schema import conversations, customers, events
+from agent.db.turns import REPLY
+
+OUTCOME_KINDS = (REPLY, PENDING_REVIEW)
 
 
 async def customer_exists(conn: AsyncConnection, user: str) -> bool:
@@ -26,3 +31,30 @@ async def list_conversations(conn: AsyncConnection, user: str) -> list[tuple[uui
         .order_by(conversations.c.created_at.desc(), conversations.c.id)
     )
     return [(row.id, row.created_at) for row in rows]
+
+
+async def last_event_id(conn: AsyncConnection, conversation: uuid.UUID) -> int:
+    """The conversation's newest event id, or 0: taken before a turn starts, so the events the
+    turn stores are the ones after it (ADR-031)."""
+    newest = await conn.scalar(
+        select(func.max(events.c.id)).where(events.c.conversation_id == conversation)
+    )
+    return int(newest or 0)
+
+
+async def turn_outcome_events(
+    conn: AsyncConnection, conversation: uuid.UUID, run: uuid.UUID, after: int
+) -> list[tuple[int, str, dict[str, Any]]]:
+    """What a turn stored for the customer: its run's replies and pending-review events after
+    ``after``, in order."""
+    rows = await conn.execute(
+        select(events.c.id, events.c.kind, events.c.payload)
+        .where(
+            events.c.conversation_id == conversation,
+            events.c.run_id == run,
+            events.c.id > after,
+            events.c.kind.in_(OUTCOME_KINDS),
+        )
+        .order_by(events.c.id)
+    )
+    return [(row.id, row.kind, dict(row.payload)) for row in rows]

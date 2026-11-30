@@ -43,6 +43,7 @@ from agent.turn.memory import (
     plan_summary,
     write_summary,
 )
+from agent.turn.progress import Progress, TurnProgress, no_progress, report
 from agent.turn.prompt import MessageEvent, build_messages, new_nonce, window
 from agent.turn.propose import ProposalContext, ProposalStep, run_proposal
 from agent.turn.settings import TurnSettings
@@ -83,6 +84,8 @@ class TurnDeps:
     nonce: Callable[[], str] = field(default=new_nonce)
     # ADR-029 W01: production asks the warrant model; tests not about it may inject a stub.
     warrant: WarrantCheck = field(default=check_warrant)
+    # ADR-031: states the chat stream shows; nothing by default.
+    progress: Progress = field(default=no_progress)
 
 
 @dataclass(frozen=True)
@@ -116,6 +119,7 @@ async def run_turn(
         new_id=deps.new_id,
     )
     ids = started.ids
+    report(deps.progress, TurnProgress.STARTED)
     if started.answered is not None:
         return TurnResult(ids, TurnOutcome.ANSWERED_AT_START)
     deadline = deps.monotonic() + deps.settings.deadline.total_seconds()
@@ -187,10 +191,19 @@ async def _work(
         monotonic=deps.monotonic,
     )
     context = LoopContext(
-        deps.engine, settings, ids, user, model, deadline, deps.monotonic, deps.clock
+        deps.engine,
+        settings,
+        ids,
+        user,
+        model,
+        deadline,
+        deps.monotonic,
+        deps.clock,
+        deps.progress,
     )
     outcome = await run_loop(context, messages)
     if isinstance(outcome, Propose):
+        report(deps.progress, TurnProgress.CHECKING_REFUND)
         return await _check(deps, ids, user, outcome, deadline), job
     return outcome, job
 

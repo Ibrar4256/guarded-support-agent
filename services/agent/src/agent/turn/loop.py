@@ -35,10 +35,12 @@ from agent.llm.errors import ContextTooLong, InputRejected, ModelError, RequestT
 from agent.llm.types import ChatModel, FinishReason, ModelResponse, Purpose, ToolCall
 from agent.tools.contract import ToolArgs, ToolContext, canonical
 from agent.turn.finish import TryAgainCause
+from agent.turn.progress import Progress, TurnProgress, no_progress, report
 from agent.turn.settings import TurnSettings
 from agent.turn.start import TurnIds
 from agent.turn.toolconn import tool_connection
 from agent.turn.tools import (
+    LOOKUP_ORDER,
     READ_TOOLS,
     WRITE_TOOLS,
     EscalateArgs,
@@ -48,6 +50,9 @@ from agent.turn.tools import (
 )
 
 logger = logging.getLogger(__name__)
+
+# What the chat stream shows before a read tool runs (ADR-031); a tool not listed shows nothing.
+READ_PROGRESS = {LOOKUP_ORDER: TurnProgress.LOOKING_UP_ORDER}
 
 CONTEXT_TOO_LONG_ALERT = "turn_context_too_long"
 REQUEST_TOO_LARGE_ALERT = "turn_request_too_large"
@@ -103,6 +108,7 @@ class LoopContext:
     deadline: float
     monotonic: Callable[[], float]
     clock: Clock
+    progress: Progress = no_progress
 
 
 def outcome_for(error: ModelError) -> Wait:
@@ -185,6 +191,8 @@ def tool_message(call: ToolCall, content: str) -> dict[str, Any]:
 
 
 async def run_read_tool(ctx: LoopContext, tool: ReadTool, args: ToolArgs) -> str:
+    if (state := READ_PROGRESS.get(tool.name)) is not None:
+        report(ctx.progress, state)
     async with tool_connection(ctx.engine, ctx.settings) as conn:
         tool_ctx = ToolContext(
             session_user=ctx.user,
@@ -225,6 +233,7 @@ async def run_loop(ctx: LoopContext, messages: list[dict[str, Any]]) -> LoopOutc
     for _ in range(ctx.settings.max_model_calls):
         if ctx.deadline - ctx.monotonic() <= 0:
             return PROVIDER_FAILURE
+        report(ctx.progress, TurnProgress.THINKING)
         try:
             response = await ctx.model.complete(
                 messages, tools, deadline=ctx.deadline, purpose=Purpose.TURN
