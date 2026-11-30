@@ -3,6 +3,8 @@ user is the token's ``sub``, never anything the request or the model supplies.""
 
 import asyncio
 import uuid
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from dataclasses import replace
 from typing import Annotated
 
@@ -30,12 +32,25 @@ class MessageIn(BaseModel):
 
 
 def create_app(*, engine: AsyncEngine, verifier: TokenVerifier, turn_deps: TurnDeps) -> FastAPI:
+    turns = TurnTasks()
+    closers: list[Callable[[], Awaitable[None]]] = []
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        # Running turns finish before anything they use is closed; then their summaries.
+        settings = turn_deps.settings
+        await turns.finish((settings.deadline + settings.statement_timeout).total_seconds())
+        await turn_deps.background.drain(settings.summary_deadline.total_seconds())
+        for close in closers:
+            await close()
+
     # No interactive docs or public spec: the contract is ADR-031, not a browsable surface.
-    app = FastAPI(title="agent", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="agent", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     for error, handler in HANDLERS.items():
         app.add_exception_handler(error, handler)
-    turns = TurnTasks()
     app.state.turns = turns
+    app.state.closers = closers  # run at shutdown, after the turns (engine, HTTP client)
 
     async def authenticated(request: Request) -> Principal:
         return await verifier.verify(bearer_token(request.headers.get("authorization")))

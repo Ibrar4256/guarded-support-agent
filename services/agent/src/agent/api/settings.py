@@ -5,10 +5,12 @@ from dataclasses import dataclass
 from datetime import timedelta
 from urllib.parse import urlsplit
 
-from agent.envvars import required, seconds
+from agent.envvars import count, required, seconds
 
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 MAX_LEEWAY = timedelta(seconds=60)
+MAX_PORT = 65535
+MIN_POOL_SIZE = 3  # a turn's lease heartbeat, its work and a tool call
 
 
 class ApiSettingsError(RuntimeError):
@@ -17,6 +19,9 @@ class ApiSettingsError(RuntimeError):
 
 @dataclass(frozen=True)
 class ApiSettings:
+    host: str
+    port: int
+    db_pool_size: int  # each running turn holds up to three connections
     jwks_url: str  # the Clerk instance's public signing keys
     allowed_azp: frozenset[str]  # our frontend origins (ADR-003: `azp` must be checked)
     role_claim: str  # the session token's custom claim holding the role
@@ -28,6 +33,9 @@ class ApiSettings:
     def from_env(cls, environ: Mapping[str, str]) -> "ApiSettings":
         error = ApiSettingsError
         settings = cls(
+            host=required(environ, "API_HOST", error),
+            port=count(environ, "API_PORT", error),
+            db_pool_size=count(environ, "API_DB_POOL_SIZE", error),
             jwks_url=_jwks_url(required(environ, "API_JWKS_URL", error)),
             allowed_azp=_origins(required(environ, "API_ALLOWED_AZP", error)),
             role_claim=required(environ, "API_ROLE_CLAIM", error),
@@ -35,6 +43,10 @@ class ApiSettings:
             jwks_refresh=seconds(environ, "API_JWKS_REFRESH_SECONDS", error),
             jwks_timeout=seconds(environ, "API_JWKS_TIMEOUT_SECONDS", error),
         )
+        if settings.db_pool_size < MIN_POOL_SIZE:
+            raise error(f"API_DB_POOL_SIZE must be at least {MIN_POOL_SIZE}: a turn holds three")
+        if not 1 <= settings.port <= MAX_PORT:
+            raise error("API_PORT must be between 1 and 65535")
         if not timedelta(0) <= settings.token_leeway <= MAX_LEEWAY:
             raise error("API_TOKEN_LEEWAY_SECONDS must be between 0 and 60")
         for name, value in (

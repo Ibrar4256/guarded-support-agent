@@ -51,6 +51,18 @@ class TurnTasks:
     def running(self) -> frozenset[asyncio.Task[TurnResult]]:
         return frozenset(self._running)
 
+    async def finish(self, timeout: float) -> None:
+        """Waits for the running turns, at most ``timeout`` seconds; a turn still running after
+        that loses nothing a later turn needs: its lease expires (ADR-008)."""
+        running = self.running
+        if not running:
+            return
+        _, late = await asyncio.wait(running, timeout=timeout)
+        if late:
+            logger.warning(
+                "%d turns still running at shutdown; their leases will expire", len(late)
+            )
+
     def _finished(self, task: asyncio.Task[TurnResult]) -> None:
         self._running.discard(task)
         if task.cancelled():

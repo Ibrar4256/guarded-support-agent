@@ -13,12 +13,11 @@ from agent.worker.timings import WorkerConfigError, WorkerTimings
 
 DB_URL = "AGENT_DB_RUNTIME_URL"
 POOL_SIZE = "WORKER_DB_POOL_SIZE"
-PREPARE_THRESHOLD = "AGENT_DB_PREPARE_THRESHOLD"
+PREPARE_THRESHOLD = envvars.PREPARE_THRESHOLD
 ALERT_RATE_LIMIT = "ALERT_RATE_LIMIT_SECONDS"
 
 # The heartbeat renews on its own connection while the run's step holds another (ADR-014 S8).
 MIN_POOL_SIZE = 2
-PREPARE_OFF = "off"
 
 # Every way a configuration can be refused: the process exits with a message, not a traceback.
 CONFIG_ERRORS: tuple[type[Exception], ...] = (
@@ -53,22 +52,9 @@ class WorkerSettings:
         return cls(
             db_url=envvars.required(environ, DB_URL, WorkerConfigError),
             pool_size=pool_size,
-            db_connect_args=_connect_args(environ.get(PREPARE_THRESHOLD, "")),
+            db_connect_args=envvars.db_connect_args(environ, WorkerConfigError),
             refund=refund,
             timings=WorkerTimings.from_env(environ, refund.policy),
             policy=policy_config_from_env(environ),
             alert_interval=envvars.seconds(environ, ALERT_RATE_LIMIT, WorkerConfigError),
         )
-
-
-def _connect_args(raw: str) -> Mapping[str, Any]:
-    if not raw:
-        return {}
-    if raw == PREPARE_OFF:
-        return {"prepare_threshold": None}
-    try:
-        return {"prepare_threshold": int(raw)}
-    except ValueError as exc:
-        raise WorkerConfigError(
-            f"{PREPARE_THRESHOLD} must be a whole number or '{PREPARE_OFF}', got {raw!r}"
-        ) from exc
