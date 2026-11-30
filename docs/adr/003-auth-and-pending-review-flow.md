@@ -8,6 +8,13 @@ append an `escalated` event.
 **Locked 2026-10-06.** No further revisions; issues found from here on are fixed in code
 and tests, or recorded in a new ADR that supersedes this one.
 
+**Extended by [ADR-031](031-chat-api.md):** what the two streams carry and how events reach
+them: a turn's own stream sends step status and then the events the turn stored, never model
+text before the code accepts it and never interim text; the turn runs in a task a client
+disconnect can't cancel; the conversation stream polls `events` every 2 s (Part 2's open
+question). Also the endpoints, the error mapping (404 identical for missing and foreign ids) and
+per-user and global token limits.
+
 **Amended by [ADR-008](008-run-lifecycle-and-cross-adr-clarifications.md)** (run statuses,
 transitions, the reconciler, wording clarifications). Where they disagree, ADR-008 wins.
 

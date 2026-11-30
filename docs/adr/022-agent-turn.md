@@ -11,6 +11,10 @@ in the window (S6); the smaller decisions numbered in order.
 **Locked 2026-11-14.** No further revisions; issues found from here on are fixed in code
 and tests, or recorded in a new ADR that supersedes this one.
 
+**Extended by [ADR-031](031-chat-api.md):** interim text is never shown, and model text reaches
+the customer only once the turn has saved it; the chat API runs the turn in a task the HTTP
+response only reads from and maps its outcomes to HTTP. The turn's steps don't change.
+
 **Extended by [ADR-029](029-refund-warrant-gate.md):** the `RefundProposal` and its `action_id` are built when the loop
 hands over `propose_refund`; a warrant step (one call to the `warrant` purpose, no customer lock
 held, `WARRANT_DEADLINE_SECONDS`) runs before `run_proposal`; C02 classifies each customer

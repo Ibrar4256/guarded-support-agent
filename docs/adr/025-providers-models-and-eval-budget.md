@@ -8,6 +8,9 @@ free tiers (S11).
 **Locked 2026-11-17.** No further revisions; issues found from here on are fixed in code
 and tests, or recorded in a new ADR that supersedes this one.
 
+**Extended by [ADR-031](031-chat-api.md):** the demo reserve is also the chat API's global daily
+ceiling, counted from `llm_calls` across every purpose, with unreported usage over-counted.
+
 **Extended by [ADR-030](030-eval-replay-ci-gate.md) (S7):** "per-PR replay is a regression gate on our code" is built as
 replayed results pinned case-run by case-run to a committed report; reported numbers still come
 from recording runs.
