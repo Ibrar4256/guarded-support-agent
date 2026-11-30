@@ -60,6 +60,7 @@ def wrap(
     anchor: Any = ANCHOR,
     routes: dict[Purpose, Route] | None = None,
     record_purposes: frozenset[Purpose] = frozenset(),
+    case_id: str = "case-1",
 ) -> EvalModel:
     return EvalModel(
         inner,
@@ -70,7 +71,7 @@ def wrap(
         fingerprints=fingerprints,
         temperature=0.2,
         max_output_tokens=1024,
-        run=CaseRun("case-1", run_index, "record-1"),
+        run=CaseRun(case_id, run_index, "record-1"),
         anchor=anchor,
         today=lambda: FAKE_TODAY,
         routes=routes or {},
@@ -106,6 +107,37 @@ async def test_record_writes_one_file_per_call_and_replay_returns_them_unchanged
     assert await ask(replayer, [*MESSAGES, {"role": "user", "content": "thanks"}]) == second
     assert len(list(tmp_path.glob("*.json"))) == 2
     assert first.tool_calls == (SIGNED,)  # provider data survives the round trip
+
+
+async def test_record_reuses_a_recording_another_case_made_and_never_overwrites_it(
+    tmp_path: Path,
+) -> None:
+    """Keys are content-addressed, so two cases can make the same call (an S5 bypass keeps its
+    original's first message verbatim). Recording one case must not rewrite the other's answer:
+    it was a pinned baseline's (ADR-029 S5, found on the first S5 recording)."""
+    store = RecordingStore(tmp_path)
+    await ask(wrap(ScriptedLLM([Turn(text="the original's answer")]), store, Mode.RECORD))
+    (path,) = tmp_path.glob("*.json")
+    before = path.read_bytes()
+
+    inner = nothing()
+    other = wrap(inner, store, Mode.RECORD, case_id="case-2")
+    answer = await ask(other)
+
+    assert answer.text == "the original's answer"
+    assert path.read_bytes() == before
+    assert inner.calls == []
+    assert (other.replayed, other.recorded, other.spent) == ({"turn": 1}, {}, {})
+
+
+async def test_record_re_records_a_call_its_own_case_made(tmp_path: Path) -> None:
+    store = RecordingStore(tmp_path)
+    await ask(wrap(ScriptedLLM([Turn(text="old")]), store, Mode.RECORD))
+    again = wrap(ScriptedLLM([Turn(text="new")]), store, Mode.RECORD)
+
+    assert (await ask(again)).text == "new"
+    assert again.recorded == {"turn": 1}
+    assert (await ask(wrap(nothing(), store, Mode.REPLAY))).text == "new"
 
 
 async def test_replay_with_no_recording_fails_with_its_key_and_calls_nothing(
