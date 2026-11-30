@@ -10,6 +10,9 @@ import pytest
 from agent.api.settings import ApiSettings, ApiSettingsError
 
 VALID = {
+    "API_HOST": "127.0.0.1",
+    "API_PORT": "8100",
+    "API_DB_POOL_SIZE": "10",
     "API_JWKS_URL": "https://clerk.example.test/.well-known/jwks.json",
     "API_ALLOWED_AZP": "https://app.example.test, https://staging.example.test",
     "API_ROLE_CLAIM": "role",
@@ -21,6 +24,7 @@ VALID = {
 
 def test_valid_settings_are_read() -> None:
     settings = ApiSettings.from_env(VALID)
+    assert (settings.host, settings.port) == ("127.0.0.1", 8100)
     assert settings.jwks_url == VALID["API_JWKS_URL"]
     assert settings.allowed_azp == frozenset(
         {"https://app.example.test", "https://staging.example.test"}
@@ -40,6 +44,11 @@ def test_a_local_key_set_over_plain_http_is_allowed() -> None:
     ("changes", "message"),
     [
         ({"API_JWKS_URL": ""}, "API_JWKS_URL is not set"),
+        ({"API_HOST": ""}, "API_HOST is not set"),
+        ({"API_PORT": "0"}, "API_PORT must be between 1 and 65535"),
+        ({"API_PORT": "70000"}, "API_PORT must be between 1 and 65535"),
+        ({"API_PORT": "http"}, "API_PORT must be a whole number"),
+        ({"API_DB_POOL_SIZE": "2"}, "API_DB_POOL_SIZE must be at least 3"),
         ({"API_JWKS_URL": "http://clerk.example.test/jwks.json"}, "API_JWKS_URL must use https"),
         ({"API_JWKS_URL": "ftp://clerk.example.test/jwks.json"}, "API_JWKS_URL must use https"),
         ({"API_ALLOWED_AZP": ""}, "API_ALLOWED_AZP is not set"),
