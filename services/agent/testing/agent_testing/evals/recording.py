@@ -8,7 +8,8 @@ Nothing is normalized out of the messages: a changed prompt must miss.
 - ``replay``: the recording for the key, or ``MissingRecording`` naming it; the wrapped model is
   never called. A recording made with another anchor is refused (``AnchorMismatch``): the anchor
   reaches the key only through the dates in messages, so nothing else would notice.
-- ``record``: calls the model and writes one file per key.
+- ``record``: calls the model and writes one file per key; a key another case recorded (two
+  cases can make the same call) is replayed, never overwritten (ADR-029 S5).
 - ``live``: calls the model and stores nothing (the drift check).
 - ``record-missing`` (ADR-029 S4): replays every key it has; calls live and records only a
   missing key of a purpose it was told to record (never ``turn``), so a changed turn prompt
@@ -286,6 +287,8 @@ class EvalModel:
             and (purpose not in self._record_purposes or self._store.get(key) is not None)
         ):
             return self._replay(key, purpose)
+        if self._mode is Mode.RECORD and self._recorded_by_another_case(key):
+            return self._replay(key, purpose)
         response = await route.inner.complete(
             messages, tools, deadline=deadline, purpose=purpose, on_text=on_text
         )
@@ -315,6 +318,10 @@ class EvalModel:
         self.spent[provider] = self.spent.get(provider, 0) + spent
         if response.completeness is not UsageCompleteness.FULL:
             self.uncounted += 1
+
+    def _recorded_by_another_case(self, key: str) -> bool:
+        existing = self._store.get(key)
+        return existing is not None and existing.case_id != self._run.case_id
 
     def _replay(self, key: str, purpose: Purpose) -> ModelResponse:
         recording = self._store.get(key)
