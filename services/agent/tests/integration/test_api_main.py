@@ -20,7 +20,7 @@ from agent_testing.fakes import RecordingAlerter
 from agent_testing.scripted_llm import ScriptedLLM, Turn
 from agent_testing.tokens import AZP, ROLE_CLAIM, SigningKey
 from sqlalchemy.ext.asyncio import AsyncEngine
-from test_api_messages import BOUND, Gated, stored
+from test_api_messages import BOUND, STREAM, Gated, stored
 from turn_helpers import turn_deps
 from worker_world import World
 
@@ -40,6 +40,10 @@ API_ENV = {
     "API_TOKEN_LEEWAY_SECONDS": "5",
     "API_JWKS_REFRESH_SECONDS": "300",
     "API_JWKS_TIMEOUT_SECONDS": "3",
+    "CHAT_STREAM_POLL_SECONDS": "2",
+    "CHAT_STREAM_MAX_SECONDS": "300",
+    "CHAT_STREAM_KEEPALIVE_SECONDS": "15",
+    "CHAT_STREAM_BATCH": "100",
 }
 
 
@@ -139,7 +143,7 @@ async def test_shutdown_lets_a_running_turn_finish_before_closing_what_it_uses(
     model = Gated(ScriptedLLM([Turn(text="Finished before shutdown.")]))
     deps = turn_deps(async_runtime_engine, model, alerter=RecordingAlerter(), records=[])
     seen_at_close: list[int] = []
-    app = create_app(engine=async_runtime_engine, verifier=VERIFIER, turn_deps=deps)
+    app = create_app(engine=async_runtime_engine, verifier=VERIFIER, turn_deps=deps, stream=STREAM)
 
     async def close() -> None:
         seen_at_close.append(len(app.state.turns.running))

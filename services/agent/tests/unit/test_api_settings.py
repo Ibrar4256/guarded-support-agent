@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from agent.api.settings import ApiSettings, ApiSettingsError
+from agent.api.settings import ApiSettings, ApiSettingsError, StreamSettings
 
 VALID = {
     "API_HOST": "127.0.0.1",
@@ -19,6 +19,10 @@ VALID = {
     "API_TOKEN_LEEWAY_SECONDS": "5",
     "API_JWKS_REFRESH_SECONDS": "300",
     "API_JWKS_TIMEOUT_SECONDS": "3",
+    "CHAT_STREAM_POLL_SECONDS": "2",
+    "CHAT_STREAM_MAX_SECONDS": "300",
+    "CHAT_STREAM_KEEPALIVE_SECONDS": "15",
+    "CHAT_STREAM_BATCH": "100",
 }
 
 
@@ -33,6 +37,12 @@ def test_valid_settings_are_read() -> None:
     assert settings.token_leeway == timedelta(seconds=5)
     assert settings.jwks_refresh == timedelta(seconds=300)
     assert settings.jwks_timeout == timedelta(seconds=3)
+    assert settings.stream == StreamSettings(
+        poll=timedelta(seconds=2),
+        max_lifetime=timedelta(seconds=300),
+        keepalive=timedelta(seconds=15),
+        batch=100,
+    )
 
 
 def test_a_local_key_set_over_plain_http_is_allowed() -> None:
@@ -61,6 +71,10 @@ def test_a_local_key_set_over_plain_http_is_allowed() -> None:
         ({"API_JWKS_REFRESH_SECONDS": "0"}, "API_JWKS_REFRESH_SECONDS must be positive"),
         ({"API_JWKS_TIMEOUT_SECONDS": "0"}, "API_JWKS_TIMEOUT_SECONDS must be positive"),
         ({"API_JWKS_TIMEOUT_SECONDS": "x"}, "API_JWKS_TIMEOUT_SECONDS must be a number"),
+        ({"CHAT_STREAM_POLL_SECONDS": "0"}, "CHAT_STREAM_POLL_SECONDS must be positive"),
+        ({"CHAT_STREAM_KEEPALIVE_SECONDS": "0"}, "CHAT_STREAM_KEEPALIVE_SECONDS must be positive"),
+        ({"CHAT_STREAM_MAX_SECONDS": "2"}, "CHAT_STREAM_MAX_SECONDS must be longer"),
+        ({"CHAT_STREAM_BATCH": "0"}, "CHAT_STREAM_BATCH must be at least 1"),
     ],
 )
 def test_wrong_settings_are_refused_naming_the_variable(
@@ -75,7 +89,8 @@ ENV_EXAMPLE = Path(__file__).parents[4] / ".env.example"
 
 def test_the_documented_example_settings_start() -> None:
     pairs = (
-        re.match(r"^(API_[A-Z_0-9]+)=(.*)$", line) for line in ENV_EXAMPLE.read_text().splitlines()
+        re.match(r"^((?:API|CHAT_STREAM)_[A-Z_0-9]+)=(.*)$", line)
+        for line in ENV_EXAMPLE.read_text().splitlines()
     )
     example = {m[1]: m[2] for m in pairs if m}
     assert set(example) == set(VALID)
