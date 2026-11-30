@@ -8,7 +8,8 @@ from dataclasses import dataclass, fields
 from datetime import timedelta
 
 from agent import envvars
-from agent.llm.settings import LLMSettings
+from agent.llm.providers import PROVIDERS
+from agent.llm.settings import SCRIPTED, LLMSettings
 
 
 class TurnSettingsError(RuntimeError):
@@ -38,6 +39,14 @@ class TurnSettings:
     # ADR-029 W01: the warrant model's own deadline inside the turn's; with less left, the
     # check is skipped and the verdict is unavailable (review).
     warrant_deadline: timedelta
+    # ADR-031 Part 4: a customer's own rate and token limits, checked in the turn-start
+    # transaction before the message is saved.
+    messages_per_minute: int
+    messages_per_day: int
+    user_tokens_per_day: int
+    # The chat API's global daily ceiling, per provider: the same number ADR-025 calls the
+    # demo's reserve, now also enforced here from `llm_calls` across every user.
+    demo_reserve_tokens: Mapping[str, int]
 
     def __post_init__(self) -> None:
         error = TurnSettingsError
@@ -64,9 +73,21 @@ class TurnSettings:
                 "TURN_HEARTBEAT_SECONDS + TURN_LOCK_TIMEOUT_SECONDS x TURN_PROPOSAL_LOCK_ATTEMPTS "
                 "must be below TURN_LEASE_SECONDS"
             )
+        for provider, tokens in self.demo_reserve_tokens.items():
+            if tokens < 0:
+                raise error(f"CHAT_DEMO_RESERVE_TOKENS: {provider}'s tokens must not be negative")
 
     def check_against(self, llm: LLMSettings) -> None:
         """Cross-checks with the model settings (ADR-023 S3)."""
+        for choices in llm.models.values():
+            for choice in choices:
+                if choice.provider == SCRIPTED:
+                    continue  # a test fake, never a real provider spend
+                if choice.provider not in self.demo_reserve_tokens:
+                    raise TurnSettingsError(
+                        f"CHAT_DEMO_RESERVE_TOKENS has no entry for {choice.provider!r}, used by "
+                        f"{choice.label}"
+                    )
         if llm.min_attempt >= self.deadline:
             raise TurnSettingsError(
                 "LLM_MIN_ATTEMPT_SECONDS must be below TURN_DEADLINE_SECONDS, "
@@ -111,4 +132,10 @@ class TurnSettings:
             proposal_lock_attempts=count("TURN_PROPOSAL_LOCK_ATTEMPTS"),
             review_deadline=seconds("REVIEW_DEADLINE_SECONDS"),
             warrant_deadline=seconds("WARRANT_DEADLINE_SECONDS"),
+            messages_per_minute=count("CHAT_USER_MESSAGES_PER_MINUTE"),
+            messages_per_day=count("CHAT_USER_MESSAGES_PER_DAY"),
+            user_tokens_per_day=count("CHAT_USER_TOKENS_PER_DAY"),
+            demo_reserve_tokens=envvars.provider_tokens(
+                environ, "CHAT_DEMO_RESERVE_TOKENS", error, PROVIDERS
+            ),
         )

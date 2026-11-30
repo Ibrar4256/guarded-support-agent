@@ -78,6 +78,13 @@ def example_turn_env(
         "TURN_PROPOSAL_LOCK_ATTEMPTS": "3",
         "REVIEW_DEADLINE_SECONDS": "86400",
         "WARRANT_DEADLINE_SECONDS": "8",
+        "CHAT_USER_MESSAGES_PER_MINUTE": "6",
+        "CHAT_USER_MESSAGES_PER_DAY": "60",
+        "CHAT_USER_TOKENS_PER_DAY": "20000",
+        # Every known provider, generously: whichever one a test's LLM_*_MODELS names, the
+        # cross-check (TurnSettings.check_against) finds an entry.
+        "CHAT_DEMO_RESERVE_TOKENS": "groq:1000000,gemini:1000000,cloudflare:1000000,"
+        "openrouter:1000000,ollama:1000000",
     }
 
 

@@ -767,3 +767,20 @@ lives in `WEEKLY_LOG.md`.
   docs included, goes through a PR; an emergency fix means a fast PR or turning protection off
   deliberately, never a direct push.
 
+## Chat API limits (ADR-031 Part 4)
+
+- **Not race-free across a user's different conversations.** The check runs inside
+  `turn/start.py`'s transaction, under that conversation's lease, so it's exact for repeated
+  attempts on the same conversation; two concurrent turn-starts on two different conversations
+  of the same user can each read the same count and both proceed, overshooting a limit by one.
+  Closing this needs SERIALIZABLE isolation or a per-user advisory lock, neither built.
+- **`CHAT_DEMO_RESERVE_TOKENS` and the eval harness's `EVAL_DEMO_RESERVE_TOKENS` are two separate
+  settings for the same number, kept in sync by hand.** Nothing checks they agree; a provider
+  added to one and not the other either over- or under-protects the demo's real quota.
+- **Not deploy-ready yet.** The production entry point (`agent.api.main`) reads these settings
+  from the real environment, which doesn't exist yet (no deploy ADR, no live `.env`); the values
+  are documented in `.env.example` only. Nothing today enforces that a deployed value is sane
+  relative to the provider's actual free-tier limits.
+- **The thresholds are unmeasured starting points** (6/minute, 60/day, 20,000 tokens/day), same
+  as every other ADR-031 default: numbers to tune from real telemetry, not measurements.
+

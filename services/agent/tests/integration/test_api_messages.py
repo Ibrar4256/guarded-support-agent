@@ -19,7 +19,7 @@ import uvicorn
 from agent_testing.fakes import RecordingAlerter
 from agent_testing.scripted_llm import ScriptedLLM, Turn, tool_call
 from agent_testing.tokens import AZP, ROLE_CLAIM, SigningKey
-from sqlalchemy import Engine, func, select, text, update
+from sqlalchemy import Engine, func, insert, select, text, update
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from turn_helpers import SETTINGS, turn_deps
 from worker_world import World
@@ -311,6 +311,30 @@ async def test_a_lock_timeout_at_the_start_gets_503_with_retry_after(
     assert raw == b'{"error":"try_again"}'
     assert response.headers["retry-after"] == "1"
     assert stored(world, conversation) == []
+
+
+async def test_a_message_past_a_limit_gets_429_with_retry_after_and_is_not_saved(
+    world: World, async_runtime_engine: AsyncEngine, owner_engine: Engine
+) -> None:
+    conversation = world.add_conversation()
+    with owner_engine.begin() as connection:
+        connection.execute(
+            insert(events).values(
+                conversation_id=conversation,
+                run_id=None,
+                kind="customer_message",
+                payload={"text": "hi", "c02": [], "c02_version": "c02-v1"},
+                created_at=func.now(),
+            )
+        )
+    before = stored(world, conversation)
+    settings = replace(SETTINGS, messages_per_minute=1)
+    async with serving(async_runtime_engine, ScriptedLLM([]), settings) as http:
+        response, _, raw = await post_message(http, conversation, world.user, {"text": "Hi"})
+    assert response.status_code == 429
+    assert raw == b'{"error":"rate"}'
+    assert response.headers["retry-after"] == "60"
+    assert stored(world, conversation) == before  # the seeded message only; this one not added
 
 
 async def test_only_an_existing_customer_may_post(

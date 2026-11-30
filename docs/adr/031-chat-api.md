@@ -186,6 +186,16 @@ expiry, the refund's outcome. A delay of a second or two is invisible there.
   the provider didn't fully report counts its prompt and output characters as tokens (ADR-028's
   one token per byte, an over-count). Over a limit: 429 with a reason (`rate`, `daily`,
   `demo_budget`) and `Retry-After`; nothing is saved and no model is called.
+  **Built this way (clarifying the text above, 2026-12-01):** the check runs inside
+  `turn/start.py`'s own transaction, right after the lease is taken, before the customer's
+  message is saved — not a separate pre-check in the API layer. A pre-check would be a second,
+  racy round trip (check, then save, in different connections); checking under the lease that
+  already serializes this conversation's writes, in the same connection, matches "before the
+  message is saved" literally and keeps the check-then-act window as narrow as the code allows.
+  Over any limit, the whole transaction rolls back, the lease included, so nothing about the
+  attempt is written. The global ceiling needed its own setting, `CHAT_DEMO_RESERVE_TOKENS`
+  (per provider): the eval harness's `EVAL_DEMO_RESERVE_TOKENS` is a budget-tool setting, read
+  by nothing in production; the two numbers for the same provider are kept in sync by hand.
 - Pros: one source of truth already written by every call; survives restarts and counts every
   process; the global ceiling protects every visitor from one script.
 - Cons: two or three indexed queries per message; the day boundary is UTC, not the provider's.

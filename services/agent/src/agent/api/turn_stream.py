@@ -26,7 +26,12 @@ from agent.db.conversations import turn_outcome_events
 from agent.turn.progress import TurnProgress
 from agent.turn.run import TurnResult
 from agent.turn.settings import TurnSettings
-from agent.turn.start import ConversationNotFound, MessageRejected, TurnInProgress
+from agent.turn.start import (
+    ConversationNotFound,
+    LimitExceeded,
+    MessageRejected,
+    TurnInProgress,
+)
 from agent.worker.presend import is_lock_timeout
 
 logger = logging.getLogger(__name__)
@@ -81,6 +86,9 @@ def start_error(error: BaseException, settings: TurnSettings | None) -> ApiError
         return ApiError(409, "reply_in_progress")
     if isinstance(error, MessageRejected):
         return ApiError(422, MESSAGE_ERRORS.get(error.reason, "invalid_request"))
+    if isinstance(error, LimitExceeded):
+        wait = max(1, math.ceil(error.retry_after.total_seconds()))
+        return ApiError(429, error.reason, {"Retry-After": str(wait)})
     if isinstance(error, DBAPIError) and is_lock_timeout(error):
         wait = 1 if settings is None else math.ceil(settings.lock_timeout.total_seconds())
         return ApiError(503, "try_again", {"Retry-After": str(max(1, wait))})
