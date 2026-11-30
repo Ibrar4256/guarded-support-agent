@@ -18,6 +18,16 @@ class ApiSettingsError(RuntimeError):
 
 
 @dataclass(frozen=True)
+class StreamSettings:
+    """The conversation event stream (ADR-031 Part 3)."""
+
+    poll: timedelta  # how often an open stream reads new events
+    max_lifetime: timedelta  # then it closes; the client reconnects with a fresh token
+    keepalive: timedelta  # a comment after this long with nothing sent, for proxies
+    batch: int  # at most this many events per read
+
+
+@dataclass(frozen=True)
 class ApiSettings:
     host: str
     port: int
@@ -28,6 +38,7 @@ class ApiSettings:
     token_leeway: timedelta  # clock skew allowed on `exp` and `nbf`
     jwks_refresh: timedelta  # keys are refetched at most this often
     jwks_timeout: timedelta
+    stream: StreamSettings
 
     @classmethod
     def from_env(cls, environ: Mapping[str, str]) -> "ApiSettings":
@@ -42,6 +53,12 @@ class ApiSettings:
             token_leeway=seconds(environ, "API_TOKEN_LEEWAY_SECONDS", error),
             jwks_refresh=seconds(environ, "API_JWKS_REFRESH_SECONDS", error),
             jwks_timeout=seconds(environ, "API_JWKS_TIMEOUT_SECONDS", error),
+            stream=StreamSettings(
+                poll=seconds(environ, "CHAT_STREAM_POLL_SECONDS", error),
+                max_lifetime=seconds(environ, "CHAT_STREAM_MAX_SECONDS", error),
+                keepalive=seconds(environ, "CHAT_STREAM_KEEPALIVE_SECONDS", error),
+                batch=count(environ, "CHAT_STREAM_BATCH", error),
+            ),
         )
         if settings.db_pool_size < MIN_POOL_SIZE:
             raise error(f"API_DB_POOL_SIZE must be at least {MIN_POOL_SIZE}: a turn holds three")
@@ -52,9 +69,15 @@ class ApiSettings:
         for name, value in (
             ("API_JWKS_REFRESH_SECONDS", settings.jwks_refresh),
             ("API_JWKS_TIMEOUT_SECONDS", settings.jwks_timeout),
+            ("CHAT_STREAM_POLL_SECONDS", settings.stream.poll),
+            ("CHAT_STREAM_KEEPALIVE_SECONDS", settings.stream.keepalive),
         ):
             if value <= timedelta(0):
                 raise error(f"{name} must be positive")
+        if settings.stream.max_lifetime <= settings.stream.poll:
+            raise error("CHAT_STREAM_MAX_SECONDS must be longer than CHAT_STREAM_POLL_SECONDS")
+        if settings.stream.batch < 1:
+            raise error("CHAT_STREAM_BATCH must be at least 1")
         return settings
 
 

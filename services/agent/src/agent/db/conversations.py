@@ -58,3 +58,16 @@ async def turn_outcome_events(
         .order_by(events.c.id)
     )
     return [(row.id, row.kind, dict(row.payload)) for row in rows]
+
+
+async def events_after(
+    conn: AsyncConnection, conversation: uuid.UUID, after: int, limit: int
+) -> list[tuple[int, str, dict[str, Any]]]:
+    """The conversation's stored events after ``after``, oldest first, at most ``limit``."""
+    rows = await conn.execute(
+        select(events.c.id, events.c.kind, events.c.payload)
+        .where(events.c.conversation_id == conversation, events.c.id > after)
+        .order_by(events.c.id)
+        .limit(limit)
+    )
+    return [(row.id, row.kind, dict(row.payload)) for row in rows]

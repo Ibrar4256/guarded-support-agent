@@ -26,7 +26,9 @@ from worker_world import World
 
 from agent.api.app import create_app
 from agent.api.auth import StaticKeys, TokenVerifier
+from agent.api.settings import StreamSettings
 from agent.db.schema import conversations, events
+from agent.llm.errors import ProviderUnavailable
 from agent.llm.types import ChatModel, Message, ModelResponse, OnText, Purpose, ToolSchema
 from agent.turn.settings import TurnSettings
 
@@ -38,6 +40,12 @@ VERIFIER = TokenVerifier(
     leeway=timedelta(seconds=5),
 )
 BOUND = 10.0  # seconds for any wait in these tests
+STREAM = StreamSettings(
+    poll=timedelta(seconds=0.1),
+    max_lifetime=timedelta(seconds=1),
+    keepalive=timedelta(seconds=15),
+    batch=100,
+)
 
 
 @dataclass(frozen=True)
@@ -49,10 +57,13 @@ class Event:
 
 @asynccontextmanager
 async def serving(
-    engine: AsyncEngine, model: ChatModel, settings: TurnSettings = SETTINGS
+    engine: AsyncEngine,
+    model: ChatModel,
+    settings: TurnSettings = SETTINGS,
+    stream: StreamSettings = STREAM,
 ) -> AsyncIterator[httpx.AsyncClient]:
     deps = turn_deps(engine, model, alerter=RecordingAlerter(), records=[], settings=settings)
-    app = create_app(engine=engine, verifier=VERIFIER, turn_deps=deps)
+    app = create_app(engine=engine, verifier=VERIFIER, turn_deps=deps, stream=stream)
     server = uvicorn.Server(
         uvicorn.Config(app, host="127.0.0.1", port=0, log_level="warning", lifespan="off")
     )
@@ -347,3 +358,19 @@ async def test_no_event_belongs_to_another_conversation(
     async with serving(async_runtime_engine, ScriptedLLM([Turn(text="Mine.")])) as http:
         _, streamed, _ = await post_message(http, conversation, world.user, {"text": "Hi"})
     assert [e.data for e in streamed if e.id is not None] == [{"text": "Mine."}]
+
+
+async def test_a_try_again_reply_streams_without_its_internal_cause(
+    world: World, async_runtime_engine: AsyncEngine
+) -> None:
+    """The stored reply says why (``cause``: the provider failed); the customer sees only the
+    template (ADR-031's projection)."""
+    conversation = world.add_conversation()
+    model = ScriptedLLM([Turn(raises=ProviderUnavailable("the provider is down"))])
+    async with serving(async_runtime_engine, model) as http:
+        _, streamed, raw = await post_message(http, conversation, world.user, {"text": "Hi"})
+    assert [(e.kind, e.data) for e in streamed if e.id is not None] == [
+        ("reply", {"template": "try_again"})
+    ]
+    assert b"cause" not in raw
+    assert any("cause" in p for _, k, p in stored(world, conversation) if k == "reply")

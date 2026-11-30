@@ -21,6 +21,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from agent.api.errors import ApiError
+from agent.api.projection import customer_view
 from agent.db.conversations import turn_outcome_events
 from agent.turn.progress import TurnProgress
 from agent.turn.run import TurnResult
@@ -137,7 +138,9 @@ async def stream_turn(
                     conn, conversation, task.result().ids.run_id, snapshot
                 )
         for event_id, kind, payload in outcome:
-            yield sse(kind, payload, event_id)
+            view = customer_view(kind, payload)
+            if view is not None:
+                yield sse(kind, view, event_id)
         yield sse("done", {"stored": bool(outcome)})
     finally:
         if getter is not None and not getter.done():
