@@ -185,6 +185,14 @@ async def escalate_for_c01(
         raise RuntimeError(f"run {run_id} left AGENT_STEP while this turn held its conversation")
 
 
+async def bump_review_revision(conn: AsyncConnection, run_id: uuid.UUID) -> None:
+    """A03 (ADR-009): any customer message that arrives while ``AWAIT_APPROVAL`` makes a
+    reviewer's already-loaded page stale, whether or not C01 also fires on it."""
+    await conn.execute(
+        update(runs).where(runs.c.id == run_id).values(review_revision=runs.c.review_revision + 1)
+    )
+
+
 async def flag_pending_for_c01(
     conn: AsyncConnection, run_id: uuid.UUID, *, at: datetime | None
 ) -> str | None:

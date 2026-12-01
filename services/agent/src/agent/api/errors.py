@@ -9,6 +9,7 @@ from agent.api.auth import AuthUnavailable, Forbidden, Unauthorized
 
 WRONG_ROLE = "wrong_role"
 NO_ACCOUNT = "no_account"
+STALE_REVIEW = "stale_review"
 
 
 class ApiError(Exception):
