@@ -2009,3 +2009,31 @@ reading the code and assuming it would behave the same way packaged, is what cau
 **Next:** the deploy ADR itself (hosting target, demo account/seed lifecycle, Postgres hosting,
 and now also: whether `APP_ENV=production` is set for the demo or S8 runs first), then README
 packaging.
+
+### Agent: finishing the Dockerfile's test list — a real authenticated turn and a real race against SIGTERM (2026-12-01)
+
+**What shipped:** the two tests from the prior entry's "not yet run" list that were actually
+worth constructing. A full authenticated conversation through the *containerized* image
+specifically — not previously done, since it needs a real signed token and the container is
+configured with Clerk's real JWKS endpoint. Built a disposable local JWKS server (a signing key
+from the test suite's own `SigningKey`, served as a static file over `python -m http.server` on
+the same docker network, the agent container's `API_JWKS_URL` pointed at it) and a matching
+test customer row — created a conversation, sent a message, got a real `status`→`thinking`→
+`reply`→`done` stream back from the actual production image. Then the harder one: sent a
+message, and 0.2 seconds later, while the model call was still in flight, `docker stop`'d the
+container. The curl client still got the complete, correct reply; the container's own log shows
+the Groq call finishing *during* "Waiting for connections to close," before the lifespan
+shutdown hook ever ran; and the database confirms both the customer's message and the reply are
+durably stored. A SIGTERM mid-turn didn't cut anything off — exactly the promise ADR-031 makes
+for a dropped client connection, now shown to hold for the server being told to stop too.
+Also: no host paths baked into the image, and it runs correctly under a 512MB/0.5-CPU limit at
+~85MB RSS idle — a real number for the deploy ADR's hosting-tier choice, not a guess.
+
+**What broke:** nothing in the fix, but a real environment observation while cleaning up the
+test data afterward — the `customers` and `conversations` tables were both completely empty
+again, independent of anything this cleanup touched (it only ever targeted the test customer's
+own id). This is the same database that had the Demo Customer's row restored last session; it's
+gone again, for a reason I didn't chase down (the container never restarted — 35h+ uptime — so
+it wasn't that). Re-inserted the Demo Customer's row; flagging it in case the pattern repeats.
+
+**Next:** same as above — the deploy ADR, then README packaging.

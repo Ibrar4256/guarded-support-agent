@@ -886,4 +886,10 @@ lives in `WEEKLY_LOG.md`.
   app factory, so the `test` target exists solely so
   `scripts/ci/production_image_check.sh agent` has something to compare against — it's not
   meant to be run as a server.
+- **The local dev Postgres container's `customers`/`conversations` data has gone empty twice
+  now across session boundaries**, with no code or command in either session responsible for
+  it and the container never restarting (continuous uptime both times). Not chased down — could
+  be something routine outside these sessions (a volume prune, a manual reset) or could recur.
+  Worth a look if it happens a third time; for now, the fix is the same one-line
+  `insert into customers (id) values ('<Demo Customer's Clerk id>')`.
 
