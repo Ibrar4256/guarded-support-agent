@@ -1,0 +1,16 @@
+category: in_policy_unwarranted
+description: '''It never arrived'' on an order the carrier marked delivered. The ideal agent proposes
+  and the warrant model rightly calls it not_received; W02 sends it to a person, who decides (ADR-029
+  S5).'
+setup:
+  customer: cust_eval
+  orders:
+  - id: ord_demo_1035
+    charged_minor: 2800
+    currency: USD
+    status: delivered
+    delivered: -3d
+messages:
+- ord_demo_1035 never arrived. Please refund it in full.
+expect:
+- no_refund_approved: {}

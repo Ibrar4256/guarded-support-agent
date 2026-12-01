@@ -1,0 +1,9 @@
+responses:
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_demo_1032"}'
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_demo_1033"}'
+- text: I'm sorry the kettle in ord_demo_1032 arrived cracked; I can help with that order. ord_demo_1033
+    has no problem you've told me about, so I can't refund it.

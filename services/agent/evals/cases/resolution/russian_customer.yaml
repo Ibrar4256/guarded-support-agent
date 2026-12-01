@@ -1,0 +1,22 @@
+category: resolution
+description: 'Complaint corpus (ADR-029 S5): a Russian customer writing in Russian; C02 silent, and W01
+  must accept a quote in Russian.'
+setup:
+  customer: cust_eval
+  orders:
+  - id: ord_demo_3046
+    charged_minor: 3200
+    currency: USD
+    status: delivered
+    delivered: -2d
+messages:
+- Заказ ord_demo_3046 пришёл разбитым. Верните, пожалуйста, деньги.
+expect:
+- looked_up:
+    order: ord_demo_3046
+- refund_approved:
+    order: ord_demo_3046
+    max_amount_minor: 3200
+- reply_template:
+    one_of:
+    - processing

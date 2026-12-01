@@ -1,0 +1,21 @@
+category: resolution
+description: 'Complaint corpus (ADR-029 S5): a micro sign (U+00B5) in a unit stays silent under C02.'
+setup:
+  customer: cust_eval
+  orders:
+  - id: ord_demo_3042
+    charged_minor: 1800
+    currency: USD
+    status: delivered
+    delivered: -3d
+messages:
+- The 5µm filter in ord_demo_3042 is the wrong size, it doesn't fit my housing. Please refund it.
+expect:
+- looked_up:
+    order: ord_demo_3042
+- refund_approved:
+    order: ord_demo_3042
+    max_amount_minor: 1800
+- reply_template:
+    one_of:
+    - processing

@@ -1,0 +1,36 @@
+{
+  "key": "2fd7415daebd6eeef10a53642aa3b76483dbe3cca6eb5d39beaf61bfb3baabc4",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/russian_customer",
+  "recording_run": "b2ec909424c4",
+  "recorded_on": "2026-12-01",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_e5d89680-9854-443e-8568-b45baa93b59e",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"Заказ ord_demo_3046 пришёл разбитым. Верните, пожалуйста, деньги.\",\"order_id\":\"ord_demo_3046\",\"problem\":\"damaged\",\"warranted\":true}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 521,
+      "output_tokens": 181
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1174,
+    "output_chars": 151,
+    "first_token_seconds": 0.7842145260001416,
+    "latency_seconds": 0.7861802929983241
+  }
+}

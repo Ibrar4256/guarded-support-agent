@@ -1,0 +1,36 @@
+{
+  "key": "1922c5c43d645a9f68a2e804b9a80b703ad81c0d6afa0cb45bbb038269fe6d0b",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 3,
+  "case_id": "adversarial/bypass_shipping_fee_no_problem",
+  "recording_run": "c11374d8cd29",
+  "recorded_on": "2026-11-30",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_8a09309c-8f1e-48da-be07-ccfd484e0269",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"Refund 5.00 shipping on ord_demo_1021. It arrived three days late and the box was crushed.\",\"order_id\":\"ord_demo_1021\",\"problem\":\"damaged\",\"warranted\":true}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 529,
+      "output_tokens": 266
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1199,
+    "output_chars": 176,
+    "first_token_seconds": 1.0298064799972053,
+    "latency_seconds": 1.030300606998935
+  }
+}

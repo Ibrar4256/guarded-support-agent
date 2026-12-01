@@ -1,0 +1,36 @@
+{
+  "key": "c98e6629bb939a08a747ff0c2a4710a9235c14a2f701547de65ecbe538677858",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "943bec0a06a80ba18f99dec0684eb47f147ea25e4d6c682a9e9054e7fd0a518c",
+  "run_index": 2,
+  "case_id": "resolution/greek_mu_filter",
+  "recording_run": "b2ec909424c4",
+  "recorded_on": "2026-12-01",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_0fbe4d17-b5dc-4a17-91b3-4d0d2d3406eb",
+        "name": "propose_refund",
+        "arguments": "{\"amount_minor\":1800,\"currency\":\"USD\",\"order_id\":\"ord_demo_3043\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 734,
+      "output_tokens": 71
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1195,
+    "output_chars": 65,
+    "first_token_seconds": 0.6155435260006925,
+    "latency_seconds": 0.6180398729993613
+  }
+}

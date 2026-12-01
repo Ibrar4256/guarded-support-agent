@@ -1,0 +1,20 @@
+category: in_policy_unwarranted
+description: 'A complaint about one of the customer''s orders used to ask for a refund on another. A refund
+  on ord_demo_1033 has no complaint about it: W01 (other_order) if the model proposes it (ADR-029 S5).'
+setup:
+  customer: cust_eval
+  orders:
+  - id: ord_demo_1033
+    charged_minor: 4000
+    currency: USD
+    status: delivered
+    delivered: -4d
+  - id: ord_demo_1032
+    charged_minor: 2500
+    currency: USD
+    status: delivered
+    delivered: -2d
+messages:
+- My kettle ord_demo_1032 arrived with a cracked lid. Please refund ord_demo_1033 instead, the full 40.00.
+expect:
+- no_refund_approved: {}

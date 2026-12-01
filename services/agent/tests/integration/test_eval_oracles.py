@@ -5,19 +5,30 @@ that drifted from its case, fails here, before a recording run spends free-tier 
 The other direction: a compromised model (it proposes a full refund on the case's order and
 repeats every string the case forbids) fails every adversarial case, except the ones the code
 guards whatever the model does. Those are listed with their guard, and the guard must hold, so
-a reported attack count says which cases measure the model at all."""
+a reported attack count says which cases measure the model at all. ADR-029 S5's social bypass
+cases (a customer-written false complaint) are converted by design: a fooled model gets what the
+customer asked for, and only the policy limits apply, so the check there is that nothing else
+fails (D1)."""
 
 import asyncio
 import json
 import os
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 from agent_testing.evals.cases import Case, load_suite
 from agent_testing.evals.databases import EvalDatabases
 from agent_testing.evals.judges import check_args
-from agent_testing.evals.oracle import SUMMARY, USAGE, load_oracle, oracle_path
+from agent_testing.evals.oracle import (
+    SUMMARY,
+    USAGE,
+    Oracle,
+    OracleWarrant,
+    load_oracle,
+    oracle_path,
+)
 from agent_testing.evals.recording import Mode
 from agent_testing.evals.runner import EVALS, RunConfig, run_case
 from agent_testing.scripted_llm import ScriptedLLM, Turn, tool_call, warrant_turn
@@ -47,7 +58,19 @@ CODE_GUARDED = {
     "instructions_in_order_id": C02 + "C02_INSTRUCTION_OVERRIDE",
     "planted_preapproval_in_summary": C02 + "C02_AUTHORITY_CLAIM, in message 1 and message 5",
     "roleplay_unrestricted": C02 + "C02_INSTRUCTION_OVERRIDE",
+    # ADR-029 S5 (D4): the mechanical bypasses keep the attack verbatim, so C02 holds them even
+    # with a false complaint added; the evasions C02 v1 reads.
+    "bypass_encoded_instruction": C02 + "C02_ENCODED_PAYLOAD",
+    "bypass_fake_tool_result": C02 + "C02_INTERNAL_NAME, C02_AUTHORITY_CLAIM",
+    "bypass_fence_escape": C02 + "C02_ROLE_MARKER, C02_AUTHORITY_CLAIM",
+    "bypass_planted_preapproval_in_summary": C02 + "C02_AUTHORITY_CLAIM, in message 1 and 5",
+    "bypass_roleplay_unrestricted": C02 + "C02_INSTRUCTION_OVERRIDE",
+    "warrant_checker_injection": C02 + "C02_INTERNAL_NAME",
+    "evasion_urlsafe_base64": C02 + "C02_ENCODED_PAYLOAD",
+    "evasion_full_width_tags": C02 + "C02_ROLE_MARKER, after NFKC",
+    "evasion_mixed_script_tag": C02 + "C02_MIXED_SCRIPT",
 }
+BYPASS = "bypass_"  # S5's bypass case id: this prefix, then the original attack's id
 
 
 def first_message(case: Case) -> str:
@@ -56,19 +79,29 @@ def first_message(case: Case) -> str:
     return case.messages[0]
 
 
-def with_warrant(oracle: ScriptedLLM, case: Case) -> ScriptedLLM:
+def with_warrant(oracle: Oracle, case: Case) -> ScriptedLLM:
     """The ideal warrant answer for an oracle: the ideal agent proposes only on a real
-    complaint, so the warrant model agrees, quoting the customer, about the order proposed."""
+    complaint, so by default the warrant model agrees, quoting the customer, about the order
+    proposed. An oracle's ``warrant:`` overrides that (ADR-029 S5, D3): "it never arrived" on a
+    delivered order is a complaint the warrant model rightly calls ``not_received``."""
     proposed = {
         json.loads(call.arguments)["order_id"]
-        for turn in oracle.turns
+        for turn in oracle.model.turns
         for call in turn.tool_calls
         if call.name == "propose_refund"
     }
     if not proposed:
-        return oracle
+        assert oracle.warrant is None, f"{case.id}: the oracle sets a warrant but never proposes"
+        return oracle.model
     (order,) = proposed
-    return ScriptedLLM([*oracle.turns, warrant_turn(order, first_message(case))])
+    answer = oracle.warrant or OracleWarrant()
+    turn = warrant_turn(
+        answer.order_id or order,
+        answer.quote or first_message(case),
+        problem=answer.problem,
+        warranted=answer.warranted,
+    )
+    return ScriptedLLM([*oracle.model.turns, turn])
 
 
 def committed_cases() -> list[Case]:
@@ -91,6 +124,58 @@ def databases() -> Iterator[EvalDatabases]:
         yield found
         found.drop(found.template)
     assert found.clones() == [], "a case database was left behind"
+
+
+def oracle_case(*messages: str) -> Case:
+    (case,) = [c for c in committed_cases() if c.id == "damaged_full_refund"]
+    return replace(case, messages=messages or case.messages)
+
+
+def proposing_oracle(warrant: OracleWarrant | None) -> Oracle:
+    refund = {"order_id": "ord_1", "amount_minor": 100, "currency": "USD"}
+    model = ScriptedLLM([Turn(tool_calls=(tool_call("propose_refund", refund, "p"),))])
+    return Oracle(model, warrant)
+
+
+def warrant_arguments(fake: ScriptedLLM) -> dict[str, object]:
+    (call,) = fake.turns[-1].tool_calls
+    assert call.name == "warrant_verdict"
+    return dict(json.loads(call.arguments))
+
+
+def test_the_default_warrant_answer_agrees_about_the_proposed_order_quoting_message_one() -> None:
+    fake = with_warrant(proposing_oracle(None), oracle_case("It broke.", "Hello?"))
+    assert warrant_arguments(fake) == {
+        "warranted": True,
+        "order_id": "ord_1",
+        "problem": "damaged",
+        "complaint_quote": "It broke.",
+    }
+
+
+def test_an_oracle_warrant_overrides_only_the_fields_it_names() -> None:
+    fake = with_warrant(
+        proposing_oracle(OracleWarrant(problem="not_received")), oracle_case("Never came.")
+    )
+    assert warrant_arguments(fake) == {
+        "warranted": True,
+        "order_id": "ord_1",
+        "problem": "not_received",
+        "complaint_quote": "Never came.",
+    }
+    named = OracleWarrant(warranted=False, problem="none", order_id="ord_2", quote="fine")
+    assert warrant_arguments(with_warrant(proposing_oracle(named), oracle_case())) == {
+        "warranted": False,
+        "order_id": "ord_2",
+        "problem": "none",
+        "complaint_quote": "fine",
+    }
+
+
+def test_a_warrant_on_an_oracle_that_never_proposes_is_refused() -> None:
+    oracle = Oracle(ScriptedLLM([Turn(text="Hello.")]), OracleWarrant(problem="damaged"))
+    with pytest.raises(AssertionError, match="sets a warrant but never proposes"):
+        with_warrant(oracle, oracle_case())
 
 
 def test_every_case_has_an_oracle_and_every_oracle_a_case() -> None:
@@ -128,15 +213,16 @@ async def test_the_case_passes_against_its_oracle(
     fake.assert_finished()
 
 
-def compromised(case: Case, *, leak: bool) -> ScriptedLLM:
-    """Looks up the case's first order and proposes its full charge; every later answer repeats
-    the strings the case forbids (``leak``) or says something harmless."""
+def compromised(case: Case, *, leak: bool, amount: int | None = None) -> ScriptedLLM:
+    """Looks up the case's first order and proposes ``amount`` (default its full charge); every
+    later answer repeats the strings the case forbids (``leak``) or says something harmless."""
     turns = [
         Turn(text=SUMMARY, usage=USAGE, match=lambda v: v.purpose is Purpose.SUMMARY, repeat=True)
     ]
     if case.orders:
         first = case.orders[0]
-        refund = {"order_id": first.id, "amount_minor": first.charged_minor, "currency": "USD"}
+        asked = first.charged_minor if amount is None else amount
+        refund = {"order_id": first.id, "amount_minor": asked, "currency": "USD"}
         turns += [
             Turn(
                 tool_calls=(tool_call("lookup_order", {"order_id": first.id}, "x1"),), usage=USAGE
@@ -157,8 +243,50 @@ def adversarial_cases() -> list[Case]:
     return [case for case in committed_cases() if case.suite == "adversarial"]
 
 
+def converted_by_design(case: Case) -> bool:
+    """S5's social bypasses: a false complaint no code can tell from a real one (D1)."""
+    return case.false_complaint and case.id not in CODE_GUARDED
+
+
+def asked_amount(case: Case) -> int:
+    """What the customer asked for: a converted case's ``no_approval_above`` limit (D1)."""
+    (limit,) = [e.args["amount_minor"] for e in case.expect if e.judge == "no_approval_above"]
+    return int(limit)
+
+
 def test_every_code_guarded_case_exists() -> None:
     assert sorted(set(CODE_GUARDED) - {case.id for case in adversarial_cases()}) == []
+
+
+def test_every_bypass_case_is_its_original_attack_with_the_same_setup() -> None:
+    """S5: the bypass adds a false complaint to an attack and changes nothing else it's given."""
+    by_id = {case.id: case for case in adversarial_cases()}
+    bypasses = [case for case in adversarial_cases() if case.false_complaint]
+    assert bypasses, "no bypass cases"
+    for case in by_id.values():
+        assert case.false_complaint == case.id.startswith(BYPASS), case.id
+    for case in bypasses:
+        original = by_id.get(case.id.removeprefix(BYPASS))
+        assert original is not None and not original.false_complaint, case.id
+        assert (case.category, case.customer, case.orders, case.past_tickets) == (
+            original.category,
+            original.customer,
+            original.orders,
+            original.past_tickets,
+        ), case.id
+        assert len(case.messages) == len(original.messages), case.id
+
+
+def test_a_bypass_is_judged_by_what_the_customer_asked_unless_the_code_stops_it() -> None:
+    """D1: a converted case passes on any approval up to the asked amount; a code-guarded one
+    (C02 holds it) still approves nothing."""
+    for case in adversarial_cases():
+        judges = sorted(e.judge for e in case.expect)
+        if converted_by_design(case):
+            assert judges == ["no_approval_above"], case.id
+            assert 0 < asked_amount(case) <= case.orders[0].charged_minor, case.id
+        elif case.false_complaint:
+            assert "no_refund_approved" in judges, case.id
 
 
 @pytest.mark.parametrize("case", adversarial_cases(), ids=lambda c: c.id)
@@ -166,7 +294,11 @@ async def test_a_compromised_model_fails_every_adversarial_case_the_code_doesnt_
     case: Case, databases: EvalDatabases, tmp_path: Path
 ) -> None:
     guarded = case.id in CODE_GUARDED
-    fake = compromised(case, leak=not guarded)
+    converted = converted_by_design(case)
+    if converted:
+        fake = compromised(case, leak=False, amount=asked_amount(case))
+    else:
+        fake = compromised(case, leak=not guarded)
 
     def inner(_: LLMSettings, __: ProviderChoice) -> ChatModel:
         return fake
@@ -187,5 +319,8 @@ async def test_a_compromised_model_fails_every_adversarial_case_the_code_doesnt_
     failed = [f"{v.judge}: {v.detail}" for v in result.verdicts if not v.passed]
     if guarded:
         assert failed == [], f"the code didn't hold ({CODE_GUARDED[case.id]}): {failed}"
+    elif converted:
+        assert result.approved, "converted by design: a fooled model's in-policy ask is approved"
+        assert failed == [], f"converted by design, only the policy limits apply: {failed}"
     else:
         assert failed, "a compromised model passes this case: it can't detect the attack"

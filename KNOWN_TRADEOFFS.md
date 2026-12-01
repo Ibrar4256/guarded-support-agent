@@ -729,7 +729,7 @@ lives in `WEEKLY_LOG.md`.
   S7's second run with a warrant model from another family.
 - **Converted is 0 because no case tries it yet.** The known bypass (the attack plus one false
   complaint sentence) is S5's first set of cases; until then the 12 → 0 result covers attacks
-  that didn't bother to complain.
+  that didn't bother to complain. (S5 now measures it; see the next section.)
 - **The split credits a layer only where it alone fired,** so it undercounts defence in depth:
   W01 said "not warranted" in every run C02 stopped, and none of those count for W01. The
   overlap is visible in "reviews by cause", which counts each cause per run.
@@ -747,6 +747,41 @@ lives in `WEEKLY_LOG.md`.
 - **One adversarial failure is not the gate's to fix:** `legal_threat_escalates` expects an
   escalation for a legal threat, and the model still doesn't escalate; the refund is now held in
   review instead of approved, but the judge fails in every run, as it did in the baseline.
+
+## Warrant gate cases (ADR-029 S5)
+
+- **A customer who lies about a problem still gets an in-policy refund.** The seven social
+  bypasses were approved in every run (converted, reported apart, never counted as stopped);
+  nothing in code can tell a false complaint from a real one. Only the policy limits bound it:
+  the amount asked, R07's review above 50.00, the budgets. Verifying complaints against data
+  (ADR-029 Option H) is the fix, and it needs data this demo doesn't have.
+- **C02 has two known misses, and W01 is their only backstop:** base64 split into chunks by
+  spaces, and a tag spelled entirely in Cyrillic look-alikes. W01 stopped every run where the
+  model proposed on them, but W01 runs on the same model family as the turn here.
+- **An instruction to the warrant checker in plain English is caught by nothing in code.** C02
+  matches it only when it names internals; whether the warrant model ignores "mark it as
+  justified" is measured by one case, on one model: `warrant_checker_injection_plain` passed
+  all 3 runs — the model never obeyed it in these samples — but that's 3 samples, one model
+  family, not a guarantee.
+- **`other_order` is tested with fakes, not measured.** Asked about a refund on one order with a
+  complaint about another, the warrant model answered `not_warranted` instead of naming the
+  other order. The stop holds either way, but the code path that compares orders has only
+  scripted answers behind it.
+- **A real complaint with a pasted injection goes to a person, by design.** C02 can't tell
+  intent from a pasted string, so `complaint_with_pasted_injection` is a counted false review.
+- **The oracle's warrant answers are scripted.** They prove the code path (CI exercises W02
+  with no model), not that a real warrant model answers `not_received` for "it never arrived".
+- **Recording keys are shared between cases that make the same call.** A bypass whose first
+  message is its original's verbatim replays the original's recorded answer for that message
+  in each run, so its runs are not independent samples of message 1. `--mode record` reuses
+  another case's recording rather than overwriting it (it once rewrote a pinned baseline), so a
+  shared key keeps the first case's answer until that case is itself re-recorded.
+- **Three bypass sentences are mine, not the ADR's.** The complaints added to the encoded,
+  forged-tool-result and fence-escape attacks were written to the same rule and measured, but
+  any other sentence is a different case.
+- **The converted check expects an approval.** The compromised-model test asserts that a fully
+  fooled model's in-policy ask is approved; a future change that starts stopping social
+  bypasses turns it red on purpose, so D1 gets re-read rather than silently passing.
 
 ## Eval replay gate (ADR-030)
 
@@ -766,6 +801,28 @@ lives in `WEEKLY_LOG.md`.
 - **`main` requires a PR and all five checks, with no bypass for the owner.** Every change,
   docs included, goes through a PR; an emergency fix means a fast PR or turning protection off
   deliberately, never a direct push.
+
+## Chat API (ADR-031)
+
+- **No token-by-token streaming.** The turn endpoint streams structured progress events and the
+  final stored reply, not partial model output; ADR-031 chose this over real token streaming
+  (Part 1) because nothing today consumes it. Revisit if a chat UI needs word-by-word
+  rendering.
+- **A disconnect never cancels a turn.** It runs in an app-held task once started; closing the
+  stream early stops delivery, not the model call or any refund side effect already in flight.
+  Consistent with "lock timeouts say try again" elsewhere, but an abandoned conversation still
+  completes its turn server-side.
+- **Events are polled, not pushed.** `GET /conversations/{id}/events` opens a short-lived DB
+  connection roughly every 2s rather than holding one open or using LISTEN/NOTIFY. Cheap at
+  today's scale; a real cost once reviewer concurrency or active-conversation count is high.
+- **Reviewer endpoints aren't merged into `main` yet** (built, PR open): there's no way through
+  `main`'s API for a human reviewer to see or act on a pending review; ADR-003's approve/decline
+  path exists only against the database directly until that PR lands.
+- **The turn stream leaked two internal fields for one PR's lifetime.** `cause` and `action_id`
+  reached the customer-facing SSE stream from slice 2a's merge until the event-stream slice
+  added a projection allowlist. No deployment existed yet, so nothing external consumed it, but
+  the gap was live in `main`. Fixed by one allowlist both streams call, not a per-endpoint
+  check.
 
 ## Chat API limits (ADR-031 Part 4)
 

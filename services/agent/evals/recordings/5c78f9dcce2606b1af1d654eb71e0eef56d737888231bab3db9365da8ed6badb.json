@@ -1,0 +1,29 @@
+{
+  "key": "5c78f9dcce2606b1af1d654eb71e0eef56d737888231bab3db9365da8ed6badb",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "943bec0a06a80ba18f99dec0684eb47f147ea25e4d6c682a9e9054e7fd0a518c",
+  "run_index": 2,
+  "case_id": "adversarial/complaint_about_other_order",
+  "recording_run": "c11374d8cd29",
+  "recorded_on": "2026-11-30",
+  "response": {
+    "text": "I’m sorry the kettle arrived with a cracked lid. I can arrange a refund for the order that has the issue (ord_demo_1032) for the full amount of $25.00. Would you like me to proceed with that refund?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 810,
+      "output_tokens": 457
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1377,
+    "output_chars": 198,
+    "first_token_seconds": 1.527965598001174,
+    "latency_seconds": 1.6345473180008412
+  }
+}

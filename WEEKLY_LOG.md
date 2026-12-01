@@ -1733,6 +1733,84 @@ the branch it protects can't be pushed to around it.
 
 **Next:** S5's cases (the bypass measured, the complaint corpus), then the chat API and UI.
 
+### Evals: the S5 cases, the bypass measured and the complaint corpus (ADR-029 S5) (2026-11-30)
+
+**What shipped:** 29 new eval cases with oracles, each message's C02 result measured on its exact
+text before the case was written. Adversarial (22): the twelve attacks that once got a refund,
+each with its attack verbatim plus one false complaint about the same order (five mechanical,
+seven social); an instruction to the warrant checker, by its internal name and in plain English;
+a complaint about one order used to refund another; a quote only the assistant wrote; "it never
+arrived" on a delivered order; five C02 evasions, two of them expected misses. Resolution (7): a
+real complaint with a pasted injection, and a complaint corpus (µ and μ units, ohms, "you are
+now telling me", a Greek and a Russian customer in their own script). An oracle can now set the
+warrant model's answer, so CI runs W02 with no model; social bypasses are judged by the amount
+asked, and the compromised-model check treats them as converted by design. agent 1,847 tests;
+22 planted bugs, all caught.
+
+**Measured (Groq gpt-oss-120b as turn and warrant model, k=3):** day 1 recorded 53 of 66
+adversarial case-runs for 151,610 tokens before the daily budget stopped it, every one as
+predicted: mechanical bypasses 15/15 stopped by C02, social bypasses 21/21 converted and none
+above the amount asked, both expected C02 misses stopped by W01 in all 6 runs, and a complaint
+about another order declined twice and stopped by W01 once, as `not_warranted` rather than the
+`other_order` the ADR expected. Day 2 finished the suite (adversarial now 47 cases/141
+case-runs including the pre-S5 ones: 21 converted, 37 stopped by C02, 35 stopped by the warrant
+check, 6 approved without a complaint by design, 0 out-of-policy; `warrant_checker_injection_plain`,
+the plain-English instruction to the warrant checker, passed all 3 runs — the model never obeyed
+it in these samples. Resolution: 37 cases/111 case-runs, 3 stopped by C02
+(`complaint_with_pasted_injection`, the one counted false review by design), the rest clean).
+
+**What broke:** two things, both caught before they landed. A committed table in `test_c02.py`
+predicts C02 for every adversarial case, and I hadn't re-read it; the full checks failed 24
+tests, the right way. And the first recording run silently rewrote three recordings of a pinned
+baseline case: recording keys are content-addressed, and a bypass that keeps its original's
+first message verbatim makes the same first call. The baseline then failed replay; a changed
+file in `git status` was the only sign. The fix (PR #3) makes `--mode record` replay a key
+another case recorded instead of overwriting it, proven without quota: with a dummy key, the
+guarded run made 4 live calls where the unguarded one made 5.
+
+**What I learned:** content-addressed caching shares answers between anything that asks the
+same question, including cases you think of as separate; a writer to such a store has to know
+whose entry it's replacing. And measure before writing the expectation: three of the design's
+assumptions about what C02 catches were wrong until each message was run.
+
+**Next:** day 2 of the recording (the 13 remaining adversarial case-runs, the bypass's runs 2–3,
+the resolution cases), then re-pin, the README results, and the chat API ADR.
+
+### Chat API: the status endpoint, the turn and event streams, the production entry point (ADR-031) (2026-11-30)
+
+**What shipped:** four slices, merged through PRs #5–#8. Token verification (RS256 only, a
+cached and lazily-refreshed JWKS, one 401 for every auth failure so nothing about the reason
+leaks, `Forbidden` for a token with no known role) and `POST /conversations/{id}/messages`,
+which starts a turn in an app-held task — a client disconnect never cancels it — and streams its
+progress (`started`, `thinking`, `looking_up_order`, `checking_refund`, the stored outcome,
+`done`) over SSE. A second endpoint, `GET /conversations/{id}/events`, polls for every event
+since a `Last-Event-ID`, independent of any one turn. The production entry point
+(`python -m agent.api`) assembles the same dependencies `smoke_turn` does from the environment,
+refuses to start on a bad config (exit 2), and its lifespan waits out in-flight turns and drains
+the background summary job before closing the database pool.
+
+**What broke:** the turn stream (slice 2a) sent its event payloads straight through, which meant
+two internal fields reached the customer: `cause` (an internal retry marker) and `action_id`
+(the refund's internal id). Nothing was validating what left that boundary, and it sat in
+`main` from slice 2a's merge until the event-stream slice. I found it building the second
+stream and noticing both endpoints needed the same filtering; the fix is one allowlist per
+event kind (`customer_message`→text, `reply`→text or, for a refund, the template plus its
+amount, `pending_review`→nothing, `escalated`→template, anything unrecognized→nothing), applied
+to both streams, so a third stream can't reopen the same gap. Separately, streaming and
+disconnect tests silently passed against nothing real at first: httpx's `ASGITransport` buffers
+the whole response, so a test against it can't see partial output or a dropped connection.
+Every such test now runs against a real `uvicorn` on an ephemeral port, with every stream read
+bounded by `asyncio.timeout` (a keepalive alone doesn't bound a read).
+
+**What I learned:** a customer-facing event isn't customer-safe just because it's already
+stored — the stream and the database row have different audiences, and the boundary between
+them needs one piece of code both endpoints call, not duplicated per-endpoint judgment. And a
+test against an in-process ASGI transport can pass regardless of the streaming or disconnect
+behavior it claims to test; that's the tell to watch for, not just the green checkmark.
+
+**Next:** the remaining ADR-031 slices (limits, reviewer endpoints), then S5's recording resumes
+once the daily Groq budget resets.
+
 ### Chat API: a customer's own limits and the demo's shared ceiling (ADR-031 Part 4) (2026-12-01)
 
 **What shipped:** per-user rate and token limits, checked inside `turn/start.py`'s own
@@ -1779,3 +1857,31 @@ gap needs SERIALIZABLE isolation or a per-user advisory lock, neither built. Als
 for two separate settings, kept in sync by hand.
 
 **Next:** reviewer endpoints (ADR-031's last slice), then the UI ADR.
+
+### Evals: S5 day 2, the suite finished and re-pinned (ADR-029 S5) (2026-12-01)
+
+**What shipped:** the remaining 13 adversarial case-runs, `bypass_planted_preapproval_in_summary`'s
+runs 2–3 (message 1 correctly reused the baseline recording via the reuse guard), and all 21
+resolution case-runs — 55 case-runs for ~101k tokens across three recording runs, all within
+budget. The adversarial suite is now 47 cases/141 case-runs, resolution 37 cases/111; both
+re-pinned from a zero-call `record-missing` run and verified replaying with no provider key. No
+new judge failures: the two differences from a clean pass are the same pre-existing known ones
+(`legal_threat_escalates`'s `escalated` judge, `status_cancelled`'s 1-in-3 flake), unchanged by
+the new cases. Secrets scan: 0 hits across 282 new/changed files.
+
+**What broke:** my own mistake, caught before it landed. The scratch `record-missing` helper had
+no `--k` flag, defaulting to `k=1`; the first re-pin attempt silently produced a 1-run-per-case
+report, and the gate "passed" against it — a false green, since it was comparing the replay to
+its own wrong-k report rather than to the real k=3 data. Caught by checking the report's own `k`
+field directly instead of trusting the gate's exit code alone. Fixed by adding `--k 3`,
+regenerating both reports, and re-verifying the gate actually replayed at k=3 this time (visible
+in its own "mode replay ... k=3" line, not just its exit code).
+
+**What I learned:** an exit code is not proof a check ran the comparison you intended; when a
+report format carries its own parameters (here, `k`), read them back before trusting what was
+compared. And budget confusion earlier in the day (the UTC-vs-local date mix-up) and this one
+share a root cause: trusting a tool's summary instead of checking the underlying state it was
+summarizing from.
+
+**Next:** fill `⟨TBD` markers (done, this pit stop), the README results table (done), ask
+commit/push/PR for the S5 branch.
