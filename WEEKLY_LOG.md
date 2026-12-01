@@ -2119,3 +2119,31 @@ that wasn't — which is exactly how a gap like this survives a real test suite 
 noticing until an actual conversation hits it.
 
 **Next:** the deploy ADR, then README packaging.
+
+### Agent: "why was it declined?" proposed the same refund again (ADR-033, 2026-12-02)
+
+**What shipped:** a new policy rule, `R20_DECLINED_ON_ORDER`: a proposal on an order a reviewer
+declined within the cooldown is out of policy, and the customer gets the `review_declined` reply
+again instead of a fresh "awaiting review" and a duplicate item in the reviewer's queue.
+`POLICY_VERSION` 1.2.0. No prompt or tool schema touched, so every eval recording stays valid.
+
+**What broke:** found live. After a decline, the customer asked "why they declined?" and the
+model called `propose_refund` again (events 325-331: a second `AWAIT_APPROVAL` run, same order
+and amount, two minutes after the decline). R18 did its job (no auto-approval), but the customer
+was told the refund was awaiting review again, and the reviewer got the identical request back.
+
+**The decision that mattered:** the obvious fix was one prompt bullet. Measuring it first showed
+it isn't small: the prompt fingerprint is in every turn recording key, so any prompt change
+re-records all 545 turn calls (~452K tokens, ~3.3-4.2 days of Groq's free tier), the same cost as
+the planned anti-injection hardening (ADR-029 S6), with the PR blocked by the replay gate the
+whole time. So the harm got fixed in code now, the prompt fix is queued as its own measured
+step, and it's deliberately not bundled with S6, so each effect can be attributed.
+
+**What I learned:** "narrow in scope" and "narrow in cost" are different questions once evals
+are keyed on the whole prompt. The cheap answer was to measure the cost before picking the
+fix, not after. Also checked whether the same misread after a refund is issued needed the same
+rule: it doesn't, because R05 (the order's charged cap) already makes that out of policy.
+
+**Next:** the deploy ADR, then README packaging; ADR-033 Option B when a re-record is worth
+spending.
+

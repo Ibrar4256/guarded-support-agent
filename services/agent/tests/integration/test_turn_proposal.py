@@ -181,6 +181,50 @@ async def test_a_proposal_over_the_auto_approve_maximum_waits_for_a_reviewer(
     assert replies(world, conversation) == [{"template": ReplyTemplate.AWAITING_REVIEW.value}]
 
 
+async def test_a_re_proposal_on_an_order_a_reviewer_declined_is_answered_not_queued_again(
+    world: World, async_runtime_engine: AsyncEngine
+) -> None:
+    """ADR-033, found live: the customer asked "why they declined?" and the model proposed the
+    same refund again. It must not go back to the review queue or tell the customer it's
+    awaiting review; it gets the decline reply again, and the decision log says why (R20)."""
+    order = world.add_order(charged_minor=8_000)
+    conversation = world.add_conversation()
+    first = await turn(
+        async_runtime_engine, world, conversation, look_up_then_propose(order, 6_000)
+    )
+    async with async_runtime_engine.connect() as conn, conn.begin():
+        assert await proposal_db.reviewer_decline(
+            conn,
+            first.ids.run_id,
+            review_revision=0,
+            reviewer="reviewer_bob",
+            reason="story doesn't match the order history",
+            now=datetime.now(UTC),
+        )
+
+    again = await turn(
+        async_runtime_engine,
+        world,
+        conversation,
+        look_up_then_propose(order, 6_000),
+        message="why they declined?",
+    )
+
+    assert again.outcome is TurnOutcome.ESCALATED
+    row = world.row(again.ids.run_id)
+    assert row.status == RunStatus.ESCALATED
+    (decision,) = world.decisions(again.ids.run_id)
+    assert decision.outcome == "OUT_OF_POLICY"
+    assert "R20_DECLINED_ON_ORDER" in decision.rule_ids
+    assert row.escalation_reason == escalations.policy(decision.rule_ids)
+    assert [e for e in world.events(again.ids.run_id) if e.kind == "pending_review"] == []
+    assert replies(world, conversation) == [
+        {"template": ReplyTemplate.AWAITING_REVIEW.value},
+        {"template": ReplyTemplate.REVIEW_DECLINED.value},
+        {"template": ReplyTemplate.REVIEW_DECLINED.value},
+    ]
+
+
 async def test_an_out_of_policy_proposal_escalates_and_nothing_is_queued(
     world: World, async_runtime_engine: AsyncEngine
 ) -> None:

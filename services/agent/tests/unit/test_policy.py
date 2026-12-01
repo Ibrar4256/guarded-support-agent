@@ -224,12 +224,37 @@ def test_rejected_and_escalated_actions_stop_counting_for_r12() -> None:
     assert result.outcome is Outcome.AUTO
 
 
-def test_r18_decline_within_cooldown_on_same_order() -> None:
+def test_r18_and_r20_decline_within_cooldown_on_same_order() -> None:
+    """ADR-033: a reviewer already decided this order, so a new proposal on it is answered, not
+    queued again: R20 (OUT_OF_POLICY) outranks R18 (REVIEW), which still fires and is logged."""
     recent = ReviewDecline(order_id=ORDER_ID, declined_at=NOW - timedelta(days=2))
     old = ReviewDecline(order_id=ORDER_ID, declined_at=NOW - timedelta(days=8))
     other = ReviewDecline(order_id="ord_other", declined_at=NOW)
-    assert evaluate_proposal(proposal_inputs(declines=(recent,)), CONFIG).outcome is Outcome.REVIEW
+    result = evaluate_proposal(proposal_inputs(declines=(recent,)), CONFIG)
+    assert result.outcome is Outcome.OUT_OF_POLICY
+    assert fired_ids(result) == {RuleId.R18_STICKY_ESCALATION, RuleId.R20_DECLINED_ON_ORDER}
     assert evaluate_proposal(proposal_inputs(declines=(old, other)), CONFIG).outcome is Outcome.AUTO
+
+
+def test_r20_at_the_cooldown_boundary_still_fires() -> None:
+    edge = ReviewDecline(order_id=ORDER_ID, declined_at=NOW - CONFIG.decline_cooldown)
+    result = evaluate_proposal(proposal_inputs(declines=(edge,)), CONFIG)
+    assert RuleId.R20_DECLINED_ON_ORDER in fired_ids(result)
+
+
+def test_r20_never_reaches_the_review_queue_checks() -> None:
+    """R16/R19 apply only to proposals headed for review; a declined order's re-proposal isn't
+    one, so it can't use up the customer's review slots either."""
+    recent = ReviewDecline(order_id=ORDER_ID, declined_at=NOW - timedelta(days=2))
+    full = proposal_inputs(
+        declines=(recent,),
+        customer_pending_reviews=CONFIG.pending_review_cap,
+        global_pending_reviews=CONFIG.global_review_queue_cap,
+    )
+    result = evaluate_proposal(full, CONFIG)
+    assert result.outcome is Outcome.OUT_OF_POLICY
+    assert RuleId.R16_PENDING_REVIEW_CAP not in fired_ids(result)
+    assert RuleId.R19_GLOBAL_REVIEW_QUEUE_CAP not in fired_ids(result)
 
 
 # --- breaker -------------------------------------------------------------------------

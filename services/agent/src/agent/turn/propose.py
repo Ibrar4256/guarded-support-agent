@@ -197,6 +197,10 @@ async def _evaluate_and_move(
                 at=at,
             )
         step, template = TEMPLATES[result.outcome]
+        if RuleId.R20_DECLINED_ON_ORDER in result.rule_ids:
+            # ADR-033: the customer is told the reviewer's decision again, not "needs a person"
+            # (which reads as a fresh review); still no reason or rule id (non-disclosure).
+            template = ReplyTemplate.REVIEW_DECLINED
         await turns.append_event(
             conn, ids.conversation_id, ids.run_id, turns.REPLY, {"template": template.value}, at=at
         )
