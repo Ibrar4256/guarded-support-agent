@@ -245,6 +245,16 @@ customer created at sign-up would also need charges written into refund-api at r
 - `POST /reviews/{run_id}/approve` `{review_hash, review_revision}` and
   `POST /reviews/{run_id}/decline` `{reason, review_revision}` → ADR-003's compare-and-set
   with ADR-009's A01–A03; 200, or 409 when the review is stale, decided or expired.
+  **Built this way (clarifying the text above, 2026-12-01):** approve binds to A01 `review_hash`
+  because it moves money to an exact proposal; decline's request carries no hash, by the ADR's
+  own wording, and binds only to A02 (not the run's own customer) and A03 (`review_revision`) —
+  nothing is lost by this, since declining sends nothing. Decline needed no new `RunStatus` or
+  migration: it reuses the already-allowed `AWAIT_APPROVAL → ESCALATED` transition, with a
+  fixed `escalation_reason` (`reviewer_declined`) and the reviewer's actual text filed in the
+  decision log's snapshot, audit-only (ADR-009 non-disclosure). Building this surfaced a gap
+  predating ADR-031: A03 was only bumped for a C01-flagged message during `AWAIT_APPROVAL`, not
+  for an ordinary one, so a reviewer's loaded page could go stale without anything catching it;
+  fixed as part of this slice (`turns.bump_review_revision`), not papered over.
 
 **Errors.** 401 missing or invalid token. 403 wrong role, or no customer row. **404 for a
 conversation or review that doesn't exist or isn't the caller's, byte for byte the same

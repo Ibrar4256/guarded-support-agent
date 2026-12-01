@@ -27,6 +27,7 @@ from agent.core.capacity import (
 )
 from agent.core.lifecycle import RunStatus, require_transition
 from agent.core.policy import (
+    POLICY_VERSION,
     InjectionSignals,
     PolicyConfig,
     ProposalInputs,
@@ -53,6 +54,7 @@ from agent.refund_client.payload import canonical_payload
 
 PROPOSAL_STAGE = "proposal"
 BREAKER_TRIP_STAGE = "breaker_trip"
+APPROVE_STAGE = "reviewer_approve"
 DECLINE_STAGE = "reviewer_decline"
 PENDING_REVIEW = "pending_review"
 # R17 counts "proposals in the last 24 h": one ``proposal`` decision row per proposal.
@@ -258,6 +260,7 @@ async def insert_decision(
     input_snapshot: dict[str, Any],
     review_hash: str | None,
     at: datetime | None,
+    decided_by: str = DECIDED_BY_POLICY,
 ) -> None:
     await conn.execute(
         insert(decisions).values(
@@ -270,7 +273,7 @@ async def insert_decision(
             config_snapshot=config_snapshot,
             input_snapshot=input_snapshot,
             review_hash=review_hash,
-            decided_by=DECIDED_BY_POLICY,
+            decided_by=decided_by,
             decided_at=stamped(at),
         )
     )
@@ -370,6 +373,143 @@ async def escalate_proposal(
         escalated_at=stamped(at),
         escalation_reason=escalations.checked(reason),
     )
+
+
+async def _await_the_reviewers_run(
+    conn: AsyncConnection,
+    run_id: uuid.UUID,
+    *,
+    review_hash: str | None,
+    review_revision: int,
+    reviewer: str,
+    now: datetime,
+) -> Any | None:
+    """ADR-003's compare-and-set, locked: still ``AWAIT_APPROVAL``, A03 ``review_revision``, A02
+    not the run's own customer, and the deadline hasn't passed. A01 ``review_hash`` is checked
+    only when given: approve binds to the exact proposal it names (ADR-031's request body
+    carries it); decline doesn't send money, so the ADR only asks it to bind to a fresh
+    ``review_revision``, not the hash. None means stale, already decided, or expired (the caller
+    answers 409); nothing else about the row is read or changed here."""
+    conditions = [
+        runs.c.id == run_id,
+        runs.c.status == RunStatus.AWAIT_APPROVAL,
+        runs.c.review_revision == review_revision,
+        runs.c.user_id != reviewer,
+        runs.c.review_deadline > now,
+    ]
+    if review_hash is not None:
+        conditions.append(runs.c.review_hash == review_hash)
+    return (
+        await conn.execute(
+            select(runs.c.action_id, runs.c.order_id, runs.c.amount_minor, runs.c.currency)
+            .where(*conditions)
+            .with_for_update()
+        )
+    ).one_or_none()
+
+
+async def reviewer_approve(
+    conn: AsyncConnection,
+    run_id: uuid.UUID,
+    *,
+    review_hash: str,
+    review_revision: int,
+    reviewer: str,
+    now: datetime,
+) -> bool:
+    """``AWAIT_APPROVAL → APPROVED`` by a reviewer (ADR-031): a fresh idempotency key and
+    canonical payload, the same shape ``approve`` writes for a policy auto-approval (ADR-004
+    step 1). False means the caller answers 409; nothing is written."""
+    row = await _await_the_reviewers_run(
+        conn,
+        run_id,
+        review_hash=review_hash,
+        review_revision=review_revision,
+        reviewer=reviewer,
+        now=now,
+    )
+    if row is None:
+        return False
+    require_transition(RunStatus.AWAIT_APPROVAL, RunStatus.APPROVED)
+    proposal = RefundProposal(row.action_id, row.order_id, row.amount_minor, row.currency)
+    await conn.execute(
+        update(runs)
+        .where(runs.c.id == run_id)
+        .values(
+            status=RunStatus.APPROVED,
+            **approval_values(proposal),
+            approval_source=ApprovalSource.REVIEWER,
+            approved_by=reviewer,
+            approved_at=stamped(now),
+        )
+    )
+    await insert_decision(
+        conn,
+        run_id=run_id,
+        action_id=proposal.action_id,
+        stage=APPROVE_STAGE,
+        outcome="APPROVED",
+        rule_ids=(),
+        policy_version=POLICY_VERSION,
+        config_snapshot={},
+        input_snapshot={},
+        review_hash=review_hash,
+        decided_by=reviewer,
+        at=now,
+    )
+    return True
+
+
+async def reviewer_decline(
+    conn: AsyncConnection,
+    run_id: uuid.UUID,
+    *,
+    review_revision: int,
+    reviewer: str,
+    reason: str,
+    now: datetime,
+) -> bool:
+    """``AWAIT_APPROVAL → ESCALATED`` by a reviewer's decline: no refund, a person follows up
+    (ADR-031). ADR-009's A02 + A03, not A01 (ADR-031's decline request carries no review_hash:
+    no money moves, so it binds only to a fresh ``review_revision``, not the exact proposal
+    terms). ``reason`` is the reviewer's own text, audit-only in the decision log's snapshot;
+    ``escalation_reason`` stays a fixed, pattern-constrained code the customer never sees either
+    way (ADR-009 non-disclosure)."""
+    row = await _await_the_reviewers_run(
+        conn,
+        run_id,
+        review_hash=None,
+        review_revision=review_revision,
+        reviewer=reviewer,
+        now=now,
+    )
+    if row is None:
+        return False
+    require_transition(RunStatus.AWAIT_APPROVAL, RunStatus.ESCALATED)
+    await conn.execute(
+        update(runs)
+        .where(runs.c.id == run_id)
+        .values(
+            status=RunStatus.ESCALATED,
+            escalated_at=stamped(now),
+            escalation_reason=escalations.checked(escalations.REVIEWER_DECLINED),
+        )
+    )
+    await insert_decision(
+        conn,
+        run_id=run_id,
+        action_id=row.action_id,
+        stage=DECLINE_STAGE,
+        outcome="DECLINED",
+        rule_ids=(),
+        policy_version=POLICY_VERSION,
+        config_snapshot={},
+        input_snapshot={"reason": reason},
+        review_hash=None,
+        decided_by=reviewer,
+        at=now,
+    )
+    return True
 
 
 def breaker_trip_snapshot(inputs: ProposalInputs, config: PolicyConfig) -> dict[str, Any]:

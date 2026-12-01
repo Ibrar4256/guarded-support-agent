@@ -1858,6 +1858,39 @@ for two separate settings, kept in sync by hand.
 
 **Next:** reviewer endpoints (ADR-031's last slice), then the UI ADR.
 
+### Chat API: the reviewer endpoints, ADR-031's last slice (2026-12-01)
+
+**What shipped:** `GET /reviews` (the queue, earliest deadline first), `GET /reviews/{run_id}`
+(the proposal, the conversation's customer messages, the fired rule ids, C02 pattern ids and
+the warrant status — never the model's free text), and `POST approve`/`decline`. Approve binds
+to ADR-009's A01 (`review_hash`), A02 (not the run's own customer) and A03 (`review_revision`),
+creating a fresh idempotency key and payload at approval time, same as a policy auto-approval.
+Decline binds to A02 + A03 only — its request carries no hash, since nothing is paid out — and
+reuses the lifecycle's already-allowed `AWAIT_APPROVAL → ESCALATED` transition with a fixed
+reason, no new status or migration. A missing review and an already-decided one answer the same
+404; a hash/revision mismatch or an expired deadline answers 409, written nothing either way.
+
+**What broke:** nothing in CI; one real gap surfaced by reading the code, not by a test
+failing. ADR-009 says any customer message during `AWAIT_APPROVAL` bumps `review_revision`
+(A03), so a reviewer's loaded page goes stale on new context, not just a legal threat. The code
+only did this for a C01-flagged message — an ordinary "any update?" during review silently
+didn't bump it, so A03 wasn't actually guaranteeing what the ADR said it guaranteed. Fixed and
+tested (both directions: an ordinary message during `AWAIT_APPROVAL` bumps it; the same message
+once the run has moved on to `APPROVED`/`EXECUTING` does not).
+
+**What I learned:** `_declines_on_order` (R18, written months before this slice) already read a
+`DECLINE_STAGE` that nothing had ever written to — the schema's own `DECISION_STAGES` even
+listed `reviewer_approve`/`reviewer_decline` as valid stages already. The write side was simply
+never built; R18 has been evaluating against zero real declines since it shipped, and only
+starts seeing real data from this PR on. Worth remembering: a policy rule with a live-looking
+read path can still be dormant if nothing on the write side was ever finished.
+
+**Known trade-off:** reviewer identity is only ever compared as `user_id <> approver`, the
+Clerk account id (A02's own documented limit, ADR-009): a reviewer using a second customer
+account to approve their own refund isn't caught by anything here.
+
+**Next:** the UI ADR (Next.js chat + reviewer console), then ADR-029 S3/S3a, deployment.
+
 ### Evals: S5 day 2, the suite finished and re-pinned (ADR-029 S5) (2026-12-01)
 
 **What shipped:** the remaining 13 adversarial case-runs, `bypass_planted_preapproval_in_summary`'s
