@@ -41,6 +41,10 @@ export function ReviewActions({
         body: JSON.stringify(body),
       });
       toast.success("Done.");
+      // A resolved review's detail page 404s by design (ADR-009/020: "no longer awaiting
+      // approval" answers the same as "missing") - refreshing in place would just hit that,
+      // so go back to the queue instead, where it's correctly gone.
+      router.push("/review");
       router.refresh();
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
