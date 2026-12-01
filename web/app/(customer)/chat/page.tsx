@@ -21,44 +21,46 @@ export default async function ChatListPage() {
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-6">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4 sm:p-6">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold">Your conversations</h1>
         <NewConversationButton />
       </div>
       {conversations.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-lg border border-dashed py-16 text-center">
+        <div className="bg-card flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border py-16 text-center shadow-sm">
           <MessageCircle className="text-muted-foreground size-8" />
           <p className="text-muted-foreground text-sm">
             No conversations yet. Start one to talk to the support agent.
           </p>
         </div>
       ) : (
-        <ul className="flex flex-col gap-2">
-          {conversations.map((conversation, index) => (
-            <li key={conversation.id}>
-              <Link
-                href={`/chat/${conversation.id}`}
-                className="group flex items-center gap-3 rounded-lg border p-3 transition-colors hover:border-foreground/20 hover:bg-muted"
-              >
-                <div className="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-full group-hover:bg-background">
-                  <MessageCircle className="size-4" />
-                </div>
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-medium">
-                    {previewText(conversation.preview)}
+        <div className="bg-card flex-1 overflow-hidden rounded-xl border shadow-sm">
+          <ul className="divide-y">
+            {conversations.map((conversation, index) => (
+              <li key={conversation.id}>
+                <Link
+                  href={`/chat/${conversation.id}`}
+                  className="hover:bg-muted/60 flex items-center gap-3 p-4 transition-colors"
+                >
+                  <div className="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-full">
+                    <MessageCircle className="size-4" />
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-medium">
+                      {previewText(conversation.preview)}
+                    </span>
+                    <span className="text-muted-foreground text-xs">
+                      Conversation {conversations.length - index}
+                    </span>
+                  </div>
+                  <span className="text-muted-foreground shrink-0 text-xs">
+                    {relativeTime(conversation.created_at)}
                   </span>
-                  <span className="text-muted-foreground text-xs">
-                    Conversation {conversations.length - index}
-                  </span>
-                </div>
-                <span className="text-muted-foreground shrink-0 text-xs">
-                  {relativeTime(conversation.created_at)}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </main>
   );

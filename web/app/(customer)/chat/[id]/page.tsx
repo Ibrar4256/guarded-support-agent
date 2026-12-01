@@ -19,7 +19,7 @@ export default async function ConversationPage({
   // (ADR-031), so there is no plain JSON fetch to seed this page with — the
   // Client Component below owns both live channels (ADR-032 Part 1).
   return (
-    <main className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-4 p-6">
+    <main className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-3 p-4 sm:p-6">
       <Link
         href="/chat"
         className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1.5 text-sm"
@@ -27,7 +27,9 @@ export default async function ConversationPage({
         <ArrowLeft className="size-4" />
         Your conversations
       </Link>
-      <ConversationView conversationId={id} />
+      <div className="bg-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border shadow-sm">
+        <ConversationView conversationId={id} />
+      </div>
     </main>
   );
 }

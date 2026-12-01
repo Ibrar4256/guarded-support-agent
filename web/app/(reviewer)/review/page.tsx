@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ClipboardCheck } from "lucide-react";
+import { ChevronRight, ClipboardCheck } from "lucide-react";
 import { auth } from "@clerk/nextjs/server";
 import { apiFetch } from "@/lib/api";
 import { relativeTime } from "@/lib/relative-time";
@@ -19,45 +19,58 @@ export default async function ReviewQueuePage() {
   const { reviews } = await apiFetch<{ reviews: PendingReview[] }>("/reviews", token);
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-6">
-      <h1 className="text-xl font-semibold">Pending reviews</h1>
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4 sm:p-6">
+      <h1 className="text-xl font-semibold">
+        Pending reviews
+        {reviews.length > 0 && (
+          <span className="text-muted-foreground ml-2 text-base font-normal">
+            ({reviews.length})
+          </span>
+        )}
+      </h1>
       {reviews.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-lg border border-dashed py-16 text-center">
+        <div className="bg-card flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border py-16 text-center shadow-sm">
           <ClipboardCheck className="text-muted-foreground size-8" />
           <p className="text-muted-foreground text-sm">Nothing is waiting on review.</p>
         </div>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Order</TableHead>
-              <TableHead>Amount</TableHead>
-              <TableHead>Deadline</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {reviews.map((review) => (
-              <TableRow key={review.run_id}>
-                <TableCell>
-                  <Link
-                    href={`/review/${review.run_id}`}
-                    className="hover:text-primary font-medium underline-offset-4 hover:underline"
-                  >
-                    {review.order_id}
-                  </Link>
-                </TableCell>
-                <TableCell>
-                  {(review.amount_minor / 100).toFixed(2)} {review.currency}
-                </TableCell>
-                <TableCell>
-                  <span title={new Date(review.review_deadline).toLocaleString()}>
-                    {relativeTime(review.review_deadline)}
-                  </span>
-                </TableCell>
+        <div className="bg-card overflow-hidden rounded-xl border shadow-sm">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Order</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead>Deadline</TableHead>
+                <TableHead className="w-8" />
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {reviews.map((review) => (
+                <TableRow key={review.run_id} className="group relative">
+                  <TableCell>
+                    <Link
+                      href={`/review/${review.run_id}`}
+                      className="before:absolute before:inset-0 font-medium"
+                    >
+                      {review.order_id}
+                    </Link>
+                  </TableCell>
+                  <TableCell>
+                    {(review.amount_minor / 100).toFixed(2)} {review.currency}
+                  </TableCell>
+                  <TableCell>
+                    <span title={new Date(review.review_deadline).toLocaleString()}>
+                      {relativeTime(review.review_deadline)}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <ChevronRight className="text-muted-foreground size-4 transition-transform group-hover:translate-x-0.5" />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       )}
     </main>
   );

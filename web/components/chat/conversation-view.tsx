@@ -74,7 +74,7 @@ function Bubble({ align, children }: { align: "start" | "end"; children: React.R
   return (
     <p
       className={cn(
-        "max-w-sm rounded-lg px-3 py-2 text-sm",
+        "max-w-md rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
         align === "end" ? "bg-primary text-primary-foreground" : "bg-muted",
       )}
     >
@@ -154,8 +154,8 @@ export function ConversationView({ conversationId }: { conversationId: string })
   }, [data.events.length, turn.status]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <ol className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <ol className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 sm:p-6">
         {data.events.length === 0 && (
           <li className="text-muted-foreground flex flex-1 items-center justify-center text-sm">
             Send a message to get started.
@@ -166,9 +166,11 @@ export function ConversationView({ conversationId }: { conversationId: string })
         ))}
         <div ref={bottomRef} />
       </ol>
-      {turn.status && <p className="text-muted-foreground text-sm">{STATUS_COPY[turn.status]}</p>}
-      {turn.error && <p className="text-destructive text-sm">{turn.error}</p>}
-      <Composer disabled={turn.sending} onSend={turn.sendMessage} />
+      <div className="flex flex-col gap-2 border-t p-4 sm:p-6">
+        {turn.status && <p className="text-muted-foreground text-sm">{STATUS_COPY[turn.status]}</p>}
+        {turn.error && <p className="text-destructive text-sm">{turn.error}</p>}
+        <Composer disabled={turn.sending} onSend={turn.sendMessage} />
+      </div>
     </div>
   );
 }
