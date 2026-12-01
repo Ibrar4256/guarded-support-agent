@@ -133,3 +133,48 @@ async def test_every_unauthenticated_request_gets_the_same_401(
 async def test_the_api_publishes_no_docs_or_spec(client: httpx.AsyncClient) -> None:
     for path in ("/docs", "/redoc", "/openapi.json"):
         assert (await client.get(path)).status_code == 404
+
+
+# --- CORS: the allowed frontend origin can call this cross-origin (web's own 405 found in
+# testing, not by any test, before this) -------------------------------------------------------
+
+
+async def test_a_preflight_from_the_allowed_origin_is_let_through(
+    client: httpx.AsyncClient,
+) -> None:
+    response = await client.options(
+        "/conversations",
+        headers={
+            "Origin": AZP,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "authorization,content-type",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == AZP
+    assert "POST" in response.headers["access-control-allow-methods"]
+
+
+async def test_a_real_response_exposes_retry_after_to_the_allowed_origin(
+    client: httpx.AsyncClient, world: World
+) -> None:
+    response = await client.post(
+        "/conversations", headers={**bearer(world.user), "Origin": AZP}
+    )
+
+    assert response.status_code == 201
+    assert response.headers["access-control-allow-origin"] == AZP
+    assert "retry-after" in response.headers["access-control-expose-headers"].lower()
+
+
+async def test_a_disallowed_origin_gets_no_cors_headers(client: httpx.AsyncClient) -> None:
+    response = await client.options(
+        "/conversations",
+        headers={
+            "Origin": "https://not-our-frontend.example",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+
+    assert "access-control-allow-origin" not in response.headers
