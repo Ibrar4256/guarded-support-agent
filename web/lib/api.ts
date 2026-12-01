@@ -2,7 +2,13 @@
 // `{"error": "<code>"}`, the status carries the kind of error, and a 429/503
 // may carry Retry-After — see ADR-032's error-state mapping.
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_AGENT_API_URL ?? "http://127.0.0.1:8100";
+// Exported for lib/use-turn-stream.ts and lib/use-event-stream.ts: an SSE response
+// can't go through apiFetch below (it always parses the body as JSON), so the
+// stream hooks build their own fetch() calls against the same base URL and reuse
+// this error-body parsing for the plain JSON error a stream request can still get
+// before any bytes of the stream are sent.
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_AGENT_API_URL ?? "http://127.0.0.1:8100";
 
 export class ApiError extends Error {
   constructor(
@@ -15,7 +21,7 @@ export class ApiError extends Error {
   }
 }
 
-async function parseErrorBody(response: Response): Promise<string> {
+export async function parseErrorBody(response: Response): Promise<string> {
   try {
     const body = (await response.json()) as { error?: string };
     return body.error ?? "unknown_error";

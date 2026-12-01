@@ -81,6 +81,24 @@ boundary") — nothing decided here can be a safety decision, only a UX one.
 - Cost/latency/complexity profile: low; the stream-parsing code is the same size either way, the
   library only owns where results land.
 
+**Built this way (clarifying the text above, 2026-12-01):** the two hooks share a transport
+module (`lib/sse.ts`, a hand-rolled `fetch()` + `ReadableStream` SSE-frame parser — neither
+endpoint can use `EventSource`, confirmed in the built code: `GET /events` takes
+`Last-Event-ID` as a header, and every call needs `Authorization: Bearer <token>`) and a
+cache-merge module (`lib/conversation-cache.ts`, one `appendConversationEvent` that dedupes a
+durable event by its `events` id). This was chosen over each hook parsing and merging on its
+own (viable, but risks the two streams disagreeing on how to merge the same event id — they
+can both deliver the same `reply`/`pending_review`, since the turn stream delivers it live and
+the resumed event stream later catches up past the same point) and over also pushing the
+turn's transient `status` into the query cache (rejected: status isn't server state, it's one
+open connection's progress with a single reader today, the composer). A customer's own message
+is never echoed by the turn stream (`OUTCOME_KINDS` excludes `customer_message`), so the
+composer renders it as an optimistic placeholder (a negative id) that
+`appendConversationEvent` replaces, text-matched, once the real one arrives from the event
+stream. A 503 `try_again` (a lock timeout before the turn's start transaction commits, so
+nothing was saved) is retried once automatically after its `Retry-After`; every other failure
+surfaces to the customer and is never retried, since re-posting would create a second message.
+
 #### Option B: Hand-rolled hooks and React state — rejected
 - How it works: `useState`/`useReducer` per screen; a `useEffect` opens each stream and
   dispatches into it directly.
