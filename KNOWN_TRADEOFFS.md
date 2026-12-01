@@ -869,3 +869,21 @@ lives in `WEEKLY_LOG.md`.
   send/receive path. It's structurally guaranteed by the design (a fresh mount always requests
   from `Last-Event-ID: 0`), but worth a real check before calling this screen done.
 
+## Agent Dockerfile (ADR-007 pattern, ADR-025 S3)
+
+- **The production image refuses to start with `APP_ENV=production`, right now, as configured.**
+  Confirmed by actually running it: `verified_models.json` is empty for every purpose (turn,
+  summary, warrant) — no model has ever been run through ADR-025 S8's measured comparison, which
+  is the only thing that writes real entries to it. This isn't a container bug; it's the
+  intended fail-closed behavior (ADR-025 S3: an unverified model in production is refused, not
+  warned about) correctly firing on a genuinely incomplete step. **The deploy ADR must account
+  for this**: either run S8 before deploying with `APP_ENV=production` set, or make an explicit,
+  documented decision to deploy without it set (accepting warning-only verification) for the
+  demo, not let this be discovered by the image refusing to start in whatever hosting platform
+  is chosen.
+- **The `test` Docker target has no served application behind it**, unlike `refund_api`'s (which
+  runs a fault-injection HTTP app from `refund_api_testing`). `agent_testing` has no equivalent
+  app factory, so the `test` target exists solely so
+  `scripts/ci/production_image_check.sh agent` has something to compare against — it's not
+  meant to be run as a server.
+

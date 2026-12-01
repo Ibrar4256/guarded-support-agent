@@ -1969,3 +1969,43 @@ lines in one function. Worth checking what's already covered before scoping a "s
 ADR text alone.
 
 **Next:** deployment (agent Dockerfile + deploy ADR), README packaging.
+
+### Agent: the Dockerfile, and what actually testing it found (2026-12-01)
+
+**What shipped:** `services/agent/Dockerfile` and `.dockerignore`, following `refund_api`'s
+existing multi-stage pattern exactly (a `base` stage for locked dependencies, `production` adds
+`src` + migrations and drops to a non-root user, `test` adds `testing`/`scripts`/`tests` so
+`agent_testing` is importable only there). `scripts/ci/production_image_check.sh` — already
+generic, parameterized by service name — worked against `agent` with zero changes; wired it
+into the `cross-service boundaries` CI job alongside `refund_api`'s.
+
+**What shipped wasn't trusted on "it built" alone.** Ran both targets as real containers against
+the actual running Postgres (over its docker network, not localhost), not just `docker build`:
+confirmed a clean start logs the same warnings as the non-containerized dev process; a missing
+required setting (`API_JWKS_URL`) refuses with exit code 2 and the exact message `main.py`
+promises; CORS (yesterday's fix) works identically inside the container, both the allowed origin
+and a correctly-rejected disallowed one; the process runs as uid 10001, not root; `agent_testing`
+isn't importable in the production image but is in the test image (the scripted check, plus a
+manual probe); `alembic -c alembic.ini current` runs cleanly from inside the image against the
+real database; `docker stop` (SIGTERM) shuts down cleanly and logs "chat API stopped".
+
+**What broke:** nothing in the image itself, but one real, consequential finding: with
+`APP_ENV=production` set, the container refuses to start outright, because
+`verified_models.json` is empty — no model has ever actually been run through ADR-025 S8's
+measured comparison. This is the system working exactly as designed (an unverified model in
+production is a refusal, not a warning), but it means the demo **cannot** run with
+`APP_ENV=production` set until S8 happens, or until deploying without it set is an explicit,
+written decision rather than something discovered when the container won't start on a host
+somewhere.
+
+**What I learned:** a `docker build` succeeding proves the image assembles; it proves nothing
+about whether the packaged process actually starts, serves correctly, or fails the way the code
+promises it will under its own refusal conditions. Running the two or three startup conditions
+that actually matter (a missing setting, the production-mode gate) as real containers, not just
+reading the code and assuming it would behave the same way packaged, is what caught the
+`APP_ENV=production` finding — reading the code alone would have said "this should refuse," not
+"this does refuse, and it blocks whatever deploy target we pick until S8 runs."
+
+**Next:** the deploy ADR itself (hosting target, demo account/seed lifecycle, Postgres hosting,
+and now also: whether `APP_ENV=production` is set for the demo or S8 runs first), then README
+packaging.
