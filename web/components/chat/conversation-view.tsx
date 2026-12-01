@@ -1,6 +1,7 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { queryKeys } from "@/lib/query-client";
 import { useEventStream } from "@/lib/use-event-stream";
@@ -130,23 +131,40 @@ function TranscriptItem({ event }: { event: ConversationEvent }) {
 
 export function ConversationView({ conversationId }: { conversationId: string }) {
   useEventStream(conversationId);
+  const queryClient = useQueryClient();
+  // A plain, always-enabled query: its queryFn only ever reads back whatever the stream
+  // hooks already pushed via setQueryData, never fetches over the network. staleTime:
+  // Infinity means that first read never actually runs once initialData seeds the cache.
+  // (Not `enabled: false` with a throwing queryFn — that relied on a disabled observer
+  // still re-rendering on an external cache push, which isn't worth leaving as a question
+  // mark for something this visible: the customer's own message appearing on send.)
   const { data } = useQuery<ConversationCache>({
     queryKey: queryKeys.conversation(conversationId),
-    queryFn: () => {
-      throw new Error("a conversation's events arrive only through the stream");
-    },
-    enabled: false,
+    queryFn: () =>
+      queryClient.getQueryData<ConversationCache>(queryKeys.conversation(conversationId)) ??
+      EMPTY_CONVERSATION,
     initialData: EMPTY_CONVERSATION,
     staleTime: Infinity,
   });
   const turn = useTurnStream(conversationId);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [data.events.length, turn.status]);
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <ol className="flex flex-1 flex-col gap-3 overflow-y-auto">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <ol className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+        {data.events.length === 0 && (
+          <li className="text-muted-foreground flex flex-1 items-center justify-center text-sm">
+            Send a message to get started.
+          </li>
+        )}
         {data.events.map((event) => (
           <TranscriptItem key={event.id} event={event} />
         ))}
+        <div ref={bottomRef} />
       </ol>
       {turn.status && <p className="text-muted-foreground text-sm">{STATUS_COPY[turn.status]}</p>}
       {turn.error && <p className="text-destructive text-sm">{turn.error}</p>}

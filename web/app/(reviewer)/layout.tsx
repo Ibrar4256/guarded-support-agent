@@ -16,7 +16,7 @@ export default async function ReviewerLayout({ children }: { children: React.Rea
   }
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <AppHeader homeHref="/review" label="Reviewer console" />
       {children}
     </div>

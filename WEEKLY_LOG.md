@@ -2037,3 +2037,46 @@ gone again, for a reason I didn't chase down (the container never restarted — 
 it wasn't that). Re-inserted the Demo Customer's row; flagging it in case the pattern repeats.
 
 **Next:** same as above — the deploy ADR, then README packaging.
+
+### Web: UI polish, a real optimistic-render bug, a chat-list preview, and the mystery database finally explained (2026-12-02)
+
+**What shipped:** navigation (back links on the conversation and review detail pages, there
+were none), a much better chat list (relative timestamps, icons, proper empty states instead of
+a raw UUID as the title), auto-scroll in the transcript, and a viewport-height fix so the
+transcript scrolls in place instead of the whole page growing. Also a real backend addition:
+`GET /conversations` now returns `preview` per item (its latest event, through the same
+`customer_view` projection both live streams already use, via a LATERAL join) — additive to
+the locked ADR-031 contract, written up as a "Built this way" addendum, 3 new tests.
+
+**What broke, for real, and got fixed:** the user reported their own message not appearing
+until the reply did, a few seconds later. The optimistic-echo mechanism (`appendOptimisticMessage`
+called synchronously before any network call) was logically sound, but it depended on an
+`enabled: false` query with a throwing `queryFn` still re-rendering correctly on an external
+`setQueryData` push — a pattern that's *supposed* to work, but wasn't worth leaving as an open
+question for something this visible. Replaced it with a plain, always-enabled query whose
+`queryFn` just reads back the cache — functionally identical, zero ambiguity about whether a
+disabled observer notifies on an out-of-band push.
+
+**The actual headline, though:** chasing "why does the `customers` table keep going empty" (a
+mystery flagged three separate times across two sessions, each time just re-seeded and moved on)
+finally got solved, triggered by seeing `agent.worker` crash mid-session with
+`column candidate.claimable_after does not exist` — a column that provably exists in the live
+schema. The cause: `tests/integration/conftest.py`'s `migrated_database` fixture runs
+`alembic downgrade base` then `upgrade head` against `AGENT_DB_OWNER_URL`, by design, before any
+integration test — and that's the exact same database every dev process and manual seed in this
+session was using. Every `pytest` run this session wiped customers, conversations, orders, and
+runs back to empty, no warning. The worker's crash was a second-order effect of the same event:
+its already-open connection pool held a cached plan against the pre-wipe tables, which Postgres
+doesn't retroactively invalidate for a *different* session's DROP+CREATE — restarting the
+process (fresh connections) cleared it instantly, no code fix needed. Documented directly in
+the fixture's own docstring, not just in a memory file, so the next person reading the code
+sees the risk where the risk actually is.
+
+**What I learned:** three "it went empty again, no idea why" shrugs in a row should have been
+a flag to actually investigate the second time, not the third — restoring state and moving on
+felt productive but just delayed finding a one-line root cause that fully explained two separate
+symptoms (the wiped tables and the worker's crash) at once. A stale connection-pool plan after
+external DDL is a real, specific failure mode worth recognizing by name, not generic "restart
+it and see" debugging.
+
+**Next:** the deploy ADR, then README packaging.

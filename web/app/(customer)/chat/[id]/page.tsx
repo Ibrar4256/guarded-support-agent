@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { auth } from "@clerk/nextjs/server";
 import { notFound } from "next/navigation";
 import { ConversationView } from "@/components/chat/conversation-view";
@@ -17,7 +19,14 @@ export default async function ConversationPage({
   // (ADR-031), so there is no plain JSON fetch to seed this page with — the
   // Client Component below owns both live channels (ADR-032 Part 1).
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-6">
+    <main className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-4 p-6">
+      <Link
+        href="/chat"
+        className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1.5 text-sm"
+      >
+        <ArrowLeft className="size-4" />
+        Your conversations
+      </Link>
       <ConversationView conversationId={id} />
     </main>
   );
