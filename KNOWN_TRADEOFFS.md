@@ -855,3 +855,17 @@ lives in `WEEKLY_LOG.md`.
   `reviewer_decline` as a valid decision stage and R18 already read it, but nothing wrote one
   before now — a dormant policy rule, not a new one, starts actually mattering from here.
 
+## Conversation transcript streaming (ADR-032 Part 2)
+
+- **The optimistic customer-message placeholder is matched by text, not by a client-generated
+  id.** The turn stream never echoes the customer's own message (ADR-031), so the composer
+  shows a local placeholder that `appendConversationEvent` later replaces once the real event
+  arrives, matched on exact message text. Sending the exact same text twice in a row, before the
+  first one's real event has arrived from the (2-second-polled) event stream, could resolve the
+  wrong placeholder — a rare, low-stakes ordering hiccup, not a data-loss or safety issue. A real
+  fix would need the POST to carry and echo back a client-generated id, which the chat API
+  contract (ADR-031) doesn't currently have a field for.
+- **"Reload and see full history replay" was not separately hands-on verified**, only the live
+  send/receive path. It's structurally guaranteed by the design (a fresh mount always requests
+  from `Last-Event-ID: 0`), but worth a real check before calling this screen done.
+

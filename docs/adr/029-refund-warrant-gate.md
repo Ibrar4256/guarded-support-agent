@@ -32,6 +32,17 @@ migration 0008's downgrade folds warrant calls into `turn`, like 0007, because c
 outlive their runs. Orders shown to the warrant model are capped at ten. See
 `agent/turn/warrant_check.py`, `agent/core/warrant.py` and `tests/integration/test_turn_warrant.py`.
 
+**S3 built (2026-12-01):** the one piece not already covered generically by S2a's purpose-aware
+model checks (ADR-025) was tool-call proof: `model_checks.py` required it only for the turn, not
+the warrant purpose, though the warrant model also answers with a tool call (`agent/turn/warrant.py`'s
+`WARRANT_TOOL`). Now checked for both. Verification-by-purpose, prompt fingerprint and context fit
+already applied to `warrant` as a purpose since S2a — nothing else to build there. The "two warrant
+models on different providers" recommendation is S7c's job (measuring whether it actually helps),
+not a startup requirement here. **S3a was already built and tested** as a consequence of W01 (an
+`unavailable` verdict fails it, so it can never reach `AUTO`) and the pre-existing R16/R19 review-queue
+rules (ADR-009) — confirmed by `tests/unit/test_policy.py::test_a_warrant_outage_with_a_full_queue_goes_to_a_person_not_approved`,
+already in the suite. See `agent/turn/model_checks.py` and `tests/unit/test_model_checks.py`.
+
 **S4 built (2026-11-27), with three implementation choices and one finding:** the budget charges
 each provider from the eval model's tally of its live calls, not from `llm_calls`, because a
 replayed call writes an `llm_calls` row too but costs nothing (a record-mode test checks the

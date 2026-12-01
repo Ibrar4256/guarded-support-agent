@@ -1918,3 +1918,54 @@ summarizing from.
 
 **Next:** fill `⟨TBD` markers (done, this pit stop), the README results table (done), ask
 commit/push/PR for the S5 branch.
+
+### Web: the conversation transcript's live streaming, and a CORS gap found by testing it (ADR-032 Part 2) (2026-12-01)
+
+**What shipped:** `lib/sse.ts` (hand-rolled `fetch()` + `ReadableStream` SSE framing — neither
+chat endpoint can use `EventSource`, since `GET /events` needs `Last-Event-ID` as a header and
+every call needs a Bearer token) and `lib/conversation-cache.ts` (one `appendConversationEvent`,
+dedupes a durable event by its `events` id) back both `lib/use-event-stream.ts` (the resumable
+catch-up/live loop) and `lib/use-turn-stream.ts` (one POST + its SSE; `status` stays local
+React state, not cache, since it's one open connection's transient progress, not server state).
+A customer's own message is never echoed by the turn stream (`OUTCOME_KINDS` excludes
+`customer_message`), so the composer shows an optimistic placeholder that the cache-merge
+resolves, text-matched, once the real one arrives. Wired into the conversation detail page;
+`status-badge.tsx` extended with the worker's post-approval templates it was missing.
+
+**What broke:** a real, pre-existing gap, found only by actually clicking the feature in a
+browser, not by any test. The agent API had no CORS middleware at all — `OPTIONS /conversations`
+answered 405, so Chrome blocked every cross-origin POST (Authorization + Content-Type) before
+the real request went out. This predates this session and would have blocked the already-built
+reviewer approve/decline buttons too, the first time anyone clicked them for real; lint, build,
+and the Python test suite all stayed green the whole time because none of them make a real
+cross-origin browser request. Fixed by reusing `API_ALLOWED_AZP` (already "our frontend
+origins" for the JWT `azp` check) as the CORS allowlist, exposing `Retry-After`. Also found: the
+local `customers` table was completely empty (a data reset since the last smoke test, not a
+code issue) and the chat list page had no way to create a conversation at all.
+
+**What I learned:** a green build and a green test suite prove the code is internally
+consistent, not that a browser can reach it — CORS, cookies and preflight behavior only show up
+when something actually drives a real cross-origin request, which neither `npm run build` nor a
+server-side `apiFetch` call does.
+
+**Next:** ADR-029 S3/S3a (done, see below), then deployment.
+
+### Agent: the warrant purpose's tool-call proof, the one piece ADR-029 S3 left to build (2026-12-01)
+
+**What shipped:** turned out to be a one-change slice once actually scoped. ADR-029's S3 text
+reads like a lot (verification by purpose, context fit, tool-call proof, a two-provider
+recommendation) but S2a already built the first two generically for every purpose, including
+`warrant`; the two-provider recommendation is S7c's job (measuring whether it helps), not a
+startup requirement; and S3a's "warrant down → review, not approved" turned out to already be
+built and tested, as a consequence of W01 (an `unavailable` verdict fails it) and the
+pre-existing R16/R19 review-queue rules. The one real gap: `model_checks.py` required a
+captured tool-call-proof fixture only for the turn purpose, though the warrant model also
+answers with a tool call. Now required for both (`TOOL_CALLING_PURPOSES`). Plant-tested (reverted
+the fix, confirmed the new tests fail; restored, confirmed they pass).
+
+**What I learned:** reading an ADR slice's prose as a todo list overstates the remaining work
+when most of it was already built generically by an earlier slice; the actual diff was five
+lines in one function. Worth checking what's already covered before scoping a "slice" from the
+ADR text alone.
+
+**Next:** deployment (agent Dockerfile + deploy ADR), README packaging.
