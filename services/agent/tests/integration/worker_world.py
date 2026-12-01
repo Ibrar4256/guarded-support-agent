@@ -254,6 +254,16 @@ class World:
             connection.execute(insert(conversations).values(id=conversation, user_id=self.user))
         return conversation
 
+    def add_event(self, conversation: uuid.UUID, kind: str, payload: dict[str, Any]) -> int:
+        with self.transaction() as connection:
+            return int(
+                connection.execute(
+                    insert(events)
+                    .values(conversation_id=conversation, kind=kind, payload=payload)
+                    .returning(events.c.id)
+                ).scalar_one()
+            )
+
     def conversation_events(self, conversation: uuid.UUID) -> list[Row[Any]]:
         with self.owner.connect() as connection:
             return list(

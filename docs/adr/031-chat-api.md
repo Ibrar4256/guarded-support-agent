@@ -230,6 +230,14 @@ customer created at sign-up would also need charges written into refund-api at r
 
 **Customer endpoints** (role `customer`):
 - `POST /conversations` → 201 `{id}`; `GET /conversations` → the user's own.
+  **Built this way (clarifying the text above, 2026-12-02):** each item also carries `preview`
+  — the conversation's latest event (by `events.id`), projected through the same `customer_view`
+  allowlist both streams already use, or `null` if nothing's been stored yet or the latest event
+  isn't one the customer may see. A LATERAL join fetches it (one row per conversation, the
+  existing `(conversation_id, id)` index). This is additive to the response shape, not a
+  breaking change to the contract above; the UI's chat list needed something better than a bare
+  id and a timestamp to show, and reusing the projection already built for the two live streams
+  was simpler and safer than inventing separate preview-rendering rules.
 - `POST /conversations/{id}/messages` `{text}` → an SSE stream: `status` events (transient,
   no id), then the turn's stored events with their `events` ids (its `reply`, and
   `pending_review` when a refund goes to review), then the stream ends. A message answered at

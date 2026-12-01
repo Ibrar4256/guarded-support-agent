@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import exists, func, insert, select
+from sqlalchemy import exists, func, insert, select, true
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from agent.db.proposal import PENDING_REVIEW
@@ -23,14 +23,32 @@ async def create_conversation(conn: AsyncConnection, user: str, conversation: uu
     await conn.execute(insert(conversations).values(id=conversation, user_id=user))
 
 
-async def list_conversations(conn: AsyncConnection, user: str) -> list[tuple[uuid.UUID, datetime]]:
-    """The user's own conversations, newest first."""
+async def list_conversations(
+    conn: AsyncConnection, user: str
+) -> list[tuple[uuid.UUID, datetime, str | None, dict[str, Any] | None]]:
+    """The user's own conversations, newest first, each with its latest event (a chat list
+    preview, ADR-031 addendum) — the kind/payload are the caller's to project through
+    ``customer_view``, same as any other event; a conversation with nothing stored yet gets
+    ``(None, None)``."""
+    latest_event = (
+        select(events.c.kind, events.c.payload)
+        .where(events.c.conversation_id == conversations.c.id)
+        .order_by(events.c.id.desc())
+        .limit(1)
+        .lateral("latest_event")
+    )
     rows = await conn.execute(
-        select(conversations.c.id, conversations.c.created_at)
+        select(
+            conversations.c.id,
+            conversations.c.created_at,
+            latest_event.c.kind,
+            latest_event.c.payload,
+        )
+        .select_from(conversations.outerjoin(latest_event, true()))
         .where(conversations.c.user_id == user)
         .order_by(conversations.c.created_at.desc(), conversations.c.id)
     )
-    return [(row.id, row.created_at) for row in rows]
+    return [(row.id, row.created_at, row.kind, row.payload) for row in rows]
 
 
 async def last_event_id(conn: AsyncConnection, conversation: uuid.UUID) -> int:

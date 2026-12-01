@@ -76,6 +76,49 @@ async def test_a_customer_creates_conversations_and_lists_only_their_own(
     assert str(foreign) not in ids
 
 
+async def test_a_conversation_with_nothing_stored_yet_has_no_preview(
+    client: httpx.AsyncClient, world: World
+) -> None:
+    conversation = world.add_conversation()
+
+    listed = await client.get("/conversations", headers=bearer(world.user))
+
+    item = next(i for i in listed.json()["conversations"] if i["id"] == str(conversation))
+    assert item["preview"] is None
+
+
+async def test_the_list_previews_each_conversations_latest_event(
+    client: httpx.AsyncClient, world: World
+) -> None:
+    older = world.add_conversation()
+    world.add_event(older, "customer_message", {"text": "hello"})
+
+    newer = world.add_conversation()
+    world.add_event(newer, "customer_message", {"text": "first"})
+    world.add_event(newer, "reply", {"text": "how can I help?"})
+
+    listed = await client.get("/conversations", headers=bearer(world.user))
+    by_id = {item["id"]: item for item in listed.json()["conversations"]}
+
+    assert by_id[str(older)]["preview"] == {"kind": "customer_message", "text": "hello"}
+    assert by_id[str(newer)]["preview"] == {"kind": "reply", "text": "how can I help?"}
+
+
+async def test_the_preview_is_never_a_kind_the_customer_may_not_see(
+    client: httpx.AsyncClient, world: World
+) -> None:
+    conversation = world.add_conversation()
+    world.add_event(conversation, "customer_message", {"text": "ok"})
+    # A kind customer_view has no case for at all (not just one with a missing field): never
+    # sent as a preview either, same as it's never sent on either live stream.
+    world.add_event(conversation, "internal_only_kind", {"secret": "nope"})
+
+    listed = await client.get("/conversations", headers=bearer(world.user))
+
+    item = next(i for i in listed.json()["conversations"] if i["id"] == str(conversation))
+    assert item["preview"] is None
+
+
 def count_conversations(owner_engine: Engine, user: str) -> int:
     with owner_engine.connect() as connection:
         query = select(func.count()).where(conversations.c.user_id == user)

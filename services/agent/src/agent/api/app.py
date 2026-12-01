@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from agent.api.auth import Principal, Role, TokenVerifier, bearer_token
 from agent.api.errors import HANDLERS, NO_ACCOUNT, STALE_REVIEW, WRONG_ROLE, ApiError
 from agent.api.event_stream import stream_events
+from agent.api.projection import customer_view
 from agent.api.settings import StreamSettings
 from agent.api.turn_stream import STREAM_HEADERS, TurnTasks, stream_turn, wait_until_started
 from agent.db import reviews
@@ -120,7 +121,18 @@ def create_app(
             if not await customer_exists(conn, caller.user_id):
                 raise ApiError(403, NO_ACCOUNT)
             rows = await list_conversations(conn, caller.user_id)
-        items = [{"id": str(cid), "created_at": at.isoformat()} for cid, at in rows]
+        items = []
+        for cid, at, kind, payload in rows:
+            preview = None
+            if kind is not None and payload is not None:
+                preview = customer_view(kind, payload)
+            items.append(
+                {
+                    "id": str(cid),
+                    "created_at": at.isoformat(),
+                    "preview": {"kind": kind, **preview} if preview is not None else None,
+                }
+            )
         return JSONResponse(content={"conversations": items})
 
     @app.post("/conversations/{conversation_id}/messages")
