@@ -91,7 +91,13 @@ def assemble(environ: Mapping[str, str]) -> Assembled:
     verifier = TokenVerifier(
         keys, allowed_azp=api.allowed_azp, role_claim=api.role_claim, leeway=api.token_leeway
     )
-    app = create_app(engine=engine, verifier=verifier, turn_deps=deps, stream=api.stream)
+    app = create_app(
+        engine=engine,
+        verifier=verifier,
+        turn_deps=deps,
+        stream=api.stream,
+        allowed_origins=api.allowed_azp,
+    )
     closers: list[Callable[[], Awaitable[None]]] = [http.aclose, engine.dispose]
     app.state.closers.extend(closers)
     return Assembled(app, api.host, api.port, closers)

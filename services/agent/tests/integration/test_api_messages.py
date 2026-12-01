@@ -63,7 +63,13 @@ async def serving(
     stream: StreamSettings = STREAM,
 ) -> AsyncIterator[httpx.AsyncClient]:
     deps = turn_deps(engine, model, alerter=RecordingAlerter(), records=[], settings=settings)
-    app = create_app(engine=engine, verifier=VERIFIER, turn_deps=deps, stream=stream)
+    app = create_app(
+        engine=engine,
+        verifier=VERIFIER,
+        turn_deps=deps,
+        stream=stream,
+        allowed_origins=frozenset({AZP}),
+    )
     server = uvicorn.Server(
         uvicorn.Config(app, host="127.0.0.1", port=0, log_level="warning", lifespan="off")
     )

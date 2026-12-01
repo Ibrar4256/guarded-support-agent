@@ -33,7 +33,13 @@ VERIFIER = TokenVerifier(
 @pytest.fixture
 async def client(async_runtime_engine: AsyncEngine) -> AsyncIterator[httpx.AsyncClient]:
     deps = turn_deps(async_runtime_engine, ScriptedLLM([]), alerter=RecordingAlerter(), records=[])
-    app = create_app(engine=async_runtime_engine, verifier=VERIFIER, turn_deps=deps, stream=STREAM)
+    app = create_app(
+        engine=async_runtime_engine,
+        verifier=VERIFIER,
+        turn_deps=deps,
+        stream=STREAM,
+        allowed_origins=frozenset({AZP}),
+    )
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://api.test") as http:
         yield http

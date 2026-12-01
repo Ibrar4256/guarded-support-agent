@@ -9,6 +9,7 @@ from dataclasses import replace
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, NonNegativeInt
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -55,6 +56,7 @@ def create_app(
     verifier: TokenVerifier,
     turn_deps: TurnDeps,
     stream: StreamSettings,
+    allowed_origins: frozenset[str],
 ) -> FastAPI:
     turns = TurnTasks()
     closers: list[Callable[[], Awaitable[None]]] = []
@@ -71,6 +73,16 @@ def create_app(
 
     # No interactive docs or public spec: the contract is ADR-031, not a browsable surface.
     app = FastAPI(title="agent", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    # The frontend calls this API from the browser, cross-origin (ADR-003's `azp` origins are
+    # exactly its own frontend origins, so they double as the CORS allowlist); the client reads
+    # `Retry-After` on a 429/503, which isn't CORS-safelisted by default.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(allowed_origins),
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type", "Last-Event-ID"],
+        expose_headers=["Retry-After"],
+    )
     for error, handler in HANDLERS.items():
         app.add_exception_handler(error, handler)
     app.state.turns = turns
