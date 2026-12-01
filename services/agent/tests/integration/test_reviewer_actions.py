@@ -75,6 +75,14 @@ async def test_a_reviewer_declines_a_pending_run(
     (decision,) = [d for d in world.decisions(run) if d.stage == DECLINE_STAGE]
     assert decision.decided_by == REVIEWER
     assert "doesn't match" in decision.input_snapshot["reason"]
+    # Unlike approve, nothing ever claims an ESCALATED run again (the worker only claims
+    # APPROVED/EXECUTING), so the customer's own reply has to be written here, now, or never.
+    (reply,) = [e for e in world.events(run) if e.kind == "reply"]
+    assert reply.payload == {"template": "review_declined"}
+
+    # The reviewer's own reason is never in that payload (ADR-009 non-disclosure): the customer
+    # sees only the fixed template, not the audit-only text from the decision snapshot above.
+    assert "doesn't match" not in str(reply.payload)
 
 
 async def test_approve_refuses_the_wrong_hash(

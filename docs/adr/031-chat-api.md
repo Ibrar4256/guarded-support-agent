@@ -263,6 +263,15 @@ customer created at sign-up would also need charges written into refund-api at r
   predating ADR-031: A03 was only bumped for a C01-flagged message during `AWAIT_APPROVAL`, not
   for an ordinary one, so a reviewer's loaded page could go stale without anything catching it;
   fixed as part of this slice (`turns.bump_review_revision`), not papered over.
+  **Second gap, found 2026-12-02 by actually driving a decline through the real UI (not just
+  checking `runs.status` at the database level):** `reviewer_decline` never wrote the customer
+  a `reply` event at all. Approve doesn't need to — the run becomes `APPROVED`, which the worker
+  claims and eventually turns into `refund_issued`. Decline's `ESCALATED` status is never
+  claimed by anything again, so without writing the reply here, in this same transaction, the
+  customer's chat would sit on "awaiting review" forever with no sign anything happened. Fixed
+  by appending the `review_declined` template event (already defined in `core/replies.py`,
+  already rendered by the UI — just never sent) in `reviewer_decline` itself, right after its
+  decision row.
 
 **Errors.** 401 missing or invalid token. 403 wrong role, or no customer row. **404 for a
 conversation or review that doesn't exist or isn't the caller's, byte for byte the same

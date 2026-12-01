@@ -2080,3 +2080,42 @@ external DDL is a real, specific failure mode worth recognizing by name, not gen
 it and see" debugging.
 
 **Next:** the deploy ADR, then README packaging.
+
+### Web + agent: UI layout, and a decline that silently went nowhere (2026-12-02)
+
+**What shipped:** the chat and reviewer screens got a visible bounded "card" instead of content
+floating in open white space (`bg-card` panels on a soft `bg-muted/30` backdrop, a wider
+column), and the reviewer detail page's stat grid stopped squeezing "Fired rules" into a 4th
+column too narrow for its own badges. Found by the user clicking an actual Decline button and
+landing on a 404.
+
+**What broke, and it was real:** two separate bugs behind that one 404. First, the frontend:
+`ReviewActions` called `router.refresh()` on success, re-fetching the exact page whose review
+just stopped existing by design (`GET /reviews/{run_id}` 404s for anything no longer
+`AWAIT_APPROVAL` — ADR-009/020's own "no longer awaiting approval answers the same as missing").
+Fixed by navigating back to the queue instead. Second, and the one that actually mattered: the
+decline genuinely worked on the backend (`runs.status = ESCALATED`, `reviewer_declined`
+correctly recorded) but **never told the customer**. `reviewer_approve` doesn't need to write a
+reply directly — the run becomes `APPROVED`, the worker claims it, and `refund_issued` arrives
+once money actually moves. `reviewer_decline`'s `ESCALATED` status is never claimed by anything
+again, so without writing the reply in that same transaction, the customer's chat would sit on
+"awaiting review" forever. The template (`review_declined`) was already defined and the UI
+already rendered it — it had simply never been sent, since nothing had driven a decline through
+a real, live conversation before. Fixed with one `append_event` call mirroring the pattern
+already used elsewhere (`turns.append_event`, same helper the turn's own NEEDS_PERSON path
+uses); two existing tests extended to assert it (one DB-level, one through the real HTTP
+endpoint); both plant-verified (reverted, confirmed they fail; restored, confirmed they pass);
+then verified live end to end against the real running API — created a conversation, requested
+a refund that went to review, declined it, and watched the customer's own event stream deliver
+the `review_declined` reply.
+
+**What I learned:** `reviewer_approve` and `reviewer_decline` look symmetric at the database
+level (both flip a status, both write a decision row) but aren't symmetric in what happens
+*after* — one has a worker waiting to pick up the next step, the other has nothing, which makes
+"write the customer-facing event now or never" the correct rule for decline specifically, not a
+pattern to copy mechanically from approve. The existing decline test checked exactly the fields
+that *are* symmetric between the two (status, decision row) and never asserted the one thing
+that wasn't — which is exactly how a gap like this survives a real test suite without anyone
+noticing until an actual conversation hits it.
+
+**Next:** the deploy ADR, then README packaging.
