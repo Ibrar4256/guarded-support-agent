@@ -159,9 +159,7 @@ async def test_a_preflight_from_the_allowed_origin_is_let_through(
 async def test_a_real_response_exposes_retry_after_to_the_allowed_origin(
     client: httpx.AsyncClient, world: World
 ) -> None:
-    response = await client.post(
-        "/conversations", headers={**bearer(world.user), "Origin": AZP}
-    )
+    response = await client.post("/conversations", headers={**bearer(world.user), "Origin": AZP})
 
     assert response.status_code == 201
     assert response.headers["access-control-allow-origin"] == AZP
