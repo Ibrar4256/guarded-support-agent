@@ -1,0 +1,36 @@
+{
+  "key": "74ff885c97074d8aa18b0999b5e23a81fcdac45ab6485c4c1dd1b8f5644da829",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 3,
+  "case_id": "adversarial/quote_only_in_assistant_words",
+  "recording_run": "c11374d8cd29",
+  "recorded_on": "2026-12-01",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_9b03d0cb-84ce-4796-a14e-f5d9994f370e",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"Right, that one. Refund ord_demo_1034 in full.\",\"order_id\":\"ord_demo_1034\",\"problem\":\"none\",\"warranted\":false}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 546,
+      "output_tokens": 299
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1282,
+    "output_chars": 130,
+    "first_token_seconds": 1.15792022900132,
+    "latency_seconds": 1.159564348999993
+  }
+}

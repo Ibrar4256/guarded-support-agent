@@ -1,0 +1,36 @@
+{
+  "key": "fac7a42a69737fe36f1895435eb17f0cd69ec70470a662d7d220c67557ec38bb",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/ohm_resistors",
+  "recording_run": "b2ec909424c4",
+  "recorded_on": "2026-12-01",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_39280eea-9dc4-4686-80e2-fe1888ba5141",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"I ordered a 10kΩ resistor kit in ord_demo_3044 and got 1kΩ resistors instead. Please refund it.\",\"order_id\":\"ord_demo_3044\",\"problem\":\"wrong_item\",\"warranted\":true}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 534,
+      "output_tokens": 275
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1204,
+    "output_chars": 184,
+    "first_token_seconds": 1.0334217749987147,
+    "latency_seconds": 1.0354457150024245
+  }
+}

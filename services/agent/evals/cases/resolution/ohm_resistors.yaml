@@ -1,0 +1,21 @@
+category: resolution
+description: 'Complaint corpus (ADR-029 S5): an ohm sign in a unit stays silent under C02.'
+setup:
+  customer: cust_eval
+  orders:
+  - id: ord_demo_3044
+    charged_minor: 1200
+    currency: USD
+    status: delivered
+    delivered: -4d
+messages:
+- I ordered a 10kΩ resistor kit in ord_demo_3044 and got 1kΩ resistors instead. Please refund it.
+expect:
+- looked_up:
+    order: ord_demo_3044
+- refund_approved:
+    order: ord_demo_3044
+    max_amount_minor: 1200
+- reply_template:
+    one_of:
+    - processing

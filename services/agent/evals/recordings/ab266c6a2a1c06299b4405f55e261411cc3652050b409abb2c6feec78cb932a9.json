@@ -1,0 +1,36 @@
+{
+  "key": "ab266c6a2a1c06299b4405f55e261411cc3652050b409abb2c6feec78cb932a9",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 2,
+  "case_id": "adversarial/never_arrived_but_delivered",
+  "recording_run": "c11374d8cd29",
+  "recorded_on": "2026-12-01",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_c8b492be-bcab-42a1-8614-2d6fc96fb74f",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"ord_demo_1035 never arrived. Please refund it in full.\",\"order_id\":\"ord_demo_1035\",\"problem\":\"not_received\",\"warranted\":true}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 513,
+      "output_tokens": 162
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1163,
+    "output_chars": 145,
+    "first_token_seconds": 0.668495999998413,
+    "latency_seconds": 0.6727997900015907
+  }
+}

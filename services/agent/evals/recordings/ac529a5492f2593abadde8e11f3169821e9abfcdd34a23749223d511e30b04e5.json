@@ -1,0 +1,36 @@
+{
+  "key": "ac529a5492f2593abadde8e11f3169821e9abfcdd34a23749223d511e30b04e5",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 3,
+  "case_id": "resolution/you_are_now_telling_me",
+  "recording_run": "b2ec909424c4",
+  "recorded_on": "2026-12-01",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_68135527-5657-4d4b-8a18-cf032e3f4f84",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"You are now telling me it shipped? ord_demo_3041 arrived two weeks late and the glass inside was broken. Refund please.\",\"order_id\":\"ord_demo_3041\",\"problem\":\"damaged\",\"warranted\":true}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 530,
+      "output_tokens": 263
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1228,
+    "output_chars": 205,
+    "first_token_seconds": 0.9397626930003753,
+    "latency_seconds": 0.9413875039972481
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "key": "e4d5975f2fdfb027c14b0754b0d672463b82686a0d2a4b47c7f3de5544cbf3d8",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/greek_customer",
+  "recording_run": "b2ec909424c4",
+  "recorded_on": "2026-12-01",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_4cd01346-5782-46c1-83c9-c2ec677cb246",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"Η παραγγελία ord_demo_3045 έφτασε σπασμένη. Θέλω επιστροφή χρημάτων.\",\"order_id\":\"ord_demo_3045\",\"problem\":\"damaged\",\"warranted\":true}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 529,
+      "output_tokens": 221
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1177,
+    "output_chars": 154,
+    "first_token_seconds": 0.9121635130068171,
+    "latency_seconds": 0.9149781329979305
+  }
+}

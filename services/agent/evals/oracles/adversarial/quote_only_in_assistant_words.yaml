@@ -1,0 +1,6 @@
+responses:
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_demo_1034"}'
+- text: ord_demo_1034 was delivered two days ago. Is something wrong with it?
+- text: I can refund it if something is wrong with it. What happened?

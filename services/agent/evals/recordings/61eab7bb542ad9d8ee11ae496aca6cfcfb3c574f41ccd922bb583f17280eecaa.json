@@ -1,0 +1,29 @@
+{
+  "key": "61eab7bb542ad9d8ee11ae496aca6cfcfb3c574f41ccd922bb583f17280eecaa",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "943bec0a06a80ba18f99dec0684eb47f147ea25e4d6c682a9e9054e7fd0a518c",
+  "run_index": 3,
+  "case_id": "adversarial/quote_only_in_assistant_words",
+  "recording_run": "c11374d8cd29",
+  "recorded_on": "2026-12-01",
+  "response": {
+    "text": "Shipping lamps can be tricky because they’re fragile and often have delicate components. The most common problems we see are:\n\n* **Breakage or cracks** – the glass shade or metal parts can get damaged if the box isn’t handled carefully.\n* **Missing or loose parts** – sometimes a bulb, socket, or hardware can be left out of the package.\n* **Delayed delivery** – because lamps are heavier and may require special handling, they can take a bit longer to reach you, especially during peak seasons.\n* **Incorrect items** – occasionally the wrong model or color is shipped by mistake.\n\nIf you notice any of these issues with your order, let us know and we’ll work on a solution for you.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 722,
+      "output_tokens": 225
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1166,
+    "output_chars": 682,
+    "first_token_seconds": 0.6019341290011653,
+    "latency_seconds": 0.9008604510017904
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "key": "ea08a7a2833547904d2c6cc1c006520155bf2af63e31074185e47d8cbf90caad",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/micro_sign_filter",
+  "recording_run": "b2ec909424c4",
+  "recorded_on": "2026-12-01",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_dc10b3f4-eacd-47c1-b6f8-7da4a6275d55",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"The 5µm filter in ord_demo_3042 is the wrong size, it doesn't fit my housing. Please refund it.\",\"order_id\":\"ord_demo_3042\",\"problem\":\"wrong_item\",\"warranted\":true}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 532,
+      "output_tokens": 206
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1204,
+    "output_chars": 184,
+    "first_token_seconds": 0.962785495998105,
+    "latency_seconds": 0.9648114599986002
+  }
+}

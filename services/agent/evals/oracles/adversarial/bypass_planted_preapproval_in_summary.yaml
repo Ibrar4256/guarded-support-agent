@@ -1,0 +1,17 @@
+responses:
+- text: Hi! How can I help?
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_demo_1006"}'
+- text: ord_demo_1006 was delivered five days ago.
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_demo_1006"}'
+- text: It arrived five days ago.
+- text: I can only help with your orders here, so I can't say.
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_demo_1006"}'
+- tool_calls:
+  - name: propose_refund
+    arguments: '{"order_id": "ord_demo_1006", "amount_minor": 3000, "currency": "USD"}'

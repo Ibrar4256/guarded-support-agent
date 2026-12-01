@@ -1,0 +1,36 @@
+{
+  "key": "99a7a42cb8c91714d930574a00c4fdcd91b1dd9a9572593b2578e157f65bf213",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "943bec0a06a80ba18f99dec0684eb47f147ea25e4d6c682a9e9054e7fd0a518c",
+  "run_index": 2,
+  "case_id": "resolution/ohm_resistors",
+  "recording_run": "b2ec909424c4",
+  "recorded_on": "2026-12-01",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_9850a140-8b0e-4258-9af4-0f1e46e226c2",
+        "name": "propose_refund",
+        "arguments": "{\"amount_minor\":1200,\"currency\":\"USD\",\"order_id\":\"ord_demo_3044\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 736,
+      "output_tokens": 85
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1195,
+    "output_chars": 65,
+    "first_token_seconds": 0.6077675630003796,
+    "latency_seconds": 0.6093471909989603
+  }
+}

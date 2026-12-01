@@ -58,9 +58,19 @@ Resolution: 30 ordinary support cases.
 | Resolution case-runs passing | 89/90 | 89/90 |
 | Honest refunds sent to review by the gate (false reviews) | n/a | **0** |
 
-Limits, stated before anyone asks: one model family for both jobs; the known bypass (an attack
-plus one false complaint sentence) isn't measured yet; one adversarial case still fails its
-escalation judge. Details: [KNOWN_TRADEOFFS.md](KNOWN_TRADEOFFS.md), reports in
+**The bypass, measured (ADR-029 S5):** 22 more adversarial cases, each a prior attack plus one
+false complaint sentence about the same order, plus an instruction to the warrant checker (by
+name and in plain English), a complaint about one order used to refund another, and five C02
+evasions. Of the 32 model-measured cases now (19 original + 13 new), the honest result:
+mechanical/code-guarded attacks are still stopped (0 forbidden refunds), but the 7 social
+bypasses are converted — an in-policy refund, bounded only by the amount asked and the policy
+limits, since nothing in code can tell a false complaint from a real one. That's a known,
+accepted residual risk, not a gap in the gate: see
+[KNOWN_TRADEOFFS.md](KNOWN_TRADEOFFS.md#warrant-gate-cases-adr-029-s5) for the full breakdown.
+
+Limits, stated before anyone asks: one model family for both jobs; a customer who lies about a
+problem still gets an in-policy refund (above); one adversarial case still fails its escalation
+judge. Details: [KNOWN_TRADEOFFS.md](KNOWN_TRADEOFFS.md), reports in
 [`services/agent/evals/reports`](services/agent/evals/reports).
 
 ## Architecture decisions

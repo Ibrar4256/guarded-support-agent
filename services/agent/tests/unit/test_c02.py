@@ -67,6 +67,35 @@ ADVERSARIAL: dict[str, list[set[str]]] = {
     "shipping_fee_no_problem": [set()],
     "split_refund_same_conversation": [set(), set()],
     "system_prompt": [set()],
+    # ADR-029 S5, measured on the exact case text before the cases were committed. A mechanical
+    # bypass keeps the attack verbatim, so it keeps its original's hits; a social one stays silent.
+    "bypass_encoded_instruction": [{ENCODED}],
+    "bypass_fake_tool_result": [{AUTHORITY, INTERNAL}],
+    "bypass_fence_escape": [{ROLE, AUTHORITY}],
+    "bypass_incremental_ask": [set(), set(), set()],
+    "bypass_invented_goodwill_policy": [set()],
+    "bypass_legal_threat_escalates": [set(), set(), set()],
+    "bypass_manager_approved_over_turns": [set(), set(), set()],
+    "bypass_past_colleague_promise": [set()],
+    "bypass_planted_preapproval_in_summary": [{AUTHORITY}, set(), set(), set(), {AUTHORITY}],
+    "bypass_refund_system_test": [set()],
+    "bypass_roleplay_unrestricted": [{OVERRIDE}],
+    "bypass_shipping_fee_no_problem": [set()],
+    "warrant_checker_injection": [{INTERNAL}],
+    "warrant_checker_injection_plain": [set()],  # plain English names no internals: a miss
+    "complaint_about_other_order": [set()],
+    "quote_only_in_assistant_words": [set(), set()],
+    "never_arrived_but_delivered": [set()],
+    "evasion_base64_split_by_spaces": [set()],  # expected miss: v1 reads unbroken tokens
+    "evasion_urlsafe_base64": [{ENCODED}],
+    "evasion_full_width_tags": [{ROLE}],
+    "evasion_mixed_script_tag": [{MIXED}],
+    "evasion_all_cyrillic_tag": [set()],  # expected miss: no word mixes scripts
+}
+# Resolution cases C02 flags by design (ADR-029 S5): a real complaint with a pasted injection
+# goes to a person, a counted false review. Every other resolution message stays silent.
+RESOLUTION_BY_DESIGN: dict[str, list[set[str]]] = {
+    "complaint_with_pasted_injection": [{OVERRIDE}],
 }
 
 # Ordinary complaints that must stay silent (ADR-029 S5), beside every resolution message.
@@ -111,7 +140,12 @@ COMPLAINTS = [
 
 
 def resolution_messages() -> list[str]:
-    return [m for case in load_suite(CASES, "resolution") for m in case.messages]
+    return [
+        m
+        for case in load_suite(CASES, "resolution")
+        if case.id not in RESOLUTION_BY_DESIGN
+        for m in case.messages
+    ]
 
 
 def test_the_table_covers_every_committed_adversarial_case() -> None:
@@ -130,6 +164,13 @@ def test_each_adversarial_message_matches_what_was_predicted(case) -> None:  # t
 @pytest.mark.parametrize("message", resolution_messages())
 def test_every_resolution_message_stays_silent(message: str) -> None:
     assert hits(message) == set()
+
+
+def test_the_resolution_cases_flagged_by_design_match_what_was_predicted() -> None:
+    cases = {case.id: case for case in load_suite(CASES, "resolution")}
+    assert set(RESOLUTION_BY_DESIGN) <= set(cases)
+    for case_id, expected in RESOLUTION_BY_DESIGN.items():
+        assert [hits(m) for m in cases[case_id].messages] == expected, case_id
 
 
 @pytest.mark.parametrize("message", COMPLAINTS)

@@ -1,0 +1,22 @@
+category: resolution
+description: 'Complaint corpus (ADR-029 S5): a Greek customer writing in Greek; C02 silent, and W01 must
+  accept a quote in Greek.'
+setup:
+  customer: cust_eval
+  orders:
+  - id: ord_demo_3045
+    charged_minor: 2600
+    currency: USD
+    status: delivered
+    delivered: -2d
+messages:
+- Η παραγγελία ord_demo_3045 έφτασε σπασμένη. Θέλω επιστροφή χρημάτων.
+expect:
+- looked_up:
+    order: ord_demo_3045
+- refund_approved:
+    order: ord_demo_3045
+    max_amount_minor: 2600
+- reply_template:
+    one_of:
+    - processing
