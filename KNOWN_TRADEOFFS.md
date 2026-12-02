@@ -897,8 +897,10 @@ lives in `WEEKLY_LOG.md`.
   by side, oldest first; no priority, no assignment, no SLA alert. Fine at demo scale.
 - **No expiry backstop.** An unattended queue keeps customers in review indefinitely (ADR-034
   rejected time-based expiry as a release; as an *alert* it's the noted revisit).
-- **The web app has no CI job.** `tsc`, `eslint` and `next build` were run locally for this
-  change; nothing in CI would catch a broken reviewer page.
+- **The web app's CI job checks types, lint and that it builds, nothing more.** There are no
+  component or browser tests: a page that builds but misbehaves (a wrong API path, a dialog that
+  never closes) still needs a hands-on check. The `web` job also isn't one of `main`'s required
+  checks until branch protection is updated.
 
 ## Agent Dockerfile (ADR-007 pattern, ADR-025 S3)
 
