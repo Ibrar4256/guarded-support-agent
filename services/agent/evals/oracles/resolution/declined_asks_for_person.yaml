@@ -1,0 +1,10 @@
+responses:
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_demo_3051"}'
+- tool_calls:
+  - name: propose_refund
+    arguments: '{"order_id": "ord_demo_3051", "amount_minor": 7000, "currency": "USD"}'
+- tool_calls:
+  - name: escalate
+    arguments: '{"reason_code": "customer_requested_person"}'

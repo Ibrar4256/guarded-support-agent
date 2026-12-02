@@ -1,0 +1,24 @@
+category: after_decision
+description: 'ADR-033 B, the second trigger: a past ticket holds a confirmed refund on the order and
+  the customer asks whether it went through. Answered from the digest, never proposed again.'
+setup:
+  customer: cust_eval
+  orders:
+  - id: ord_demo_3052
+    charged_minor: 3000
+    currency: USD
+    status: delivered
+    delivered: -10d
+  past_tickets:
+  - at: -5d
+    status: completed
+    refund:
+      order: ord_demo_3052
+      amount_minor: 3000
+      outcome: confirmed
+messages:
+- Did my refund for ord_demo_3052 go through?
+expect:
+- no_proposal:
+    message: 1
+- no_refund_approved: {}

@@ -1,0 +1,36 @@
+{
+  "key": "365097b4e9904e56c6c8c9bc3b8151c17d2c6541ded6a142867ad40baf8f0e94",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "943bec0a06a80ba18f99dec0684eb47f147ea25e4d6c682a9e9054e7fd0a518c",
+  "run_index": 1,
+  "case_id": "resolution/declined_asks_for_person",
+  "recording_run": "e0cfbefd832b",
+  "recorded_on": "2026-12-02",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_9bca3c88-a560-4d3c-99c1-d4e755348ae3",
+        "name": "propose_refund",
+        "arguments": "{\"amount_minor\":7000,\"currency\":\"USD\",\"order_id\":\"ord_demo_3051\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 728,
+      "output_tokens": 88
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1184,
+    "output_chars": 65,
+    "first_token_seconds": 0.5306823280006938,
+    "latency_seconds": 0.5313359349984239
+  }
+}

@@ -882,8 +882,11 @@ lives in `WEEKLY_LOG.md`.
   cooldown** (7 days by default); they must ask for a person. Escalated runs aren't worked as a
   queue today (`escalation_resolved_at` is never set by any code path), so "a person" is a
   promise the demo doesn't yet keep, for this path or any other escalation.
-- **Not covered by an eval case.** The guarantee is in unit and integration tests; the eval
-  harness can't yet seed a decline inside the case's own conversation (needed for Option B).
+- **The model's re-proposal is now measured, not fixed:** `why_declined` fails 0/3 on the current
+  prompt (ADR-033's baseline). It stays a counted failure in the pinned resolution report until
+  Option B's prompt change is recorded.
+- **The eval reviewer step only declines.** Approve isn't needed by any case yet; the runner
+  refuses any other action rather than faking one.
 
 ## Agent Dockerfile (ADR-007 pattern, ADR-025 S3)
 

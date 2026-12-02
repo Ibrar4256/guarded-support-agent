@@ -1,0 +1,5 @@
+responses:
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_demo_3052"}'
+- text: Yes. Your earlier ticket shows a refund of $30.00 on ord_demo_3052 was issued.

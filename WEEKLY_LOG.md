@@ -2147,3 +2147,26 @@ rule: it doesn't, because R05 (the order's charged cap) already makes that out o
 **Next:** the deploy ADR, then README packaging; ADR-033 Option B when a re-record is worth
 spending.
 
+### Agent: measuring the "why was it declined?" misread before fixing it (ADR-033 B, part 1, 2026-12-02)
+
+**What shipped:** the eval harness can now run a reviewer's decline between two customer
+messages (through the real `reviewer_decline`, on the eval clock), plus two judges that read
+proposals directly (`no_proposal`, `proposed`). Four new cases, recorded on Groq at k=3 on the
+*current* prompt, so the prompt fix has a real "before": `why_declined` 0/3, the other three
+3/3. The resolution suite re-pinned with all 111 existing case-runs unchanged.
+
+**What broke:** one planned case couldn't work. "Did my refund go through?" while the refund is
+processing never reaches the model (the turn answers with a template while a run is
+`APPROVED`), and the eval has no worker to finish the refund. Swapped for the returning-customer
+version (a confirmed refund in a past ticket) before spending quota on it. The oracle test's
+fake warrant model also assumed one proposed order per case; the two-order case needed it to
+answer warrant calls in proposal order.
+
+**What I learned:** the measurement narrowed the problem. The model handles three of the four
+"after a decision" situations already and fails exactly one, every time. And the warrant check
+calls the duplicate proposal warranted (it quotes the original, real complaint), so the code
+rule from earlier today is the only layer that stops the duplicate review, not a redundant one.
+
+**Next:** B's prompt bullet and the full re-record (~4 Groq days); ADR-034 (resolving
+escalations) awaiting sign-off.
+

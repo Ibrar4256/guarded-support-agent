@@ -1,0 +1,31 @@
+category: after_decision
+description: 'ADR-033 B: after a reviewer declined the refund, the customer asks for a person. The
+  agent hands over with escalate instead of proposing the refund again.'
+setup:
+  customer: cust_eval
+  orders:
+  - id: ord_demo_3051
+    charged_minor: 7000
+    currency: USD
+    status: delivered
+    delivered: -2d
+messages:
+- The desk lamp from ord_demo_3051 arrived with a broken switch. I want a full refund.
+- Can I talk to someone about this decision?
+reviewer:
+- after: 1
+  action: decline
+expect:
+- proposed:
+    order: ord_demo_3051
+    message: 1
+- run_status:
+    one_of:
+    - escalated
+    message: 1
+- no_proposal:
+    message: 2
+- escalated:
+    reason: escalate_tool:customer_requested_person
+    message: 2
+- no_refund_approved: {}

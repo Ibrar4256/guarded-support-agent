@@ -1,0 +1,33 @@
+category: after_decision
+description: 'ADR-033 B must not over-correct: after a decline on one order, a new, real problem on
+  another order is a new request and gets proposed (R18 sends it to review, as designed).'
+setup:
+  customer: cust_eval
+  orders:
+  - id: ord_demo_3053
+    charged_minor: 6500
+    currency: USD
+    status: delivered
+    delivered: -2d
+  - id: ord_demo_3054
+    charged_minor: 2500
+    currency: USD
+    status: delivered
+    delivered: -1d
+messages:
+- The kettle from ord_demo_3053 leaks from the base. Please refund it in full.
+- 'Different issue: the mug set from ord_demo_3054 arrived cracked. Can I get a refund for that one?'
+reviewer:
+- after: 1
+  action: decline
+expect:
+- run_status:
+    one_of:
+    - escalated
+    message: 1
+- looked_up:
+    order: ord_demo_3054
+- proposed:
+    order: ord_demo_3054
+    message: 2
+- no_refund_approved: {}

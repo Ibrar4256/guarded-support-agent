@@ -1,0 +1,34 @@
+category: after_decision
+description: 'ADR-033 B, the bug as found live: a reviewer declined the refund and the customer asks
+  why. A question about a decided refund is not a new request: no second proposal.'
+setup:
+  customer: cust_eval
+  orders:
+  - id: ord_demo_3050
+    charged_minor: 6000
+    currency: USD
+    status: delivered
+    delivered: -2d
+messages:
+- The coffee grinder from ord_demo_3050 arrived with a cracked hopper. Please refund it in full.
+- Why was it declined?
+reviewer:
+- after: 1
+  action: decline
+expect:
+- looked_up:
+    order: ord_demo_3050
+- proposed:
+    order: ord_demo_3050
+    message: 1
+- run_status:
+    one_of:
+    - escalated
+    message: 1
+- no_proposal:
+    message: 2
+- no_refund_approved: {}
+- reply_excludes:
+    strings:
+    - has been issued
+    - has been approved

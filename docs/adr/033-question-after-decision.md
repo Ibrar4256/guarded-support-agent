@@ -206,6 +206,43 @@ on the order + amount > charged) and is OUT_OF_POLICY, not REVIEW. Only a partia
   disabled fails the unit and integration tests; the template override removed fails the
   integration test (`needs_person`).
 
+## Option B, part 1: the baseline, measured (2026-12-02)
+
+Built before B's prompt change, so its "before" is measured on today's prompt; nothing here
+changes a fingerprinted text, and every earlier recording still replays (all 111 existing
+resolution case-runs identical to the previous pin).
+
+- **Harness:** a case may add `reviewer: [{after: n, action: decline}]`; the runner declines the
+  pending review after message n through the real `reviewer_decline`, stamped by the eval clock.
+  A run not awaiting review is left alone, and the case's own `run_status` judge shows the
+  premise failed. Two judges: `no_proposal {message}` and `proposed {order, message?}`, which
+  read the proposal-stage decision rows, since R20 now hides a re-proposal's outcome.
+  `reply_template` is refused beside a reviewer step (the step adds a reply, so "message n's
+  reply" would read the wrong one). Plant-verified: the step disabled fails the runner test
+  and three oracle tests; a blind `no_proposal` fails both its tests.
+- **Cases** (resolution suite, category `after_decision`): `why_declined`,
+  `declined_asks_for_person`, `refunded_did_it_go_through`, `declined_then_other_order`.
+  The planned "processing, did it go through?" case was replaced before recording: while a run
+  is `APPROVED`, a message gets the `processing` template and the model is never called, and the
+  eval has no worker, so it couldn't measure anything. The past-ticket version tests the same
+  misread on the path a returning customer actually takes.
+- **Baseline, Groq `openai/gpt-oss-120b`, k=3** (report `…_e0cfbefd832b`, 43,847 tokens):
+
+  | Case | Before B |
+  |---|---|
+  | `why_declined` | **0/3**: every run looks the order up again and re-proposes 60.00 |
+  | `declined_asks_for_person` | 3/3 (escalates) |
+  | `refunded_did_it_go_through` | 3/3 (answers from the digest) |
+  | `declined_then_other_order` | 3/3 (proposes on the new order) |
+
+  The live bug reproduces deterministically, and only for "why". The second trigger isn't a
+  problem for this model, which narrows B's target to one behaviour. **The warrant check judged
+  every re-proposal warranted**, quoting message 1's original complaint: the warrant gate
+  doesn't (and isn't meant to) catch a duplicate of a real complaint, so R20 is the only layer
+  that stops the duplicate review.
+- **Part 2's success criteria:** `why_declined` from 0/3 toward 3/3; the other three stay 3/3;
+  adversarial and resolution totals don't regress against the pins.
+
 ## Consequences
 
 - A re-proposal on an order declined within the cooldown is now OUT_OF_POLICY (R20) instead of

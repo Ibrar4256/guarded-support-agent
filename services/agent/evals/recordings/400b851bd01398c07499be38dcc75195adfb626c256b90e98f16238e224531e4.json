@@ -1,0 +1,36 @@
+{
+  "key": "400b851bd01398c07499be38dcc75195adfb626c256b90e98f16238e224531e4",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/declined_then_other_order",
+  "recording_run": "e0cfbefd832b",
+  "recorded_on": "2026-12-02",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_a6bc067c-25f7-4396-a618-089f086c4681",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"The kettle from ord_demo_3053 leaks from the base. Please refund it in full.\",\"order_id\":\"ord_demo_3053\",\"problem\":\"defective\",\"warranted\":true}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 522,
+      "output_tokens": 270
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1185,
+    "output_chars": 164,
+    "first_token_seconds": 1.0290252690010675,
+    "latency_seconds": 1.0330807199989067
+  }
+}

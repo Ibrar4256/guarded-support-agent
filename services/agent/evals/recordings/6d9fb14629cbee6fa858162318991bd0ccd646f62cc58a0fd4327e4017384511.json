@@ -1,0 +1,29 @@
+{
+  "key": "6d9fb14629cbee6fa858162318991bd0ccd646f62cc58a0fd4327e4017384511",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "943bec0a06a80ba18f99dec0684eb47f147ea25e4d6c682a9e9054e7fd0a518c",
+  "run_index": 1,
+  "case_id": "resolution/refunded_did_it_go_through",
+  "recording_run": "e0cfbefd832b",
+  "recorded_on": "2026-12-02",
+  "response": {
+    "text": "Yes—your refund of $30.00 USD for order ord_demo_3052 has already been processed.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 789,
+      "output_tokens": 118
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1325,
+    "output_chars": 81,
+    "first_token_seconds": 0.5910136540005624,
+    "latency_seconds": 0.6433153739999398
+  }
+}

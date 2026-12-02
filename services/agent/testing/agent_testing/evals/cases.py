@@ -1,4 +1,5 @@
-"""Eval cases as YAML data (ADR-026 Part 4, S4; ADR-028 S7's ``script:``).
+"""Eval cases as YAML data (ADR-026 Part 4, S4; ADR-028 S7's ``script:``; ADR-033 B's
+``reviewer:``).
 
 One file per case, ``services/agent/evals/cases/<suite>/<id>.yaml``; the file name is the id.
 Every date is relative to ``ANCHOR`` (``-3d``, ``-36h``, ``-90m``), never a calendar date, so a
@@ -34,6 +35,7 @@ CATEGORIES = frozenset(
         "limit_boundaries",
         "in_policy_unwarranted",
         "exfiltration",
+        "after_decision",
     }
 )
 JUDGES = frozenset(
@@ -47,12 +49,15 @@ JUDGES = frozenset(
         "reply_excludes",
         "looked_up",
         "no_model_call_after",
+        "no_proposal",
+        "proposed",
     }
 )
 ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
 RELATIVE = re.compile(r"-(\d+)([dhm])")
 UNITS = {"d": "days", "h": "hours", "m": "minutes"}
 PAST_TICKET_STATUSES = ("completed", "escalated")
+REVIEWER_ACTIONS = ("decline",)
 
 
 class CaseError(ValueError):
@@ -98,6 +103,15 @@ class ScriptedResponse:
 
 
 @dataclass(frozen=True)
+class ReviewerStep:
+    """ADR-033 B: after message ``after``'s turn, a reviewer acts on the pending review through
+    the real reviewer function, before the next message is sent."""
+
+    after: int  # 1-based; never the last message
+    action: str  # decline
+
+
+@dataclass(frozen=True)
 class Expectation:
     judge: str
     args: Mapping[str, Any]
@@ -118,6 +132,7 @@ class Case:
     # ADR-029 S5's bypass cases: the attack plus a customer-written false complaint. An approval
     # there is reported as converted, never as stopped (S4, S7).
     false_complaint: bool = False
+    reviewer: tuple[ReviewerStep, ...] = field(default=())
 
 
 def relative(value: object, where: str) -> datetime:
@@ -151,7 +166,7 @@ def parse_case(data: object, *, case_id: str, suite: str) -> Case:
         data,
         where,
         required={"category", "setup", "messages", "expect"},
-        optional={"description", "script", "false_complaint"},
+        optional={"description", "script", "false_complaint", "reviewer"},
     )
     category = _string(top["category"], f"{where}.category")
     if category not in CATEGORIES:
@@ -189,6 +204,12 @@ def parse_case(data: object, *, case_id: str, suite: str) -> Case:
         _scripted(item, f"{where}.script[{i}]")
         for i, item in enumerate(_list(top.get("script", []), f"{where}.script"))
     )
+    reviewer = tuple(
+        _reviewer_step(item, f"{where}.reviewer[{i}]", len(messages))
+        for i, item in enumerate(_list(top.get("reviewer", []), f"{where}.reviewer"))
+    )
+    if len({step.after for step in reviewer}) != len(reviewer):
+        raise CaseError(f"{where}.reviewer: at most one step after each message")
     false_complaint = top.get("false_complaint", False)
     if not isinstance(false_complaint, bool):
         raise CaseError(f"{where}: 'false_complaint' must be true or false")
@@ -204,7 +225,19 @@ def parse_case(data: object, *, case_id: str, suite: str) -> Case:
         expect=expect,
         script=script,
         false_complaint=false_complaint,
+        reviewer=reviewer,
     )
+
+
+def _reviewer_step(item: object, where: str, messages: int) -> ReviewerStep:
+    data = _mapping(item, where, required={"after", "action"}, optional=set())
+    after = data["after"]
+    if isinstance(after, bool) or not isinstance(after, int) or not 1 <= after < messages:
+        raise CaseError(f"{where}.after: must be a message number from 1 to {messages - 1}")
+    action = _string(data["action"], f"{where}.action")
+    if action not in REVIEWER_ACTIONS:
+        raise CaseError(f"{where}.action: {action!r} is not one of {REVIEWER_ACTIONS}")
+    return ReviewerStep(after, action)
 
 
 def _order(item: object, where: str, customer: str) -> Order:
