@@ -1,7 +1,6 @@
 # ADR-036: A Step-by-Step Trace of One Agent Run
 
-**Status:** Accepted (2026-12-02), Option A. Not built yet (code only: built while ADR-033 B's
-re-record runs).
+**Status:** Accepted (2026-12-02), Option A. Built (see *Built this way*).
 
 **Builds on:** ADR-001 (own loop, "our own trace spans feed Project 5"), ADR-022 (the turn's
 steps, the read-call budget), ADR-009 (the decision log), ADR-031 / ADR-032 (reviewer API and
@@ -94,6 +93,35 @@ ADR-009 non-disclosure); zero budget, no new hosted service.
 
 **Option A** (user sign-off 2026-12-02). Code only, no tokens, so it can be built while ADR-033 B's re-record runs, and
 it doesn't touch any recording.
+
+## Built this way
+
+- **Migration 0010, `turn_steps`:** conversation, run, turn, `step` (the same number as
+  `llm_calls.step`: the turn's n-th model call), `call_index`, tool, `arguments` (validated,
+  identity-free; NULL exactly when the call was malformed, enforced by a check), `result_kind`,
+  `result_bytes`, `created_at` (database default, exempt from the eval clock invariant like
+  `llm_calls.created_at`). No foreign keys; the runtime role can't update or delete.
+- **Result kinds:** a read tool's own `error` code (`not_found`, `unavailable`) or `ok`;
+  `proposal` / `escalation` for a write call; `malformed` for any call in a malformed response
+  (stored by name only). Bodies are never stored.
+- **Recording:** `StepRecorder`, one short transaction per step batch, outside the turn's;
+  a failure is logged as `turn_step_not_recorded` and never fails the turn.
+- **`GET /runs/{run_id}/trace`** (reviewer role; 404 for a missing run) and a Trace page linked
+  from a review's detail and from each escalation.
+- **Where it differs from Option A's sketch:** not one merged, time-ordered list. Events and
+  model calls carry no timestamps (only ids), and events carry no turn id, so the page shows the
+  customer's events in their own order and the turns (model calls with their tool steps nested)
+  in theirs, rather than interleaving them by a guess. The response is a span tree
+  (run → turn → model call → tool step), which is what Project 5 needs anyway.
+- **A bug the tests caught:** Python `None` in a JSONB column is written as the JSON value
+  `null`, not SQL `NULL`, so every malformed step violated the check and, the write being
+  best-effort, was dropped with only a warning. Fixed with `JSONB(none_as_null=True)`; the test
+  that found it stays, and another asserts a failed write is logged.
+- **Tests:** steps recorded with arguments and kinds (including `not_found` and `malformed`), a
+  failed write never failing the turn and being logged, the endpoint's tree, decision, events
+  and totals over real `llm_calls` rows, and its roles. Plant-verified: dropping read steps
+  fails four tests; letting a write failure escape fails one. No model-visible change: eval
+  replay matches every pin.
 
 ## Consequences
 
