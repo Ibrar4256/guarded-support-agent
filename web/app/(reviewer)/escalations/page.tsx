@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CircleCheck } from "lucide-react";
 import { auth } from "@clerk/nextjs/server";
 import { apiFetch } from "@/lib/api";
@@ -73,7 +74,9 @@ export default async function EscalationsPage() {
                     {item.customer}
                   </TableCell>
                   <TableCell>
-                    <code className="text-xs">{item.reason ?? "c01_flag"}</code>
+                    <Link href={`/runs/${item.run_id}`} className="hover:underline" title="Run trace">
+                      <code className="text-xs">{item.reason ?? "c01_flag"}</code>
+                    </Link>
                   </TableCell>
                   <TableCell>{item.order_id ?? "—"}</TableCell>
                   <TableCell>{amount(item)}</TableCell>

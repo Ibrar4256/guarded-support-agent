@@ -902,6 +902,16 @@ lives in `WEEKLY_LOG.md`.
   never closes) still needs a hands-on check. The `web` job also isn't one of `main`'s required
   checks until branch protection is updated.
 
+## Run trace (ADR-036)
+
+- **A trace can have gaps.** Steps (and model calls) are written best-effort; a failed write
+  is a warning in the log, not an alert, and the trace shows a placeholder call or nothing.
+- **"Outputs" are kinds and sizes, not bodies.** Deliberate (no second copy of customer data or
+  prompts), but a reviewer can't see what a lookup actually returned, only that it was found.
+- **No timeline across sources:** events and turns are shown in their own orders because events
+  carry neither a timestamp nor a turn id.
+- **No retention policy:** `turn_steps` grows forever, like `llm_calls`.
+
 ## Agent Dockerfile (ADR-007 pattern, ADR-025 S3)
 
 - **The production image refuses to start with `APP_ENV=production`, right now, as configured.**

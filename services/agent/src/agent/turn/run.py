@@ -27,6 +27,7 @@ from agent.db import turns
 from agent.db.claims import worker_transaction
 from agent.db.clock import DATABASE_CLOCK, Clock, IdSource
 from agent.db.proposal import new_action_id
+from agent.db.turn_steps import StepRecorder
 from agent.llm.pool import ProviderPool
 from agent.llm.prices import PriceTable
 from agent.llm.recording import CallContext, Recorder, RecordingModel
@@ -200,6 +201,11 @@ async def _work(
         deps.monotonic,
         deps.clock,
         deps.progress,
+        StepRecorder(
+            deps.engine,
+            statement_timeout=settings.statement_timeout,
+            lock_timeout=settings.lock_timeout,
+        ),
     )
     outcome = await run_loop(context, messages)
     if isinstance(outcome, Propose):

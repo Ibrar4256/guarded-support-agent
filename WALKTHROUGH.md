@@ -126,6 +126,10 @@ resolves it here. After you've declined or escalated something, the demo custome
 refund will go to review (R18) until you **Resolve** it with a short note; then it's judged by
 policy again. Resolving tells the customer nothing and refunds nothing.
 
+**Run trace** (ADR-036): "View the run trace" on a review, or an escalation's reason, opens every
+step of that run: each model call (model, tokens, latency), the tools it called with their
+arguments and result kind, the policy decisions with their rule ids, and what the customer saw.
+
 ## 5. Things worth trying on purpose
 
 - **Ask something off-topic** ("what is my account balance?") — escalates: "Needs a person."

@@ -54,6 +54,12 @@ export default async function ReviewDetailPage({
         <div>
           <h1 className="text-xl font-semibold">Order {detail.order_id}</h1>
           <p className="text-muted-foreground font-mono text-xs">{detail.run_id}</p>
+          <Link
+            href={`/runs/${detail.run_id}`}
+            className="text-primary mt-1 inline-block text-sm hover:underline"
+          >
+            View the run trace
+          </Link>
         </div>
 
         <section className="bg-muted/40 grid grid-cols-1 gap-4 rounded-lg border p-4 sm:grid-cols-3">

@@ -17,7 +17,9 @@ from sqlalchemy import Connection, text
 from agent_testing.evals.cases import SEED_HORIZON
 from agent_testing.evals.clock import ANCHOR
 
-EXEMPT = frozenset({"conversations.turn_expires_at", "llm_calls.created_at"})
+EXEMPT = frozenset(
+    {"conversations.turn_expires_at", "llm_calls.created_at", "turn_steps.created_at"}
+)
 CASE_SPAN = timedelta(days=1)
 
 

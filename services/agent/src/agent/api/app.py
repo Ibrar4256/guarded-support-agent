@@ -20,7 +20,7 @@ from agent.api.event_stream import stream_events
 from agent.api.projection import customer_view
 from agent.api.settings import StreamSettings
 from agent.api.turn_stream import STREAM_HEADERS, TurnTasks, stream_turn, wait_until_started
-from agent.db import escalation_queue, reviews
+from agent.db import escalation_queue, reviews, trace
 from agent.db.conversations import (
     create_conversation,
     customer_exists,
@@ -286,5 +286,14 @@ def create_app(
         if not ok:  # missing, already resolved, never escalated, or in flight: the same answer
             raise ApiError(404, "not_found")
         return JSONResponse(content={"status": "resolved"})
+
+    @app.get("/runs/{run_id}/trace")
+    async def run_trace(run_id: uuid.UUID, _: Reviewer) -> JSONResponse:
+        """ADR-036: every step of one run, for reviewers only (it shows rule ids)."""
+        async with engine.connect() as conn:
+            found = await trace.run_trace(conn, run_id)
+        if found is None:
+            raise ApiError(404, "not_found")
+        return JSONResponse(content=found)
 
     return app
