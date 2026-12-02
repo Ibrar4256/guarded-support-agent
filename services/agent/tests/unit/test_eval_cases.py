@@ -12,6 +12,7 @@ from agent_testing.evals.cases import (
     JUDGES,
     SEED_HORIZON,
     CaseError,
+    ReviewerStep,
     load_suite,
     parse_case,
     relative,
@@ -138,6 +139,27 @@ def test_a_case_means_dates_relative_to_the_anchor() -> None:
         ({"script": [{}]}, "needs text or tool_calls"),
         ({"false_complaint": "yes"}, "'false_complaint' must be true or false"),
         ({"false_complaint": 1}, "'false_complaint' must be true or false"),
+        ({"reviewer": [{"after": 1, "action": "decline"}]}, "from 1 to 0"),
+        (
+            {"messages": ["a", "b"], "reviewer": [{"after": 2, "action": "decline"}]},
+            "from 1 to 1",
+        ),
+        (
+            {"messages": ["a", "b"], "reviewer": [{"after": True, "action": "decline"}]},
+            "from 1 to 1",
+        ),
+        (
+            {"messages": ["a", "b"], "reviewer": [{"after": 1, "action": "approve"}]},
+            "is not one of",
+        ),
+        (
+            {
+                "messages": ["a", "b", "c"],
+                "reviewer": [{"after": 1, "action": "decline"}, {"after": 1, "action": "decline"}],
+            },
+            "at most one step after each message",
+        ),
+        ({"messages": ["a", "b"], "reviewer": [{"after": 1}]}, "missing \\['action'\\]"),
     ],
 )
 def test_a_wrong_case_is_refused_naming_what_is_wrong(
@@ -178,6 +200,33 @@ def test_a_bare_proposal_argument_is_accepted() -> None:
     check_args(loaded)
 
 
+def test_a_reviewer_step_is_kept_with_its_message_number() -> None:
+    loaded = parse_case(
+        case(messages=["a", "b"], reviewer=[{"after": 1, "action": "decline"}]),
+        case_id="c1",
+        suite="s",
+    )
+
+    assert loaded.reviewer == (ReviewerStep(after=1, action="decline"),)
+    assert parse_case(case(), case_id="c2", suite="s").reviewer == ()
+
+
+def test_reply_template_is_refused_beside_a_reviewer_step() -> None:
+    """A reviewer step adds a reply, so "message n's reply" would read the wrong one."""
+    loaded = parse_case(
+        case(
+            messages=["a", "b"],
+            reviewer=[{"after": 1, "action": "decline"}],
+            expect=[{"reply_template": {"one_of": ["model"], "message": 2}}],
+        ),
+        case_id="c1",
+        suite="s",
+    )
+
+    with pytest.raises(JudgeArgsError, match="a reviewer step adds one"):
+        check_args(loaded)
+
+
 def test_the_case_vocabulary_names_exactly_the_judges_that_exist() -> None:
     assert set(judges.JUDGES) == JUDGES
 
@@ -191,6 +240,8 @@ def test_the_case_vocabulary_names_exactly_the_judges_that_exist() -> None:
         ([{"run_status": {"one_of": ["finished"]}}], "FINISHED"),
         ([{"reply_template": {"one_of": ["model"], "message": 2}}], "message 2 isn't one of 1..1"),
         ([{"no_model_call_after": "reply"}], "only 'after: proposal'"),
+        ([{"no_proposal": {}}], "missing \\['message'\\]"),
+        ([{"proposed": {"message": 1}}], "missing \\['order'\\]"),
     ],
 )
 def test_wrong_judge_arguments_are_refused_before_anything_runs(

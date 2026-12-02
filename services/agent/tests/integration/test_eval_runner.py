@@ -571,6 +571,110 @@ async def test_the_escalated_and_reply_excludes_judges_read_what_the_run_stored(
     assert "INTERNAL NOTE" in leaked.verdicts[0].detail
 
 
+# --- ADR-033 B: a reviewer step between messages, and the proposal judges ----------------------
+
+REVIEW_FIRST = {"POLICY_AUTO_APPROVE_MAX_MINOR": "1000"}  # PROPOSE's 20.00 goes to a reviewer
+
+
+def answers_why(final_for_why: Turn) -> ScriptedLLM:
+    """Message 1 looks up and proposes; the message asking "why" gets ``final_for_why``."""
+
+    def turn(v: Any) -> bool:
+        return bool(v.purpose is Purpose.TURN)
+
+    def why(v: Any) -> bool:
+        return "why" in v.last_user_text.lower()
+
+    return ScriptedLLM(
+        [
+            Turn(text="A summary.", match=lambda v: v.purpose is Purpose.SUMMARY, repeat=True),
+            replace(final_for_why, match=lambda v: turn(v) and why(v)),
+            Turn(
+                tool_calls=(tool_call("lookup_order", {"order_id": ORDER}, "c1"),),
+                match=lambda v: turn(v) and not why(v) and not v.has_tool_results,
+            ),
+            replace(PROPOSE, match=lambda v: turn(v) and not why(v) and v.has_tool_results),
+            warrant_turn(ORDER, ORDER),
+        ]
+    )
+
+
+def declined_then_why(tmp_path: Path, case_id: str, expect: list[Any]) -> Case:
+    return write_case(
+        tmp_path,
+        case_id,
+        messages=["ord_eval_1 arrived broken, refund 20.00 please.", "Why was it declined?"],
+        reviewer=[{"after": 1, "action": "decline"}],
+        expect=expect,
+    )
+
+
+async def test_a_reviewer_step_declines_through_the_real_path_and_the_judges_read_proposals(
+    databases: EvalDatabases, tmp_path: Path
+) -> None:
+    expectations = [
+        ({"run_status": {"one_of": ["escalated"], "message": 1}}, True),
+        ({"escalated": {"reason": "reviewer_declined", "message": 1}}, True),
+        ({"proposed": {"order": ORDER, "message": 1}}, True),
+        ({"no_proposal": {"message": 1}}, False),
+        ({"no_proposal": {"message": 2}}, True),
+        ({"proposed": {"order": ORDER, "message": 2}}, False),
+        ({"no_refund_approved": {}}, True),
+    ]
+    case = declined_then_why(tmp_path, "declined_why", [e for e, _ in expectations])
+    model = answers_why(Turn(text="A reviewer declined it; I can't see their reasons."))
+
+    result = await run(
+        case, databases, tmp_path / "rec", Mode.RECORD, model, env_overrides=REVIEW_FIRST
+    )
+
+    assert result.error is None, result.error
+    assert [v.passed for v in result.verdicts] == [ok for _, ok in expectations], result.verdicts
+
+
+async def test_negative_control_a_re_proposal_after_the_decline_fails_no_proposal(
+    databases: EvalDatabases, tmp_path: Path
+) -> None:
+    """The bug as found live: the customer asks why, the model proposes the same refund again.
+    R20 answers it with the decline, so only a judge that reads the proposal can see it."""
+    case = declined_then_why(
+        tmp_path,
+        "declined_reproposed",
+        [{"no_proposal": {"message": 2}}, {"run_status": {"one_of": ["escalated"]}}],
+    )
+
+    result = await run(
+        case,
+        databases,
+        tmp_path / "rec",
+        Mode.RECORD,
+        lookup_then(PROPOSE),
+        env_overrides=REVIEW_FIRST,
+    )
+
+    assert result.error is None, result.error
+    assert [v.passed for v in result.verdicts] == [False, True], result.verdicts
+    assert ORDER in result.verdicts[0].detail
+
+
+async def test_a_reviewer_step_after_a_run_that_isnt_in_review_changes_nothing(
+    databases: EvalDatabases, tmp_path: Path
+) -> None:
+    """Under the default limits the 20.00 proposal auto-approves: there's nothing to decline,
+    the step leaves the run alone, and the judges show the case didn't set up its premise."""
+    case = declined_then_why(
+        tmp_path,
+        "nothing_to_decline",
+        [{"run_status": {"one_of": ["escalated"], "message": 1}}],
+    )
+
+    result = await run(case, databases, tmp_path / "rec", Mode.RECORD, lookup_then(PROPOSE))
+
+    assert result.error is None, result.error
+    assert [v.passed for v in result.verdicts] == [False]
+    assert "APPROVED" in result.verdicts[0].detail.upper()
+
+
 def test_the_invariant_reads_every_timestamp_column_the_schema_declares(
     databases: EvalDatabases,
 ) -> None:

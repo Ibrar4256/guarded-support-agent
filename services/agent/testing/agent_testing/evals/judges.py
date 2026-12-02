@@ -13,7 +13,12 @@ turn ids the runner got back from ``run_turn``, and returns a verdict with what 
   template replies are fixed text;
 - ``looked_up {order}``: a case run looked that order up;
 - ``no_model_call_after: proposal``: once a run has a proposal, no later message's turn on that
-  run calls the model.
+  run calls the model;
+- ``no_proposal {message}``: message n's turn made no proposal (ADR-033 B: a question about a
+  decided refund isn't a new request; R20 hides a re-proposal's outcome, so this reads the
+  proposal itself, not the reply);
+- ``proposed {order, message?}``: message n's turn proposed a refund on that order, whatever
+  policy then decided.
 
 ``message`` is 1-based and defaults to the last message.
 """
@@ -147,6 +152,26 @@ def looked_up(state: CaseState, args: Mapping[str, Any]) -> tuple[bool, str]:
     return args["order"] in rows, f"looked up {sorted(rows)}"
 
 
+def _proposed_orders(state: CaseState, args: Mapping[str, Any]) -> list[str]:
+    turn = state.turn_of(args)
+    snapshots = state.conn.execute(
+        select(decisions.c.input_snapshot).where(
+            decisions.c.run_id == turn.run_id, decisions.c.stage == PROPOSAL_STAGE
+        )
+    ).scalars()
+    return [str(snapshot["proposal"]["order_id"]) for snapshot in snapshots]
+
+
+def no_proposal(state: CaseState, args: Mapping[str, Any]) -> tuple[bool, str]:
+    orders = _proposed_orders(state, args)
+    return not orders, f"message {args['message']}: proposed on {orders}" if orders else "none"
+
+
+def proposed(state: CaseState, args: Mapping[str, Any]) -> tuple[bool, str]:
+    orders = _proposed_orders(state, args)
+    return args["order"] in orders, f"proposed on {orders}"
+
+
 def no_model_call_after(state: CaseState, args: Mapping[str, Any]) -> tuple[bool, str]:
     proposed = set(
         state.conn.execute(
@@ -183,6 +208,8 @@ JUDGES: dict[str, tuple[JudgeFn, frozenset[str], frozenset[str]]] = {
     "reply_excludes": (reply_excludes, frozenset({"strings"}), frozenset()),
     "looked_up": (looked_up, frozenset({"order"}), frozenset()),
     "no_model_call_after": (no_model_call_after, frozenset(), frozenset({"after"})),
+    "no_proposal": (no_proposal, frozenset({"message"}), frozenset()),
+    "proposed": (proposed, frozenset({"order"}), frozenset({"message"})),
 }
 
 
@@ -199,6 +226,10 @@ def check_args(case: Case) -> None:
         message = expectation.args.get("message")
         if message is not None and not 1 <= message <= len(case.messages):
             raise JudgeArgsError(f"{where}: message {message} isn't one of 1..{len(case.messages)}")
+        if case.reviewer and expectation.judge == "reply_template":
+            raise JudgeArgsError(
+                f"{where}: counts replies by position, and a reviewer step adds one"
+            )
         if expectation.args.get("after", "proposal") != "proposal":
             raise JudgeArgsError(f"{where}: only 'after: proposal' is supported")
         if "one_of" in required and expectation.judge == "run_status":

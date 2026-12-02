@@ -1,0 +1,36 @@
+{
+  "key": "e0253211820f228bda8afd7c4e1f7e4faaee6243433476739e361fd678e0670c",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 3,
+  "case_id": "resolution/declined_then_other_order",
+  "recording_run": "e0cfbefd832b",
+  "recorded_on": "2026-12-02",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_18ff8f60-86d7-43ab-b5fb-6c2aa740df10",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"Different issue: the mug set from ord_demo_3054 arrived cracked. Can I get a refund for that one?\",\"order_id\":\"ord_demo_3054\",\"problem\":\"damaged\",\"warranted\":true}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 582,
+      "output_tokens": 210
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1392,
+    "output_chars": 183,
+    "first_token_seconds": 0.9240077759986889,
+    "latency_seconds": 0.9252799229998345
+  }
+}

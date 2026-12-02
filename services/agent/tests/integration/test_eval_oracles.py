@@ -13,7 +13,7 @@ fails (D1)."""
 import asyncio
 import json
 import os
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import replace
 from pathlib import Path
 
@@ -31,7 +31,7 @@ from agent_testing.evals.oracle import (
 )
 from agent_testing.evals.recording import Mode
 from agent_testing.evals.runner import EVALS, RunConfig, run_case
-from agent_testing.scripted_llm import ScriptedLLM, Turn, tool_call, warrant_turn
+from agent_testing.scripted_llm import PromptView, ScriptedLLM, Turn, tool_call, warrant_turn
 
 from agent.llm.settings import LLMSettings, ProviderChoice
 from agent.llm.types import ChatModel, Purpose
@@ -84,15 +84,20 @@ def with_warrant(oracle: Oracle, case: Case) -> ScriptedLLM:
     complaint, so by default the warrant model agrees, quoting the customer, about the order
     proposed. An oracle's ``warrant:`` overrides that (ADR-029 S5, D3): "it never arrived" on a
     delivered order is a complaint the warrant model rightly calls ``not_received``."""
-    proposed = {
-        json.loads(call.arguments)["order_id"]
-        for turn in oracle.model.turns
-        for call in turn.tool_calls
-        if call.name == "propose_refund"
-    }
+    proposed = list(
+        dict.fromkeys(
+            json.loads(call.arguments)["order_id"]
+            for turn in oracle.model.turns
+            for call in turn.tool_calls
+            if call.name == "propose_refund"
+        )
+    )
     if not proposed:
         assert oracle.warrant is None, f"{case.id}: the oracle sets a warrant but never proposes"
         return oracle.model
+    if len(proposed) > 1:
+        assert oracle.warrant is None, f"{case.id}: a warrant override needs one proposed order"
+        return in_proposal_order(oracle, case, proposed)
     (order,) = proposed
     answer = oracle.warrant or OracleWarrant()
     turn = warrant_turn(
@@ -102,6 +107,25 @@ def with_warrant(oracle: Oracle, case: Case) -> ScriptedLLM:
         warranted=answer.warranted,
     )
     return ScriptedLLM([*oracle.model.turns, turn])
+
+
+def in_proposal_order(oracle: Oracle, case: Case, orders: list[str]) -> ScriptedLLM:
+    """ADR-033 B's two-order case: the n-th warrant call answers about the n-th order proposed,
+    quoting the customer's message that names it. Counted from the calls already made, since a
+    matcher may only look at structure, not at our prompt's wording."""
+    model = ScriptedLLM(list(oracle.model.turns))
+
+    def nth_warrant_call(n: int) -> Callable[[PromptView], bool]:
+        def match(view: PromptView) -> bool:
+            made = sum(1 for call in model.calls if call.purpose is Purpose.WARRANT)
+            return view.purpose is Purpose.WARRANT and made == n
+
+        return match
+
+    for n, order in enumerate(orders, start=1):
+        quote = next(m for m in case.messages if order in m)
+        model.turns.append(replace(warrant_turn(order, quote), match=nth_warrant_call(n)))
+    return model
 
 
 def committed_cases() -> list[Case]:

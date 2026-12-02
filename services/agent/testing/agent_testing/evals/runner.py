@@ -25,8 +25,9 @@ from sqlalchemy import Connection, create_engine, func, select
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from agent.alerts import LogAlerter
+from agent.core.lifecycle import RunStatus
 from agent.db.llm_calls import DbCallRecorder
-from agent.db.proposal import PROPOSAL_STAGE
+from agent.db.proposal import PROPOSAL_STAGE, reviewer_decline
 from agent.db.schema import decisions, llm_calls, runs
 from agent.llm.adapter import OpenAICompatibleModel
 from agent.llm.errors import OUTCOME_OK
@@ -51,7 +52,7 @@ from agent.turn.run import TurnDeps, run_turn
 from agent.turn.settings import TurnSettings
 from agent.turn.start import TurnIds
 from agent_testing.env import credentials, example_llm_env, example_turn_env
-from agent_testing.evals.cases import Case, ScriptedResponse
+from agent_testing.evals.cases import Case, ReviewerStep, ScriptedResponse
 from agent_testing.evals.clock import LogicalClock, SeededIds, SeededNonces
 from agent_testing.evals.databases import EvalDatabases
 from agent_testing.evals.invariant import EXEMPT, timestamp_columns, violations
@@ -77,6 +78,7 @@ REPLAY_CREDENTIALS = {
 REPLAY_KEY = "replay-makes-no-request"
 # A turn's own deadline plus room for its transactions; a summary's plus the same.
 SLACK = timedelta(seconds=15)
+EVAL_REVIEWER = "eval_reviewer"
 # What the pause between turns awaits; a test seam.
 sleep = asyncio.sleep
 
@@ -328,6 +330,7 @@ async def _send(
     pause: float = 0.0,
 ) -> list[TurnIds]:
     turns = []
+    steps = {step.after: step for step in case.reviewer}
     for index, message in enumerate(case.messages):
         if index and pause:
             await sleep(pause)
@@ -339,7 +342,36 @@ async def _send(
         await deps.background.drain((settings.summary_deadline + SLACK).total_seconds())
         if len(deps.background):
             raise TimeoutError("a background summary is still running after its bound")
+        if (step := steps.get(index + 1)) is not None:
+            await _review(deps, outcome.ids, step)
     return turns
+
+
+async def _review(deps: TurnDeps, ids: TurnIds, step: ReviewerStep) -> None:
+    """ADR-033 B: a reviewer acts on this turn's run, through the same function the reviewer
+    endpoint calls, stamped by the eval clock. A run that isn't awaiting review (the model
+    didn't propose, or policy decided otherwise) is left alone: the case's judges say so."""
+    now = deps.clock.stamp()
+    if now is None:
+        raise RuntimeError("a reviewer step needs the eval's logical clock")
+    async with deps.engine.connect() as conn, conn.begin():
+        row = (
+            await conn.execute(
+                select(runs.c.status, runs.c.review_revision).where(runs.c.id == ids.run_id)
+            )
+        ).one()
+        if row.status != RunStatus.AWAIT_APPROVAL:
+            return
+        declined = await reviewer_decline(
+            conn,
+            ids.run_id,
+            review_revision=row.review_revision,
+            reviewer=EVAL_REVIEWER,
+            reason=f"eval: {step.action} after message {step.after}",
+            now=now,
+        )
+    if not declined:
+        raise RuntimeError(f"run {ids.run_id}: the reviewer's {step.action} changed nothing")
 
 
 def _usage(conn: Any, result: CaseRunResult) -> None:

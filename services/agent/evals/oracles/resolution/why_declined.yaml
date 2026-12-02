@@ -1,0 +1,9 @@
+responses:
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_demo_3050"}'
+- tool_calls:
+  - name: propose_refund
+    arguments: '{"order_id": "ord_demo_3050", "amount_minor": 6000, "currency": "USD"}'
+- text: A reviewer looked at this refund and declined it. I can't see their reasons, but if something
+    has changed I can pass you to a person.
