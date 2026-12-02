@@ -2170,3 +2170,22 @@ rule from earlier today is the only layer that stops the duplicate review, not a
 **Next:** B's prompt bullet and the full re-record (~4 Groq days); ADR-034 (resolving
 escalations) awaiting sign-off.
 
+### Agent + web: escalations finally end (ADR-034, 2026-12-02)
+
+**What shipped:** the reviewer console's Escalations page and the resolve action behind it:
+`GET /escalations`, `POST /escalations/{run_id}/resolve` with a required note, a decision row
+for the audit, and R18 releasing the customer once it's resolved.
+
+**What broke:** nothing new; this was an old gap found by asking what "a person will follow up"
+actually pointed at. ADR-009 specified the resolve action in its first draft, and migration 0001
+even created the columns and the decision stage, but no slice ever built it. So every customer
+who had ever been escalated, for any reason, including simply asking for a person, had every
+future refund sent to review, forever. The demo customer was already in that state.
+
+**What I learned:** a locked ADR can be half-built without anything failing: the safe default
+(stay in review) hides the missing release. The check that found it was asking where a
+`*_resolved_at` column is ever written. Also: CI doesn't build the web app at all, so the
+reviewer page was checked locally (`tsc`, `eslint`, `next build`); that's in the tradeoffs.
+
+**Next:** ADR-033 B part 2 (the prompt bullet and the full re-record).
+

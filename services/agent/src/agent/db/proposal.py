@@ -252,7 +252,7 @@ async def insert_decision(
     conn: AsyncConnection,
     *,
     run_id: uuid.UUID,
-    action_id: str,
+    action_id: str | None,  # None: an escalation resolved before any proposal (ADR-034)
     stage: str,
     outcome: str,
     rule_ids: tuple[str, ...],

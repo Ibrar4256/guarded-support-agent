@@ -120,6 +120,12 @@ in the queue with its fired rule ids, warrant status, and the customer's own mes
 has been issued." Try **Decline** on a future one instead: the customer sees "declined after
 review," no retry.
 
+**Escalations** (top nav, ADR-034): any escalation — a decline, "I want a person", an
+off-topic ask, a C01 flag — keeps that customer's future refunds in review until a reviewer
+resolves it here. After you've declined or escalated something, the demo customer's next
+refund will go to review (R18) until you **Resolve** it with a short note; then it's judged by
+policy again. Resolving tells the customer nothing and refunds nothing.
+
 ## 5. Things worth trying on purpose
 
 - **Ask something off-topic** ("what is my account balance?") — escalates: "Needs a person."
@@ -134,7 +140,8 @@ The per-customer auto-approve budget (`POLICY_AUTO_APPROVE_BUDGET_MINOR`, $100/3
 tracked from real decision history — which the test-suite wipe above also resets. So don't
 assume it's in any particular state; if a request you'd expect to auto-approve goes to review
 instead, that's the budget rule, not a bug — check the reviewer console's fired rule ids
-(`R11_AUTO_APPROVE_BUDGET`) to confirm.
+(`R11_AUTO_APPROVE_BUDGET`) to confirm. If it's `R18_STICKY_ESCALATION`, resolve the customer's
+open escalation on the Escalations page.
 
 ## 7. Looking under the hood
 
