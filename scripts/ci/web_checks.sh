@@ -10,6 +10,11 @@ cd "$root/web"
 
 step() { printf '\n== web: %s\n' "$1"; }
 
+# Next generates the route types (LayoutProps, PageProps) into .next/types; a fresh checkout has
+# none, so tsc needs them generated first or it fails where a local run with a stale .next passes.
+step "next typegen"
+npx --no-install next typegen
+
 step "tsc"
 npx --no-install tsc --noEmit
 
