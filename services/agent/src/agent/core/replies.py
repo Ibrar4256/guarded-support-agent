@@ -10,7 +10,7 @@ from enum import StrEnum
 
 class ReplyTemplate(StrEnum):
     REFUND_ISSUED = "refund_issued"  # COMPLETED / confirmed
-    REVIEW_DECLINED = "review_declined"  # COMPLETED / none
+    REVIEW_DECLINED = "review_declined"  # a reviewer declined; again on a re-proposal (ADR-033)
     NEEDS_PERSON = "needs_person"  # ESCALATED before any money moved
     NOT_CONFIRMED = "not_confirmed"  # ESCALATED / rejected by the reconciler
     PROCESSING = "processing"  # EXECUTING or NEEDS_RECONCILIATION

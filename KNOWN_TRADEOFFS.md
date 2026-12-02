@@ -869,6 +869,22 @@ lives in `WEEKLY_LOG.md`.
   send/receive path. It's structurally guaranteed by the design (a fresh mount always requests
   from `Last-Event-ID: 0`), but worth a real check before calling this screen done.
 
+## A question about a decided refund (ADR-033)
+
+- **The model still misreads "why was it declined?" as a new refund request.** R20 catches the
+  re-proposal in code and the customer gets the decline reply again, so nothing user-facing is
+  wrong, but the tool-use gap itself is unfixed and now invisible in the UI. The fix is a turn
+  prompt change (ADR-033 Option B), queued as its own measured step because any model-visible
+  text change re-records every turn key: ~452K turn tokens at k=3, ~3.3-4.2 Groq days.
+- **The customer gets a fixed reply, not an explanation.** Even a perfect model couldn't say
+  more: the reviewer's reason is audit-only by design (ADR-009 non-disclosure).
+- **A customer with genuinely new evidence can't reach the reviewer by re-asking within the
+  cooldown** (7 days by default); they must ask for a person. Escalated runs aren't worked as a
+  queue today (`escalation_resolved_at` is never set by any code path), so "a person" is a
+  promise the demo doesn't yet keep, for this path or any other escalation.
+- **Not covered by an eval case.** The guarantee is in unit and integration tests; the eval
+  harness can't yet seed a decline inside the case's own conversation (needed for Option B).
+
 ## Agent Dockerfile (ADR-007 pattern, ADR-025 S3)
 
 - **The production image refuses to start with `APP_ENV=production`, right now, as configured.**

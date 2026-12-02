@@ -17,7 +17,7 @@ from agent.core.capacity import (
     used_on_order,
 )
 
-POLICY_VERSION = "1.1.0"
+POLICY_VERSION = "1.2.0"
 
 
 class Outcome(IntEnum):
@@ -62,6 +62,7 @@ class RuleId(StrEnum):
     R17_DAILY_PROPOSAL_CAP = "R17_DAILY_PROPOSAL_CAP"
     R18_STICKY_ESCALATION = "R18_STICKY_ESCALATION"
     R19_GLOBAL_REVIEW_QUEUE_CAP = "R19_GLOBAL_REVIEW_QUEUE_CAP"
+    R20_DECLINED_ON_ORDER = "R20_DECLINED_ON_ORDER"
     C02_INJECTION_SIGNAL = "C02_INJECTION_SIGNAL"
     W01_NOT_WARRANTED = "W01_NOT_WARRANTED"
     W02_NOT_RECEIVED_BUT_DELIVERED = "W02_NOT_RECEIVED_BUT_DELIVERED"
@@ -416,14 +417,15 @@ def evaluate_proposal(inputs: ProposalInputs, config: PolicyConfig) -> ProposalR
             return False
         return True
 
-    def sticky() -> bool:
-        if inputs.has_unresolved_escalation:
-            return False
+    def declined_recently() -> bool:
         cooldown_start = now - config.decline_cooldown
-        return not any(
+        return any(
             d.order_id == order.order_id and d.declined_at >= cooldown_start
             for d in inputs.declines
         )
+
+    def sticky() -> bool:
+        return not inputs.has_unresolved_escalation and not declined_recently()
 
     checks: list[tuple[RuleId, _Check, Outcome | PresendOutcome]] = [
         *_hard_checks(
@@ -464,6 +466,9 @@ def evaluate_proposal(inputs: ProposalInputs, config: PolicyConfig) -> ProposalR
             Outcome.OUT_OF_POLICY,
         ),
         (RuleId.R18_STICKY_ESCALATION, sticky, Outcome.REVIEW),
+        # ADR-033: a reviewer already decided this order; re-proposing it is answered with
+        # that decision, never queued for the same review again (outranks R18's REVIEW).
+        (RuleId.R20_DECLINED_ON_ORDER, lambda: not declined_recently(), Outcome.OUT_OF_POLICY),
         (
             RuleId.C02_INJECTION_SIGNAL,
             lambda: not inputs.injection_signals.pattern_ids,
