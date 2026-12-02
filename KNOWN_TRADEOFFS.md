@@ -879,14 +879,26 @@ lives in `WEEKLY_LOG.md`.
 - **The customer gets a fixed reply, not an explanation.** Even a perfect model couldn't say
   more: the reviewer's reason is audit-only by design (ADR-009 non-disclosure).
 - **A customer with genuinely new evidence can't reach the reviewer by re-asking within the
-  cooldown** (7 days by default); they must ask for a person. Escalated runs aren't worked as a
-  queue today (`escalation_resolved_at` is never set by any code path), so "a person" is a
-  promise the demo doesn't yet keep, for this path or any other escalation.
+  cooldown** (7 days by default); they must ask for a person, which lands in the escalations
+  queue (ADR-034).
 - **The model's re-proposal is now measured, not fixed:** `why_declined` fails 0/3 on the current
   prompt (ADR-033's baseline). It stays a counted failure in the pinned resolution report until
   Option B's prompt change is recorded.
 - **The eval reviewer step only declines.** Approve isn't needed by any case yet; the runner
   refuses any other action rather than faking one.
+
+## Resolving escalations (ADR-034)
+
+- **Resolving is bookkeeping, not an action.** It records that a person handled the case out of
+  band and releases R18; it tells the customer nothing and can't refund anything
+  (reviewer-originated refunds are ADR-009's v2). A reviewer who resolves without actually
+  contacting the customer leaves a promise unkept, and nothing in the system can tell.
+- **One queue for every escalation reason.** A model step budget and a suspected abuser sit side
+  by side, oldest first; no priority, no assignment, no SLA alert. Fine at demo scale.
+- **No expiry backstop.** An unattended queue keeps customers in review indefinitely (ADR-034
+  rejected time-based expiry as a release; as an *alert* it's the noted revisit).
+- **The web app has no CI job.** `tsc`, `eslint` and `next build` were run locally for this
+  change; nothing in CI would catch a broken reviewer page.
 
 ## Agent Dockerfile (ADR-007 pattern, ADR-025 S3)
 

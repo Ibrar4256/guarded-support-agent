@@ -11,7 +11,7 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, Header, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel, ConfigDict, NonNegativeInt
+from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from agent.api.auth import Principal, Role, TokenVerifier, bearer_token
@@ -20,7 +20,7 @@ from agent.api.event_stream import stream_events
 from agent.api.projection import customer_view
 from agent.api.settings import StreamSettings
 from agent.api.turn_stream import STREAM_HEADERS, TurnTasks, stream_turn, wait_until_started
-from agent.db import reviews
+from agent.db import escalation_queue, reviews
 from agent.db.conversations import (
     create_conversation,
     customer_exists,
@@ -49,6 +49,13 @@ class DeclineIn(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     reason: str
     review_revision: int
+
+
+class ResolveIn(BaseModel):
+    """ADR-034: the reviewer's note is required; it's audit-only, like a decline's reason."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    note: str = Field(min_length=1)
 
 
 def create_app(
@@ -249,5 +256,35 @@ def create_app(
             if not ok:
                 raise ApiError(409, STALE_REVIEW)
         return JSONResponse(content={"status": "declined"})
+
+    @app.get("/escalations")
+    async def open_escalations(_: Reviewer) -> JSONResponse:
+        async with engine.connect() as conn:
+            queue = await escalation_queue.list_open_escalations(conn)
+        items = [
+            {
+                "run_id": str(item.run_id),
+                "customer": item.customer,
+                "status": item.status,
+                "reason": item.reason,
+                "flagged_at": item.flagged_at.isoformat(),
+                "order_id": item.order_id,
+                "amount_minor": item.amount_minor,
+                "currency": item.currency,
+            }
+            for item in queue
+        ]
+        return JSONResponse(content={"escalations": items})
+
+    @app.post("/escalations/{run_id}/resolve")
+    async def resolve(run_id: uuid.UUID, body: ResolveIn, caller: Reviewer) -> JSONResponse:
+        async with engine.begin() as conn:
+            now = await db_now(conn)
+            ok = await escalation_queue.resolve_escalation(
+                conn, run_id, reviewer=caller.user_id, note=body.note, now=now
+            )
+        if not ok:  # missing, already resolved, never escalated, or in flight: the same answer
+            raise ApiError(404, "not_found")
+        return JSONResponse(content={"status": "resolved"})
 
     return app

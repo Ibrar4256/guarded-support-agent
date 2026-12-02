@@ -31,6 +31,7 @@ from agent.core.lifecycle import RunStatus
 from agent.core.policy import POLICY_VERSION, FulfillmentStatus, PolicyConfig, RefundProposal
 from agent.core.replies import ReplyTemplate
 from agent.core.review_hash import review_hash
+from agent.db import escalation_queue
 from agent.db import proposal as proposal_db
 from agent.db.schema import policy_controls
 from agent.refund_client.payload import canonical_payload
@@ -223,6 +224,36 @@ async def test_a_re_proposal_on_an_order_a_reviewer_declined_is_answered_not_que
         {"template": ReplyTemplate.REVIEW_DECLINED.value},
         {"template": ReplyTemplate.REVIEW_DECLINED.value},
     ]
+
+
+async def test_resolving_the_customers_escalation_releases_r18(
+    world: World, async_runtime_engine: AsyncEngine
+) -> None:
+    """ADR-034: an escalated customer stays in review (R18) until a reviewer resolves the
+    escalation; before this was built, nothing ever did, so it was forever."""
+    escalated = world.add_run(RunStatus.ESCALATED)
+    before = await turn(
+        async_runtime_engine,
+        world,
+        world.add_conversation(),
+        look_up_then_propose(world.add_order(charged_minor=8_000), 2_000),
+    )
+    async with async_runtime_engine.begin() as conn:
+        assert await escalation_queue.resolve_escalation(
+            conn, escalated, reviewer="reviewer_bob", note="handled", now=datetime.now(UTC)
+        )
+
+    after = await turn(
+        async_runtime_engine,
+        world,
+        world.add_conversation(),
+        look_up_then_propose(world.add_order(charged_minor=8_000), 2_000),
+    )
+
+    assert before.outcome is TurnOutcome.AWAITING_REVIEW
+    assert world.decisions(before.ids.run_id)[0].rule_ids == ["R18_STICKY_ESCALATION"]
+    assert after.outcome is TurnOutcome.APPROVED
+    assert world.decisions(after.ids.run_id)[0].rule_ids == []
 
 
 async def test_an_out_of_policy_proposal_escalates_and_nothing_is_queued(

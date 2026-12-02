@@ -3,6 +3,10 @@ import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 
 const ROLE_CLAIM = "role";
+const REVIEWER_LINKS = [
+  { href: "/review", label: "Reviews" },
+  { href: "/escalations", label: "Escalations" },
+];
 
 export default async function ReviewerLayout({ children }: { children: React.ReactNode }) {
   const { userId, sessionClaims, redirectToSignIn } = await auth();
@@ -17,7 +21,7 @@ export default async function ReviewerLayout({ children }: { children: React.Rea
 
   return (
     <div className="bg-muted/30 flex min-h-0 flex-1 flex-col">
-      <AppHeader homeHref="/review" label="Reviewer console" />
+      <AppHeader homeHref="/review" label="Reviewer console" links={REVIEWER_LINKS} />
       {children}
     </div>
   );
