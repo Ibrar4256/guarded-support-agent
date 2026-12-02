@@ -143,7 +143,13 @@ async def test_shutdown_lets_a_running_turn_finish_before_closing_what_it_uses(
     model = Gated(ScriptedLLM([Turn(text="Finished before shutdown.")]))
     deps = turn_deps(async_runtime_engine, model, alerter=RecordingAlerter(), records=[])
     seen_at_close: list[int] = []
-    app = create_app(engine=async_runtime_engine, verifier=VERIFIER, turn_deps=deps, stream=STREAM)
+    app = create_app(
+        engine=async_runtime_engine,
+        verifier=VERIFIER,
+        turn_deps=deps,
+        stream=STREAM,
+        allowed_origins=frozenset({AZP}),
+    )
 
     async def close() -> None:
         seen_at_close.append(len(app.state.turns.running))

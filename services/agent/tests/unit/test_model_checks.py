@@ -19,6 +19,7 @@ from agent.turn.settings import TurnSettings
 
 TURN_MODEL = "groq:turn-model"
 SUMMARY_MODEL = "gemini:summary-model"
+WARRANT_MODEL = "groq:warrant-model"
 TURN = TurnSettings.from_env(TURN_ENV)
 ROOMY = 128_000
 
@@ -87,6 +88,57 @@ def test_a_summary_model_needs_no_tool_call_proof() -> None:
         check(proofs=proven_elsewhere)
 
     assert TURN_MODEL in str(refused.value) and SUMMARY_MODEL not in str(refused.value)
+
+
+# --- ADR-029 S3: the warrant model also answers with a tool call, like the turn --------------
+
+
+def llm_with_warrant(warrant: str = WARRANT_MODEL) -> LLMSettings:
+    return llm_settings(
+        models={
+            Purpose.TURN: (choice(TURN_MODEL),),
+            Purpose.SUMMARY: (choice(SUMMARY_MODEL),),
+            Purpose.WARRANT: (choice(warrant),),
+        }
+    )
+
+
+def verified_all_with_warrant(warrant: str = WARRANT_MODEL, context: int = ROOMY) -> VerifiedModels:
+    return VerifiedModels(
+        (
+            verification(TURN_MODEL, Purpose.TURN, context),
+            verification(SUMMARY_MODEL, Purpose.SUMMARY, context),
+            verification(warrant, Purpose.WARRANT, context),
+        )
+    )
+
+
+@pytest.mark.parametrize("production", [True, False])
+def test_a_warrant_model_without_a_tool_call_proof_is_refused_everywhere(production: bool) -> None:
+    with pytest.raises(ModelCheckError, match=r"groq:warrant-model can't serve the warrant.*S4"):
+        check_models(
+            llm_with_warrant(),
+            TURN,
+            verified=verified_all_with_warrant(),
+            proofs=PROVEN,  # turn-model only, no proof for the warrant model
+            production=production,
+        )
+
+
+def test_a_warrant_model_needs_the_same_proof_a_turn_model_would() -> None:
+    warrant_proof = ToolCallProof(WARRANT_MODEL, "groq/warrant-model.json", date(2026, 11, 19))
+    proven = ToolCallProofs((*PROVEN.entries, warrant_proof))
+
+    assert (
+        check_models(
+            llm_with_warrant(),
+            TURN,
+            verified=verified_all_with_warrant(),
+            proofs=proven,
+            production=True,
+        )
+        == ()
+    )
 
 
 # --- S3: verified for the purpose, with the prompt the code computes now ---------------------

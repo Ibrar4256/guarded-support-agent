@@ -36,6 +36,7 @@ from agent.core.policy import (
     RuleId,
     WarrantVerdict,
 )
+from agent.core.replies import ReplyTemplate
 from agent.db.clock import stamped
 from agent.db.presend import (
     CONTROLS_ROW_ID,
@@ -49,7 +50,7 @@ from agent.db.presend import (
     record_of,
 )
 from agent.db.schema import decisions, events, policy_controls, runs
-from agent.db.turns import CUSTOMER_MESSAGE
+from agent.db.turns import CUSTOMER_MESSAGE, REPLY, append_event
 from agent.refund_client.payload import canonical_payload
 
 PROPOSAL_STAGE = "proposal"
@@ -401,7 +402,13 @@ async def _await_the_reviewers_run(
         conditions.append(runs.c.review_hash == review_hash)
     return (
         await conn.execute(
-            select(runs.c.action_id, runs.c.order_id, runs.c.amount_minor, runs.c.currency)
+            select(
+                runs.c.conversation_id,
+                runs.c.action_id,
+                runs.c.order_id,
+                runs.c.amount_minor,
+                runs.c.currency,
+            )
             .where(*conditions)
             .with_for_update()
         )
@@ -474,7 +481,9 @@ async def reviewer_decline(
     no money moves, so it binds only to a fresh ``review_revision``, not the exact proposal
     terms). ``reason`` is the reviewer's own text, audit-only in the decision log's snapshot;
     ``escalation_reason`` stays a fixed, pattern-constrained code the customer never sees either
-    way (ADR-009 non-disclosure)."""
+    way (ADR-009 non-disclosure). Unlike approve, nothing downstream (no worker claim) ever
+    touches an ``ESCALATED`` run again, so the customer's ``review_declined`` reply is written
+    here, in this same transaction, not left for something else to send later."""
     row = await _await_the_reviewers_run(
         conn,
         run_id,
@@ -507,6 +516,14 @@ async def reviewer_decline(
         input_snapshot={"reason": reason},
         review_hash=None,
         decided_by=reviewer,
+        at=now,
+    )
+    await append_event(
+        conn,
+        row.conversation_id,
+        run_id,
+        REPLY,
+        {"template": ReplyTemplate.REVIEW_DECLINED.value},
         at=now,
     )
     return True

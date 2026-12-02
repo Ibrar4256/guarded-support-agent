@@ -230,6 +230,14 @@ customer created at sign-up would also need charges written into refund-api at r
 
 **Customer endpoints** (role `customer`):
 - `POST /conversations` → 201 `{id}`; `GET /conversations` → the user's own.
+  **Built this way (clarifying the text above, 2026-12-02):** each item also carries `preview`
+  — the conversation's latest event (by `events.id`), projected through the same `customer_view`
+  allowlist both streams already use, or `null` if nothing's been stored yet or the latest event
+  isn't one the customer may see. A LATERAL join fetches it (one row per conversation, the
+  existing `(conversation_id, id)` index). This is additive to the response shape, not a
+  breaking change to the contract above; the UI's chat list needed something better than a bare
+  id and a timestamp to show, and reusing the projection already built for the two live streams
+  was simpler and safer than inventing separate preview-rendering rules.
 - `POST /conversations/{id}/messages` `{text}` → an SSE stream: `status` events (transient,
   no id), then the turn's stored events with their `events` ids (its `reply`, and
   `pending_review` when a refund goes to review), then the stream ends. A message answered at
@@ -255,6 +263,15 @@ customer created at sign-up would also need charges written into refund-api at r
   predating ADR-031: A03 was only bumped for a C01-flagged message during `AWAIT_APPROVAL`, not
   for an ordinary one, so a reviewer's loaded page could go stale without anything catching it;
   fixed as part of this slice (`turns.bump_review_revision`), not papered over.
+  **Second gap, found 2026-12-02 by actually driving a decline through the real UI (not just
+  checking `runs.status` at the database level):** `reviewer_decline` never wrote the customer
+  a `reply` event at all. Approve doesn't need to — the run becomes `APPROVED`, which the worker
+  claims and eventually turns into `refund_issued`. Decline's `ESCALATED` status is never
+  claimed by anything again, so without writing the reply here, in this same transaction, the
+  customer's chat would sit on "awaiting review" forever with no sign anything happened. Fixed
+  by appending the `review_declined` template event (already defined in `core/replies.py`,
+  already rendered by the UI — just never sent) in `reviewer_decline` itself, right after its
+  decision row.
 
 **Errors.** 401 missing or invalid token. 403 wrong role, or no customer row. **404 for a
 conversation or review that doesn't exist or isn't the caller's, byte for byte the same

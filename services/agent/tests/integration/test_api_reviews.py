@@ -140,6 +140,8 @@ async def test_a_reviewer_declines_a_pending_run(
 
     assert response.status_code == 200
     assert world.row(run).status == RunStatus.ESCALATED
+    (reply,) = [e for e in world.events(run) if e.kind == "reply"]
+    assert reply.payload == {"template": "review_declined"}
 
 
 async def test_a_customer_token_cannot_approve_or_decline(

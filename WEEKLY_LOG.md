@@ -1918,3 +1918,204 @@ summarizing from.
 
 **Next:** fill `⟨TBD` markers (done, this pit stop), the README results table (done), ask
 commit/push/PR for the S5 branch.
+
+### Web: the conversation transcript's live streaming, and a CORS gap found by testing it (ADR-032 Part 2) (2026-12-01)
+
+**What shipped:** `lib/sse.ts` (hand-rolled `fetch()` + `ReadableStream` SSE framing — neither
+chat endpoint can use `EventSource`, since `GET /events` needs `Last-Event-ID` as a header and
+every call needs a Bearer token) and `lib/conversation-cache.ts` (one `appendConversationEvent`,
+dedupes a durable event by its `events` id) back both `lib/use-event-stream.ts` (the resumable
+catch-up/live loop) and `lib/use-turn-stream.ts` (one POST + its SSE; `status` stays local
+React state, not cache, since it's one open connection's transient progress, not server state).
+A customer's own message is never echoed by the turn stream (`OUTCOME_KINDS` excludes
+`customer_message`), so the composer shows an optimistic placeholder that the cache-merge
+resolves, text-matched, once the real one arrives. Wired into the conversation detail page;
+`status-badge.tsx` extended with the worker's post-approval templates it was missing.
+
+**What broke:** a real, pre-existing gap, found only by actually clicking the feature in a
+browser, not by any test. The agent API had no CORS middleware at all — `OPTIONS /conversations`
+answered 405, so Chrome blocked every cross-origin POST (Authorization + Content-Type) before
+the real request went out. This predates this session and would have blocked the already-built
+reviewer approve/decline buttons too, the first time anyone clicked them for real; lint, build,
+and the Python test suite all stayed green the whole time because none of them make a real
+cross-origin browser request. Fixed by reusing `API_ALLOWED_AZP` (already "our frontend
+origins" for the JWT `azp` check) as the CORS allowlist, exposing `Retry-After`. Also found: the
+local `customers` table was completely empty (a data reset since the last smoke test, not a
+code issue) and the chat list page had no way to create a conversation at all.
+
+**What I learned:** a green build and a green test suite prove the code is internally
+consistent, not that a browser can reach it — CORS, cookies and preflight behavior only show up
+when something actually drives a real cross-origin request, which neither `npm run build` nor a
+server-side `apiFetch` call does.
+
+**Next:** ADR-029 S3/S3a (done, see below), then deployment.
+
+### Agent: the warrant purpose's tool-call proof, the one piece ADR-029 S3 left to build (2026-12-01)
+
+**What shipped:** turned out to be a one-change slice once actually scoped. ADR-029's S3 text
+reads like a lot (verification by purpose, context fit, tool-call proof, a two-provider
+recommendation) but S2a already built the first two generically for every purpose, including
+`warrant`; the two-provider recommendation is S7c's job (measuring whether it helps), not a
+startup requirement; and S3a's "warrant down → review, not approved" turned out to already be
+built and tested, as a consequence of W01 (an `unavailable` verdict fails it) and the
+pre-existing R16/R19 review-queue rules. The one real gap: `model_checks.py` required a
+captured tool-call-proof fixture only for the turn purpose, though the warrant model also
+answers with a tool call. Now required for both (`TOOL_CALLING_PURPOSES`). Plant-tested (reverted
+the fix, confirmed the new tests fail; restored, confirmed they pass).
+
+**What I learned:** reading an ADR slice's prose as a todo list overstates the remaining work
+when most of it was already built generically by an earlier slice; the actual diff was five
+lines in one function. Worth checking what's already covered before scoping a "slice" from the
+ADR text alone.
+
+**Next:** deployment (agent Dockerfile + deploy ADR), README packaging.
+
+### Agent: the Dockerfile, and what actually testing it found (2026-12-01)
+
+**What shipped:** `services/agent/Dockerfile` and `.dockerignore`, following `refund_api`'s
+existing multi-stage pattern exactly (a `base` stage for locked dependencies, `production` adds
+`src` + migrations and drops to a non-root user, `test` adds `testing`/`scripts`/`tests` so
+`agent_testing` is importable only there). `scripts/ci/production_image_check.sh` — already
+generic, parameterized by service name — worked against `agent` with zero changes; wired it
+into the `cross-service boundaries` CI job alongside `refund_api`'s.
+
+**What shipped wasn't trusted on "it built" alone.** Ran both targets as real containers against
+the actual running Postgres (over its docker network, not localhost), not just `docker build`:
+confirmed a clean start logs the same warnings as the non-containerized dev process; a missing
+required setting (`API_JWKS_URL`) refuses with exit code 2 and the exact message `main.py`
+promises; CORS (yesterday's fix) works identically inside the container, both the allowed origin
+and a correctly-rejected disallowed one; the process runs as uid 10001, not root; `agent_testing`
+isn't importable in the production image but is in the test image (the scripted check, plus a
+manual probe); `alembic -c alembic.ini current` runs cleanly from inside the image against the
+real database; `docker stop` (SIGTERM) shuts down cleanly and logs "chat API stopped".
+
+**What broke:** nothing in the image itself, but one real, consequential finding: with
+`APP_ENV=production` set, the container refuses to start outright, because
+`verified_models.json` is empty — no model has ever actually been run through ADR-025 S8's
+measured comparison. This is the system working exactly as designed (an unverified model in
+production is a refusal, not a warning), but it means the demo **cannot** run with
+`APP_ENV=production` set until S8 happens, or until deploying without it set is an explicit,
+written decision rather than something discovered when the container won't start on a host
+somewhere.
+
+**What I learned:** a `docker build` succeeding proves the image assembles; it proves nothing
+about whether the packaged process actually starts, serves correctly, or fails the way the code
+promises it will under its own refusal conditions. Running the two or three startup conditions
+that actually matter (a missing setting, the production-mode gate) as real containers, not just
+reading the code and assuming it would behave the same way packaged, is what caught the
+`APP_ENV=production` finding — reading the code alone would have said "this should refuse," not
+"this does refuse, and it blocks whatever deploy target we pick until S8 runs."
+
+**Next:** the deploy ADR itself (hosting target, demo account/seed lifecycle, Postgres hosting,
+and now also: whether `APP_ENV=production` is set for the demo or S8 runs first), then README
+packaging.
+
+### Agent: finishing the Dockerfile's test list — a real authenticated turn and a real race against SIGTERM (2026-12-01)
+
+**What shipped:** the two tests from the prior entry's "not yet run" list that were actually
+worth constructing. A full authenticated conversation through the *containerized* image
+specifically — not previously done, since it needs a real signed token and the container is
+configured with Clerk's real JWKS endpoint. Built a disposable local JWKS server (a signing key
+from the test suite's own `SigningKey`, served as a static file over `python -m http.server` on
+the same docker network, the agent container's `API_JWKS_URL` pointed at it) and a matching
+test customer row — created a conversation, sent a message, got a real `status`→`thinking`→
+`reply`→`done` stream back from the actual production image. Then the harder one: sent a
+message, and 0.2 seconds later, while the model call was still in flight, `docker stop`'d the
+container. The curl client still got the complete, correct reply; the container's own log shows
+the Groq call finishing *during* "Waiting for connections to close," before the lifespan
+shutdown hook ever ran; and the database confirms both the customer's message and the reply are
+durably stored. A SIGTERM mid-turn didn't cut anything off — exactly the promise ADR-031 makes
+for a dropped client connection, now shown to hold for the server being told to stop too.
+Also: no host paths baked into the image, and it runs correctly under a 512MB/0.5-CPU limit at
+~85MB RSS idle — a real number for the deploy ADR's hosting-tier choice, not a guess.
+
+**What broke:** nothing in the fix, but a real environment observation while cleaning up the
+test data afterward — the `customers` and `conversations` tables were both completely empty
+again, independent of anything this cleanup touched (it only ever targeted the test customer's
+own id). This is the same database that had the Demo Customer's row restored last session; it's
+gone again, for a reason I didn't chase down (the container never restarted — 35h+ uptime — so
+it wasn't that). Re-inserted the Demo Customer's row; flagging it in case the pattern repeats.
+
+**Next:** same as above — the deploy ADR, then README packaging.
+
+### Web: UI polish, a real optimistic-render bug, a chat-list preview, and the mystery database finally explained (2026-12-02)
+
+**What shipped:** navigation (back links on the conversation and review detail pages, there
+were none), a much better chat list (relative timestamps, icons, proper empty states instead of
+a raw UUID as the title), auto-scroll in the transcript, and a viewport-height fix so the
+transcript scrolls in place instead of the whole page growing. Also a real backend addition:
+`GET /conversations` now returns `preview` per item (its latest event, through the same
+`customer_view` projection both live streams already use, via a LATERAL join) — additive to
+the locked ADR-031 contract, written up as a "Built this way" addendum, 3 new tests.
+
+**What broke, for real, and got fixed:** the user reported their own message not appearing
+until the reply did, a few seconds later. The optimistic-echo mechanism (`appendOptimisticMessage`
+called synchronously before any network call) was logically sound, but it depended on an
+`enabled: false` query with a throwing `queryFn` still re-rendering correctly on an external
+`setQueryData` push — a pattern that's *supposed* to work, but wasn't worth leaving as an open
+question for something this visible. Replaced it with a plain, always-enabled query whose
+`queryFn` just reads back the cache — functionally identical, zero ambiguity about whether a
+disabled observer notifies on an out-of-band push.
+
+**The actual headline, though:** chasing "why does the `customers` table keep going empty" (a
+mystery flagged three separate times across two sessions, each time just re-seeded and moved on)
+finally got solved, triggered by seeing `agent.worker` crash mid-session with
+`column candidate.claimable_after does not exist` — a column that provably exists in the live
+schema. The cause: `tests/integration/conftest.py`'s `migrated_database` fixture runs
+`alembic downgrade base` then `upgrade head` against `AGENT_DB_OWNER_URL`, by design, before any
+integration test — and that's the exact same database every dev process and manual seed in this
+session was using. Every `pytest` run this session wiped customers, conversations, orders, and
+runs back to empty, no warning. The worker's crash was a second-order effect of the same event:
+its already-open connection pool held a cached plan against the pre-wipe tables, which Postgres
+doesn't retroactively invalidate for a *different* session's DROP+CREATE — restarting the
+process (fresh connections) cleared it instantly, no code fix needed. Documented directly in
+the fixture's own docstring, not just in a memory file, so the next person reading the code
+sees the risk where the risk actually is.
+
+**What I learned:** three "it went empty again, no idea why" shrugs in a row should have been
+a flag to actually investigate the second time, not the third — restoring state and moving on
+felt productive but just delayed finding a one-line root cause that fully explained two separate
+symptoms (the wiped tables and the worker's crash) at once. A stale connection-pool plan after
+external DDL is a real, specific failure mode worth recognizing by name, not generic "restart
+it and see" debugging.
+
+**Next:** the deploy ADR, then README packaging.
+
+### Web + agent: UI layout, and a decline that silently went nowhere (2026-12-02)
+
+**What shipped:** the chat and reviewer screens got a visible bounded "card" instead of content
+floating in open white space (`bg-card` panels on a soft `bg-muted/30` backdrop, a wider
+column), and the reviewer detail page's stat grid stopped squeezing "Fired rules" into a 4th
+column too narrow for its own badges. Found by the user clicking an actual Decline button and
+landing on a 404.
+
+**What broke, and it was real:** two separate bugs behind that one 404. First, the frontend:
+`ReviewActions` called `router.refresh()` on success, re-fetching the exact page whose review
+just stopped existing by design (`GET /reviews/{run_id}` 404s for anything no longer
+`AWAIT_APPROVAL` — ADR-009/020's own "no longer awaiting approval answers the same as missing").
+Fixed by navigating back to the queue instead. Second, and the one that actually mattered: the
+decline genuinely worked on the backend (`runs.status = ESCALATED`, `reviewer_declined`
+correctly recorded) but **never told the customer**. `reviewer_approve` doesn't need to write a
+reply directly — the run becomes `APPROVED`, the worker claims it, and `refund_issued` arrives
+once money actually moves. `reviewer_decline`'s `ESCALATED` status is never claimed by anything
+again, so without writing the reply in that same transaction, the customer's chat would sit on
+"awaiting review" forever. The template (`review_declined`) was already defined and the UI
+already rendered it — it had simply never been sent, since nothing had driven a decline through
+a real, live conversation before. Fixed with one `append_event` call mirroring the pattern
+already used elsewhere (`turns.append_event`, same helper the turn's own NEEDS_PERSON path
+uses); two existing tests extended to assert it (one DB-level, one through the real HTTP
+endpoint); both plant-verified (reverted, confirmed they fail; restored, confirmed they pass);
+then verified live end to end against the real running API — created a conversation, requested
+a refund that went to review, declined it, and watched the customer's own event stream deliver
+the `review_declined` reply.
+
+**What I learned:** `reviewer_approve` and `reviewer_decline` look symmetric at the database
+level (both flip a status, both write a decision row) but aren't symmetric in what happens
+*after* — one has a worker waiting to pick up the next step, the other has nothing, which makes
+"write the customer-facing event now or never" the correct rule for decline specifically, not a
+pattern to copy mechanically from approve. The existing decline test checked exactly the fields
+that *are* symmetric between the two (status, decision row) and never asserted the one thing
+that wasn't — which is exactly how a gap like this survives a real test suite without anyone
+noticing until an actual conversation hits it.
+
+**Next:** the deploy ADR, then README packaging.

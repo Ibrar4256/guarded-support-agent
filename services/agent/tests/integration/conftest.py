@@ -58,7 +58,14 @@ def run_alembic(*args: str) -> subprocess.CompletedProcess[str]:
 
 @pytest.fixture(scope="session")
 def migrated_database() -> None:
-    """Start every session from an empty schema migrated to head."""
+    """Start every session from an empty schema migrated to head.
+
+    This runs against AGENT_DB_OWNER_URL exactly as set in the environment — if that's pointed
+    at a database you're also using for manual testing (not a dedicated test database), this
+    wipes it, with no prompt. A process already holding pooled connections from before this
+    runs (agent.api, agent.worker) can then fail with a confusing "column ... does not exist":
+    its connections cached a plan against the now-replaced tables. Restart it; don't debug it.
+    """
     for args in (("downgrade", "base"), ("upgrade", "head")):
         result = run_alembic(*args)
         assert result.returncode == 0, result.stderr

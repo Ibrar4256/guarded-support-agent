@@ -855,3 +855,41 @@ lives in `WEEKLY_LOG.md`.
   `reviewer_decline` as a valid decision stage and R18 already read it, but nothing wrote one
   before now — a dormant policy rule, not a new one, starts actually mattering from here.
 
+## Conversation transcript streaming (ADR-032 Part 2)
+
+- **The optimistic customer-message placeholder is matched by text, not by a client-generated
+  id.** The turn stream never echoes the customer's own message (ADR-031), so the composer
+  shows a local placeholder that `appendConversationEvent` later replaces once the real event
+  arrives, matched on exact message text. Sending the exact same text twice in a row, before the
+  first one's real event has arrived from the (2-second-polled) event stream, could resolve the
+  wrong placeholder — a rare, low-stakes ordering hiccup, not a data-loss or safety issue. A real
+  fix would need the POST to carry and echo back a client-generated id, which the chat API
+  contract (ADR-031) doesn't currently have a field for.
+- **"Reload and see full history replay" was not separately hands-on verified**, only the live
+  send/receive path. It's structurally guaranteed by the design (a fresh mount always requests
+  from `Last-Event-ID: 0`), but worth a real check before calling this screen done.
+
+## Agent Dockerfile (ADR-007 pattern, ADR-025 S3)
+
+- **The production image refuses to start with `APP_ENV=production`, right now, as configured.**
+  Confirmed by actually running it: `verified_models.json` is empty for every purpose (turn,
+  summary, warrant) — no model has ever been run through ADR-025 S8's measured comparison, which
+  is the only thing that writes real entries to it. This isn't a container bug; it's the
+  intended fail-closed behavior (ADR-025 S3: an unverified model in production is refused, not
+  warned about) correctly firing on a genuinely incomplete step. **The deploy ADR must account
+  for this**: either run S8 before deploying with `APP_ENV=production` set, or make an explicit,
+  documented decision to deploy without it set (accepting warning-only verification) for the
+  demo, not let this be discovered by the image refusing to start in whatever hosting platform
+  is chosen.
+- **The `test` Docker target has no served application behind it**, unlike `refund_api`'s (which
+  runs a fault-injection HTTP app from `refund_api_testing`). `agent_testing` has no equivalent
+  app factory, so the `test` target exists solely so
+  `scripts/ci/production_image_check.sh agent` has something to compare against — it's not
+  meant to be run as a server.
+- **The local dev Postgres container's `customers`/`conversations` data has gone empty twice
+  now across session boundaries**, with no code or command in either session responsible for
+  it and the container never restarting (continuous uptime both times). Not chased down — could
+  be something routine outside these sessions (a volume prune, a manual reset) or could recur.
+  Worth a look if it happens a third time; for now, the fix is the same one-line
+  `insert into customers (id) values ('<Demo Customer's Clerk id>')`.
+
