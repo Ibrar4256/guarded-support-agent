@@ -1,5 +1,5 @@
-# CI (ADR-007): per-service checks and the eval replay gate (ADR-030) in parallel, then
-# cross-service boundary checks.
+# CI (ADR-007): per-service checks, the web app's checks and the eval replay gate (ADR-030) in
+# parallel, then cross-service boundary checks.
 # PR checks are deterministic and need no secrets (ADR-006, ADR-008).
 name: CI
 
@@ -46,6 +46,26 @@ jobs:
 
       - name: Checks
         run: scripts/ci/service_checks.sh ${{ matrix.service }}
+
+  web:
+    name: web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies from the lockfile
+        run: npm ci
+        working-directory: web
+
+      - name: Checks
+        run: scripts/ci/web_checks.sh
 
   evals:
     name: eval replay

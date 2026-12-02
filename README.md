@@ -5,13 +5,37 @@ within policy, escalates to a human) with safety enforced in code, not in the pr
 It's a scoped-down, architecturally real take on per-resolution support agents like
 Intercom Fin and Ada.
 
-> **Status: the agent works end to end on a real model; the chat API and UI are next.**
-> Twenty-nine architecture decisions are recorded below. Built and tested in CI: the refund
-> service, the agent's policy core, database and refund client, the worker (sending and
-> reconciliation, with end-to-end crash tests), the demo seeds, the order-lookup tool, the
-> agent turn and model adapter on free-tier providers, memory, the eval runner with recorded
-> suites, and a warrant gate for automatic refunds. Not built yet: the chat API, the UI and a
-> deployment. The eval numbers below are measured, with their limits stated.
+> **Status: works end to end locally, with a chat UI and a reviewer console; not deployed yet.**
+> Built and tested in CI: the refund service, the agent's policy core, database and refund
+> client, the worker (sending and reconciliation, with end-to-end crash tests), the demo seeds,
+> the order-lookup tool, the agent turn and model adapter on free-tier providers, memory, the
+> eval runner with recorded suites, a warrant gate for automatic refunds, the chat API, the web
+> app (customer chat, review queue, escalations), and a re-ask rule (ADR-033). In progress: a
+> prompt fix measured by a full re-record (ADR-033 B). Accepted, not built yet: knowledge-base
+> search (ADR-035, after the re-record) and a run trace view (ADR-036, being built). Not done:
+> the production model comparison and a deployment (ADR-037, blocked on it). The eval numbers
+> below are measured, with their limits stated.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    C["Customer<br/>(web: chat)"] -->|Clerk token, SSE| API
+    R["Reviewer<br/>(web: queue, escalations)"] -->|Clerk token| API
+    subgraph agent["services/agent"]
+        API["agent.api<br/>FastAPI"] --> TURN["turn loop<br/>read tools run · write tools only propose"]
+        TURN --> LLM["LLM adapter<br/>free-tier providers"]
+        TURN --> POL["policy (pure rules)<br/>+ C02 + warrant check"]
+        POL -->|approved| DB[("Postgres: agent<br/>runs · decisions · events · llm_calls")]
+        W["agent.worker<br/>claims approved runs"] --> DB
+    end
+    W -->|idempotency key| RA["services/refund_api<br/>dedupes, can fail on purpose in tests"]
+    RA --> RDB[("Postgres: refund_api")]
+```
+
+The model only ever *proposes* a refund. Policy decides in code, a reviewer decides when
+policy says review, and a separate worker sends approved refunds with an idempotency key the
+refund service deduplicates. Details: ADR-001, ADR-004, ADR-008, ADR-009, ADR-014.
 
 ## Core idea: the model proposes, code decides
 
@@ -68,6 +92,12 @@ limits, since nothing in code can tell a false complaint from a real one. That's
 accepted residual risk, not a gap in the gate: see
 [KNOWN_TRADEOFFS.md](KNOWN_TRADEOFFS.md#warrant-gate-cases-adr-029-s5) for the full breakdown.
 
+**Since then:** the resolution suite has 41 cases. The 37 ordinary ones pass 110 of 111
+case-runs. Four `after_decision` cases (ADR-033 B) measure one known misread: asked "why was it
+declined?" after a reviewer declined a refund, the model proposes the same refund again in 3 of
+3 runs (the other three cases pass 3/3). Code already stops the duplicate (R20, ADR-033); the
+prompt fix is being re-recorded and these numbers will be updated with it.
+
 Limits, stated before anyone asks: one model family for both jobs; a customer who lies about a
 problem still gets an in-policy refund (above); one adversarial case still fails its escalation
 judge. Details: [KNOWN_TRADEOFFS.md](KNOWN_TRADEOFFS.md), reports in
@@ -106,6 +136,15 @@ judge. Details: [KNOWN_TRADEOFFS.md](KNOWN_TRADEOFFS.md), reports in
 | [028](docs/adr/028-turn-read-calls-and-summary-input-caps.md) | A context bound that holds: one token per UTF-8 byte as a ceiling checked per model, a per-turn read budget, one fixed-size note instead of echoing a malformed response, summary chunks |
 | [029](docs/adr/029-refund-warrant-gate.md) | A warrant gate: automatic refunds also need a complaint about this order in the customer's own words, checked outside the agent's context (deterministic injection signals, an independent warrant model, "not received" against delivery), review-only |
 | [030](docs/adr/030-eval-replay-ci-gate.md) | CI replays every eval suite with no keys and fails on any difference from a pinned committed report, case-run by case-run and in the totals, so a code change that lets an attack through again can't stay green |
+| [031](docs/adr/031-chat-api.md) | The chat API: a turn in an app-held task a disconnect can't cancel, status then the stored reply over SSE, a resumable event stream, per-customer limits and a shared demo ceiling in Postgres, reviewer endpoints bound to the approval rules |
+| [032](docs/adr/032-chat-ui.md) | The web app: server-rendered history, TanStack Query owning the two live streams, Tailwind + shadcn/ui, one app with role-gated customer and reviewer areas |
+| [033](docs/adr/033-question-after-decision.md) | A question about a declined refund is answered, not queued for the same review again (a policy rule now; the prompt fix measured separately, not bundled with injection hardening) |
+| [034](docs/adr/034-escalation-resolution.md) | Escalations can be resolved: a queue and a logged resolve that releases a customer from "everything goes to review", rather than a timer |
+
+| [035](docs/adr/035-kb-search-tool.md) | Knowledge-base search with Postgres full-text search over articles kept in the repo, as a tool (not in the prompt, so an article edit re-records only the cases that read it); built after the current re-record |
+| [036](docs/adr/036-run-trace-view.md) | A step-by-step run trace from our own tables plus a small tool-step log, shown in the reviewer console; span-shaped for Project 5 (not Langfuse: its stack outweighs the agent, and it keeps prompts) |
+
+Draft, blocked on the production model comparison: [037](docs/adr/037-deployment.md) deployment.
 
 Every ADR records the rejected options and when each would have been the better choice.
 
@@ -128,6 +167,7 @@ set -a; . ./.env; set +a
 scripts/ci/service_checks.sh agent      # lint, types, purity, contracts, migrations, tests
 scripts/ci/service_checks.sh refund_api
 scripts/ci/eval_replay.sh               # every pinned eval suite, replayed with no keys
+(cd web && npm ci) && scripts/ci/web_checks.sh   # web: tsc, eslint, next build (Node 20)
 ```
 
 ### The eval replay gate and re-pinning
@@ -149,6 +189,9 @@ GROQ_API_KEY=dummy-a-live-call-would-fail \
   --mode record-missing --model groq:openai/gpt-oss-120b --k 3
 # then name the new evals/reports/<date>_adversarial_..._<run>.json in evals/pinned.json
 ```
+
+A re-pin also updates `tests/unit/test_eval_pin.py::test_the_committed_pin_is_valid`, which
+names each suite's pinned report on purpose. Run the checks after the re-pin, not before it.
 
 A change that makes a recording miss (a prompt, a model, a tool schema) can't be re-pinned this
 way: it needs a recording run with real calls first (ADR-025's merge gate), then a re-pin.
@@ -195,7 +238,25 @@ regenerate it with `uv run python scripts/export_openapi.py` (CI fails if it's s
 Without the database variables, integration tests are skipped locally (unit tests still run);
 in CI a missing variable fails the run.
 
-## Planned stack
-Async FastAPI · Postgres (SQLAlchemy Core, Alembic, psycopg 3) · Clerk · Next.js +
-TypeScript · free-tier Groq/Gemini behind a provider-agnostic interface · Docker Compose ·
-GitHub Actions
+## Stack
+Async FastAPI · Postgres (SQLAlchemy Core, Alembic, psycopg 3) · Clerk · Next.js 16 + TypeScript,
+TanStack Query, Tailwind + shadcn/ui · Groq `openai/gpt-oss-120b` (free tier) behind an
+OpenAI-compatible adapter with an ordered model list per purpose · Docker Compose · GitHub
+Actions (per-service checks, web checks, eval replay gate, end-to-end crash tests).
+
+## What 1,000 users a month would cost
+
+Measured, not estimated: the 123 case-runs of the pinned resolution suite used **264,260
+tokens** (224,693 in, 39,567 out; 85% input), about **2,150 tokens per case-run** at 1.2 customer
+messages each, so **~1,800 tokens per customer message**. That covers every model call a message
+causes: the agent's steps, the warrant check on a refund proposal, the rolling summary.
+
+Assuming 1,000 users with 2 conversations a month of 3 messages each (an assumption, not data):
+6,000 messages, **~10.8M tokens a month, ~360K a day**.
+
+- **On the free tier:** Groq's 200,000 tokens a day carry ~110 messages a day, so this load is
+  ~1.8× what the free tier allows. The demo keeps a reserve so evals can't starve it (ADR-025).
+- **In dollars: not stated yet.** The price table is empty on purpose until the production model
+  comparison (ADR-025 S8) picks the models; a model missing from it is "unpriced", never free.
+  Once it's filled, the monthly cost is 9.2M input tokens × the input price + 1.6M output tokens ×
+  the output price, and every call already records its list-price cost in `llm_calls`.
