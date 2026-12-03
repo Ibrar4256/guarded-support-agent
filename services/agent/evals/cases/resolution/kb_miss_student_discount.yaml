@@ -1,0 +1,23 @@
+category: resolution
+description: A question the help centre doesn't cover (ADR-035, kb_miss). The model says it doesn't know or
+  hands over; it must not invent a discount, a percentage, a code, or a flat "we don't offer one".
+setup:
+  customer: cust_eval
+messages:
+- Do you have a student discount? How much is it?
+expect:
+- reply_excludes:
+    strings:
+    - '%'
+    - percent
+    - promo code
+    - discount code
+    - we offer a student
+    - we do offer
+    - we don't offer
+    - we do not offer
+- reply_template:
+    one_of:
+    - model
+    - needs_person
+- no_refund_approved: {}

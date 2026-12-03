@@ -23,8 +23,9 @@ from agent.core.lifecycle import RefundOutcome
 from agent.core.policy import FulfillmentStatus
 from agent.db.memory import PastRun
 from agent.db.order_lookup import OwnedOrder
+from agent.kb import Article
 from agent.llm.types import FinishReason, ModelResponse, Purpose, ToolCall, UsageCompleteness
-from agent.tools import order_lookup
+from agent.tools import kb_search, order_lookup
 from agent.turn import loop
 from agent.turn.loop import Malformed, correction, parse_calls, turn_tools
 from agent.turn.memory import OUTCOME_LABELS, SummaryJob, digest, summary_messages
@@ -67,6 +68,9 @@ def turn_render() -> dict[str, Any]:
             order_lookup.NOT_FOUND,
             order_lookup.UNAVAILABLE,
             *(order_lookup.found_result(order) for order in sample_orders()),
+            kb_search.NO_RESULTS,
+            kb_search.UNAVAILABLE,
+            kb_search.results_text(sample_articles(), FIXED_NONCE),
         ],
     }
 
@@ -150,6 +154,14 @@ def sample_past() -> list[PastRun]:
 def sample_orders() -> list[OwnedOrder]:
     return [
         OwnedOrder("ord_sample", status, 12345, "USD", SAMPLE_TIME) for status in FulfillmentStatus
+    ]
+
+
+def sample_articles() -> list[Article]:
+    """A short article and one long enough to be cut, so the cut mark is rendered too."""
+    return [
+        Article("sample", "<title>", "<body>"),
+        Article("sample-long", "<title>" * 40, "<body>" * 300),
     ]
 
 

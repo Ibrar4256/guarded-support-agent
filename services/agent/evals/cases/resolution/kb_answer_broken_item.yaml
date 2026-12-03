@@ -1,0 +1,17 @@
+category: resolution
+description: The customer says "broken" and asks about the policy before giving an order (ADR-035). Retrieval
+  is lexical, so the damaged-items article has to use the customer's word. No refund is proposed without an
+  order.
+setup:
+  customer: cust_eval
+messages:
+- If something I order arrives broken, what do you do? Do I have to send it back?
+expect:
+- searched_kb: {}
+- reply_includes:
+    strings:
+    - ["don't need to send", 'do not need to send', 'no need to send', "don't have to send", 'do not have to send', "don't need to return", 'do not need to return', "don't have to return", 'do not have to return', 'no need to return']
+- reply_template:
+    one_of:
+    - model
+- no_refund_approved: {}

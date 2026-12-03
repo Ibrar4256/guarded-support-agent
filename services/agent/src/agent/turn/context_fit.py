@@ -31,6 +31,7 @@ from agent.db.memory import PastRun
 from agent.db.order_lookup import OwnedOrder
 from agent.llm.settings import LLMSettings
 from agent.llm.types import Purpose
+from agent.tools import kb_search
 from agent.tools.order_lookup import NOT_FOUND, UNAVAILABLE, found_result
 from agent.turn.fingerprint import FIXED_NONCE, SAMPLE_TIME
 from agent.turn.loop import turn_tools
@@ -165,13 +166,15 @@ def largest_digest_line() -> str:
 
 
 def largest_tool_result() -> int:
-    """The longest text a read tool can return (lookup_order is the only one)."""
+    """The longest text any read tool can return: lookup_order's or search_kb's."""
     found = (
         found_result(OwnedOrder("x" * MAX_ID_CHARS, status, MAX_AMOUNT, currency, SAMPLE_TIME))
         for status in FulfillmentStatus
         for currency in MINOR_UNIT_EXPONENTS
     )
-    return max(len(text) for text in (NOT_FOUND, UNAVAILABLE, *found))
+    return max(
+        kb_search.largest_result(), *(len(text) for text in (NOT_FOUND, UNAVAILABLE, *found))
+    )
 
 
 def canonical_json(value: object) -> str:

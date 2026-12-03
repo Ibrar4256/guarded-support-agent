@@ -1,0 +1,5 @@
+responses:
+- tool_calls:
+  - name: search_kb
+    arguments: '{"query": "change of mind refund"}'
+- text: We don't offer refunds for a change of mind. Refunds are for problems with an order, such as damage or the wrong item, up to 30 days after delivery.

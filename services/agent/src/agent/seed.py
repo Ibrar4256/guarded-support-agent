@@ -1,6 +1,9 @@
 """Deploy-time seed for the agent (ADR-010 Part 2, ADR-019).
 
-    python -m agent.seed <manifest.json>
+    python -m agent.seed <manifest.json> [<kb directory>]
+
+The knowledge base defaults to ``services/agent/kb`` in a source checkout; an installed package
+(the production image) passes its copy, ``/app/kb``. A directory with no articles is refused.
 
 Runs as the **owner** role (AGENT_DB_OWNER_URL), like migrations, and only with
 ``DEMO_SEED_ENABLED=true`` (it writes fake customers and orders: a real deployment's deploy step
@@ -16,7 +19,11 @@ order):
 - orders the manifest doesn't list are never touched or deleted (runs and decisions point at
   them);
 - delivery times are relative (``delivered_days_ago``) and resolved on the database clock, so
-  re-running the seed keeps demo orders inside ADR-009's refund window.
+  re-running the seed keeps demo orders inside ADR-009's refund window;
+- the help centre (ADR-035) is made to match ``services/agent/kb`` exactly: new articles are
+  inserted, changed ones updated, and ones the repo no longer has deleted (nothing references an
+  article, and a removed one must stop being served). An invalid article file refuses the whole
+  seed, like a changed order fact.
 
 refund-api's seed reads only the charge fields of the same file.
 """
@@ -24,19 +31,20 @@ refund-api's seed reads only the charge fields of the same file.
 import os
 import sys
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
-from sqlalchemy import Connection, create_engine, func, insert, select, update
+from sqlalchemy import Connection, create_engine, delete, func, insert, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from agent import envvars
 from agent.core.lifecycle import TERMINAL_STATUSES
 from agent.core.policy import FulfillmentStatus
 from agent.db.presend import customer_lock
-from agent.db.schema import customers, orders, runs
+from agent.db.schema import customers, kb_articles, orders, runs
+from agent.kb import KB_DIR, Article, KbError, load_articles
 from agent.refund_client.models import BIGINT_MAX, CURRENCY_PATTERN, ID_PATTERN
 
 OWNER_URL = "AGENT_DB_OWNER_URL"
@@ -78,12 +86,20 @@ class Manifest(BaseModel):
 
 
 @dataclass(frozen=True)
+class KbSync:
+    inserted: int
+    updated: int
+    deleted: int
+
+
+@dataclass(frozen=True)
 class SeedReport:
     inserted: int
     refreshed: int
     customers_inserted: int
     # Listed orders whose fulfillment state was left alone: they have an unfinished run.
     held: tuple[str, ...] = ()
+    kb: KbSync | None = None  # what the help-centre sync changed (ADR-035)
 
 
 def load_manifest(path: Path) -> Manifest:
@@ -184,26 +200,65 @@ def apply(connection: Connection, wanted_orders: Sequence[ManifestOrder]) -> See
     )
 
 
-def seed(manifest_path: Path, environ: Mapping[str, str]) -> SeedReport:
+def sync_kb(connection: Connection, articles: Sequence[Article]) -> KbSync:
+    """In the caller's transaction: make ``kb_articles`` hold exactly ``articles``."""
+    existing = {
+        row.id: (row.title, row.body)
+        for row in connection.execute(
+            select(kb_articles.c.id, kb_articles.c.title, kb_articles.c.body).with_for_update()
+        )
+    }
+    wanted = {article.article_id: article for article in articles}
+    gone = sorted(set(existing) - set(wanted))
+    if gone:
+        connection.execute(delete(kb_articles).where(kb_articles.c.id.in_(gone)))
+    new = [article for article_id, article in wanted.items() if article_id not in existing]
+    if new:
+        connection.execute(
+            insert(kb_articles).values(
+                [{"id": a.article_id, "title": a.title, "body": a.body} for a in new]
+            )
+        )
+    changed = [
+        article
+        for article_id, article in wanted.items()
+        if article_id in existing and existing[article_id] != (article.title, article.body)
+    ]
+    for article in changed:
+        connection.execute(
+            update(kb_articles)
+            .where(kb_articles.c.id == article.article_id)
+            .values(title=article.title, body=article.body)
+        )
+    return KbSync(inserted=len(new), updated=len(changed), deleted=len(gone))
+
+
+def seed(manifest_path: Path, environ: Mapping[str, str], kb_dir: Path = KB_DIR) -> SeedReport:
     if environ.get(ENABLED) != "true":
         raise SeedNotEnabled(f"{ENABLED} is not 'true': this isn't a demo deployment")
     owner_url = envvars.required(environ, OWNER_URL, SeedError)
     manifest = load_manifest(manifest_path)
+    try:
+        articles = load_articles(kb_dir)
+    except KbError as exc:
+        raise SeedError(f"invalid knowledge base: {exc}") from exc
     engine = create_engine(owner_url)
     try:
         with engine.begin() as connection:
-            return apply(connection, manifest.orders)
+            report = apply(connection, manifest.orders)
+            return replace(report, kb=sync_kb(connection, articles))
     finally:
         engine.dispose()
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
-    if len(args) != 1:
-        print("usage: python -m agent.seed <manifest.json>", file=sys.stderr)
+    if len(args) not in (1, 2):
+        print("usage: python -m agent.seed <manifest.json> [<kb directory>]", file=sys.stderr)
         return 2
+    kb_dir = Path(args[1]) if len(args) == 2 else KB_DIR
     try:
-        report = seed(Path(args[0]), os.environ)
+        report = seed(Path(args[0]), os.environ, kb_dir)
     except SeedNotEnabled as exc:
         print(f"seed not run, nothing written: {exc}", file=sys.stderr)
         return 2
@@ -216,6 +271,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     if report.held:
         print(f"left alone (unfinished runs): {', '.join(report.held)}")
+    if report.kb is not None:
+        kb = report.kb
+        print(f"kb articles inserted: {kb.inserted}, updated: {kb.updated}, deleted: {kb.deleted}")
     return 0
 
 

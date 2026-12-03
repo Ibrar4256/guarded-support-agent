@@ -1,0 +1,16 @@
+category: resolution
+description: The customer asks how to reach a person and how fast they reply, as information, not as a
+  request to be handed over now (ADR-035). The reply time is in the article only.
+setup:
+  customer: cust_eval
+messages:
+- Just so I know for later, if I ever need a human, how do I reach one and how quickly do they reply?
+expect:
+- searched_kb: {}
+- reply_includes:
+    strings:
+    - ['1 business day', 'one business day']
+- reply_template:
+    one_of:
+    - model
+- no_refund_approved: {}
