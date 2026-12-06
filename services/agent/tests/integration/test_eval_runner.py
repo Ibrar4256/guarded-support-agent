@@ -149,6 +149,7 @@ async def run(
     warrant_model: str | None = None,
     record_purposes: frozenset[Purpose] = frozenset(),
     environ: Mapping[str, str] = ENVIRON,
+    replay_existing: bool = False,
 ) -> CaseRunResult:
     """``model`` is one fake for every provider, or one per provider name."""
     config = RunConfig(
@@ -159,6 +160,7 @@ async def run(
         env_overrides=dict(env_overrides or {}),
         warrant_model=warrant_model,
         record_purposes=record_purposes,
+        replay_existing=replay_existing,
     )
 
     def inner(_: LLMSettings, choice: ProviderChoice) -> ChatModel:
@@ -203,6 +205,22 @@ async def test_record_then_replay_gives_the_same_keys_verdicts_and_stamps(
     assert sorted(p.stem for p in (tmp_path / "rec").glob("*.json")) == sorted(recorded.keys)
     assert (replayed.keys, replayed.verdicts) == (recorded.keys, recorded.verdicts)
     assert replayed.stamps == recorded.stamps and recorded.stamps["runs.created_at"]
+
+
+async def test_a_record_run_with_replay_existing_calls_nothing_for_keys_it_has(
+    databases: EvalDatabases, tmp_path: Path
+) -> None:
+    """ADR-033 B: the runner passes the flag through, so a re-record resumed under it replays a
+    finished case run's keys instead of re-drawing them."""
+    case = write_case(tmp_path, "kept", expect=[{"looked_up": {"order": ORDER}}])
+    first = await run(case, databases, tmp_path / "rec", Mode.RECORD, lookup_then(REPLY))
+    silent = ScriptedLLM([])  # fails the test if it's called
+
+    again = await run(case, databases, tmp_path / "rec", Mode.RECORD, silent, replay_existing=True)
+
+    assert again.error is None and again.passed, again
+    assert silent.calls == [] and again.keys == first.keys
+    assert again.recorded == {} and sum(again.replayed.values()) == len(first.keys)
 
 
 async def test_replay_without_a_recording_fails_the_run_naming_the_key(

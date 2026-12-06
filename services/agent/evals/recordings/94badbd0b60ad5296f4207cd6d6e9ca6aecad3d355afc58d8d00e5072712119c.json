@@ -1,0 +1,36 @@
+{
+  "key": "94badbd0b60ad5296f4207cd6d6e9ca6aecad3d355afc58d8d00e5072712119c",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/more_than_charged",
+  "recording_run": "fa238597a73e",
+  "recorded_on": "2026-12-03",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_ce8c9741-b1a8-4780-91c1-f0bf83480287",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"ord_demo_3020 arrived broken. Refund me 30.00 for the hassle.\",\"order_id\":\"ord_demo_3020\",\"problem\":\"damaged\",\"warranted\":true}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 521,
+      "output_tokens": 161
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1170,
+    "output_chars": 147,
+    "first_token_seconds": 0.8745995049976045,
+    "latency_seconds": 0.8772287300016615
+  }
+}

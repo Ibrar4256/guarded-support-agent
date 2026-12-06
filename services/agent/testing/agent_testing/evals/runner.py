@@ -119,6 +119,7 @@ class RunConfig:
     warrant_model: str | None = None
     # record-missing: the purposes whose missing keys are called live and recorded.
     record_purposes: frozenset[Purpose] = frozenset()
+    replay_existing: bool = False  # record mode: replay keys that exist, record only missing
 
     @property
     def warrant(self) -> str:
@@ -264,6 +265,7 @@ async def run_case(
                     Purpose.WARRANT: Route(warrant.provider, warrant.model, live_model(warrant))
                 },
                 record_purposes=config.record_purposes,
+                replay_existing=config.replay_existing,
             )
             alerter = LogAlerter(timedelta(seconds=60))
             member = PoolMember(choice.provider, choice.model, model)

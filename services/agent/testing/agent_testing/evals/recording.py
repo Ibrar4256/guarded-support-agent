@@ -9,7 +9,11 @@ Nothing is normalized out of the messages: a changed prompt must miss.
   never called. A recording made with another anchor is refused (``AnchorMismatch``): the anchor
   reaches the key only through the dates in messages, so nothing else would notice.
 - ``record``: calls the model and writes one file per key; a key another case recorded (two
-  cases can make the same call) is replayed, never overwritten (ADR-029 S5).
+  cases can make the same call) is replayed, never overwritten (ADR-029 S5). With
+  ``replay_existing`` (ADR-033 B), every key that already exists is replayed and only missing
+  keys are called live: after a turn-prompt change every turn key is new and gets recorded,
+  while a warrant or summary call whose input didn't change keeps its committed sample instead
+  of being re-drawn (which cost tokens and mixed a second change into the measurement).
 - ``live``: calls the model and stores nothing (the drift check).
 - ``record-missing`` (ADR-029 S4): replays every key it has; calls live and records only a
   missing key of a purpose it was told to record (never ``turn``), so a changed turn prompt
@@ -219,12 +223,16 @@ class EvalModel:
         script: Sequence[ModelResponse] = (),
         routes: Mapping[Purpose, Route] | None = None,
         record_purposes: frozenset[Purpose] = frozenset(),
+        replay_existing: bool = False,
     ) -> None:
         if Purpose.TURN in record_purposes:
             raise ValueError("record-missing never records a turn call: a changed prompt must miss")
         self._default = Route(provider, model, inner)
         self._routes = dict(routes or {})
         self._record_purposes = record_purposes
+        if replay_existing and mode is not Mode.RECORD:
+            raise ValueError("replay_existing applies to record mode only")
+        self._replay_existing = replay_existing
         self._mode = mode
         self._store = store
         self._fingerprints = fingerprints
@@ -287,7 +295,10 @@ class EvalModel:
             and (purpose not in self._record_purposes or self._store.get(key) is not None)
         ):
             return self._replay(key, purpose)
-        if self._mode is Mode.RECORD and self._recorded_by_another_case(key):
+        if self._mode is Mode.RECORD and (
+            self._recorded_by_another_case(key)
+            or (self._replay_existing and self._store.get(key) is not None)
+        ):
             return self._replay(key, purpose)
         response = await route.inner.complete(
             messages, tools, deadline=deadline, purpose=purpose, on_text=on_text
