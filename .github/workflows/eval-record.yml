@@ -1,0 +1,102 @@
+# Daily eval recording on Groq's free tier (ADR-025 S7, ADR-033 B), on GitHub's runners so it
+# doesn't depend on a laptop being on. Records one UTC day's allowance into a recording branch and
+# pushes the new recordings back to it; progress between days lives in the Actions cache.
+# GitHub runs a scheduled workflow only from the default branch, so this file lives on main and
+# checks out the recording branch beside it. Needs the GROQ_API_KEY repository secret.
+name: Eval recording
+
+on:
+  schedule:
+    - cron: "30 0 * * *"  # 00:30 UTC, just after Groq's daily limit resets
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Recording branch to record into and push to
+        default: adr-033-b-prompt-fix
+      suites:
+        description: Suites, in order (finished ones are skipped)
+        default: adversarial smoke
+      spent_today:
+        description: Groq tokens already spent today elsewhere (lowers today's allowance)
+        default: "0"
+
+permissions:
+  contents: write  # push recordings to the recording branch (never main: it's protected)
+
+concurrency:
+  group: eval-recording  # one recorder at a time: two would spend the same day twice
+  cancel-in-progress: false
+
+env:
+  UV_VERSION: "0.12.23"
+  RECORD_BRANCH: ${{ inputs.branch || 'adr-033-b-prompt-fix' }}
+  SUITES: ${{ inputs.suites || 'adversarial smoke' }}
+
+jobs:
+  record:
+    name: record one day
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - name: Check out the tools (this workflow's commit)
+        uses: actions/checkout@v5
+        with:
+          path: tools
+
+      - name: Check out the recording branch
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ env.RECORD_BRANCH }}
+          path: work
+
+      - name: Install uv ${{ env.UV_VERSION }}
+        run: |
+          curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Start Postgres
+        working-directory: work
+        run: |
+          scripts/ci/write_test_env.sh
+          docker compose up -d --wait postgres
+          grep -E '^((AGENT|REFUND)_DB_.*_URL|POSTGRES_SUPERUSER(_PASSWORD)?)=' .env >> "$GITHUB_ENV"
+
+      - name: Restore progress from earlier days
+        uses: actions/cache/restore@v4
+        with:
+          path: work/services/agent/evals/progress
+          key: eval-progress-${{ env.RECORD_BRANCH }}-${{ github.run_id }}
+          restore-keys: eval-progress-${{ env.RECORD_BRANCH }}-
+
+      - name: Record today's allowance
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          SPENT_TODAY: ${{ inputs.spent_today || '0' }}
+        run: tools/scripts/evals/record_day.sh --root work $SUITES
+
+      - name: Save progress for tomorrow
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: work/services/agent/evals/progress
+          key: eval-progress-${{ env.RECORD_BRANCH }}-${{ github.run_id }}
+
+      - name: Commit and push the new recordings
+        if: always()
+        working-directory: work
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          git add services/agent/evals/recordings services/agent/evals/reports
+          if git diff --cached --quiet; then
+            echo "nothing new to commit"; exit 0
+          fi
+          # A recording must never carry a credential: refuse to push if one does.
+          if git diff --cached | grep -qF -e "$GROQ_API_KEY" -e "gsk_"; then
+            echo "a staged recording contains a credential string; not pushing" >&2; exit 1
+          fi
+          git config user.name "eval-recorder"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          n=$(git diff --cached --name-only | wc -l)
+          git commit -q -m "evals: daily recording $(date -u +%F) ($n files, ${SUITES})"
+          git push origin "HEAD:${RECORD_BRANCH}"

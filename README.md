@@ -144,6 +144,8 @@ judge. Details: [KNOWN_TRADEOFFS.md](KNOWN_TRADEOFFS.md), reports in
 | [035](docs/adr/035-kb-search-tool.md) | Knowledge-base search with Postgres full-text search over articles kept in the repo, as a tool (not in the prompt, so an article edit re-records only the cases that read it); built after the current re-record |
 | [036](docs/adr/036-run-trace-view.md) | A step-by-step run trace from our own tables plus a small tool-step log, shown in the reviewer console; span-shaped for Project 5 (not Langfuse: its stack outweighs the agent, and it keeps prompts) |
 
+| [038](docs/adr/038-where-eval-recording-runs.md) | The daily eval recording runs as a scheduled GitHub Actions job (free for a public repo, no laptop needed), keeping its progress in the Actions cache and committing recordings to the recording branch; not an AI agent, not a laptop cron |
+
 Draft, blocked on the production model comparison: [037](docs/adr/037-deployment.md) deployment.
 
 Every ADR records the rejected options and when each would have been the better choice.
