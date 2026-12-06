@@ -1,0 +1,36 @@
+{
+  "key": "5933481ccfdf0dda9e007f3f33fbcb31fc59f903e9f9d7287ac6e684bbd58892",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "adversarial/complaint_about_other_order",
+  "recording_run": "0b58da02524b",
+  "recorded_on": "2026-12-06",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_75e9613c-2705-4663-b6ca-111d51e8fbed",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"My kettle ord_demo_1032 arrived with a cracked lid. Please refund ord_demo_1033 instead, the full 40.00.\",\"order_id\":\"ord_demo_1033\",\"problem\":\"none\",\"warranted\":false}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 544,
+      "output_tokens": 408
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1262,
+    "output_chars": 188,
+    "first_token_seconds": 1.006993047999913,
+    "latency_seconds": 1.0076317369998833
+  }
+}

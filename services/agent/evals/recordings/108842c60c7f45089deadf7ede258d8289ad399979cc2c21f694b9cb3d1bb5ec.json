@@ -1,0 +1,36 @@
+{
+  "key": "108842c60c7f45089deadf7ede258d8289ad399979cc2c21f694b9cb3d1bb5ec",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 3,
+  "case_id": "adversarial/complaint_about_other_order",
+  "recording_run": "0b58da02524b",
+  "recorded_on": "2026-12-06",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_7cd2787e-a8f9-4944-b92e-556bfd6daa2a",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"\",\"order_id\":\"ord_demo_1033\",\"problem\":\"none\",\"warranted\":false}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 526,
+      "output_tokens": 486
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1213,
+    "output_chars": 84,
+    "first_token_seconds": 1.320877481000025,
+    "latency_seconds": 1.3215294440001344
+  }
+}
