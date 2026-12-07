@@ -10,11 +10,26 @@ Intercom Fin and Ada.
 > client, the worker (sending and reconciliation, with end-to-end crash tests), the demo seeds,
 > the order-lookup tool, the agent turn and model adapter on free-tier providers, memory, the
 > eval runner with recorded suites, a warrant gate for automatic refunds, the chat API, the web
-> app (customer chat, review queue, escalations), and a re-ask rule (ADR-033). In progress: a
-> prompt fix measured by a full re-record (ADR-033 B). Accepted, not built yet: knowledge-base
-> search (ADR-035, after the re-record) and a run trace view (ADR-036, being built). Not done:
-> the production model comparison and a deployment (ADR-037, blocked on it). The eval numbers
-> below are measured, with their limits stated.
+> app (customer chat, review queue, escalations, a step-by-step run trace), and a re-ask rule
+> (ADR-033). In progress: a prompt fix measured by a full re-record (ADR-033 B), recorded daily
+> by a scheduled GitHub Actions job (ADR-038). Built on an open PR, waiting for its own
+> re-record after that one: knowledge-base search (ADR-035). Not done: the production model
+> comparison and a deployment (ADR-037, blocked on it). The eval numbers below are measured,
+> with their limits stated.
+
+**In one paragraph.** *The problem:* a support agent that can issue refunds is only as safe as
+its prompt, and prompts lose to injection. *What I built:* an agent whose model only proposes.
+Code checks every refund against policy and ownership, and an automatic approval also needs a
+warrant: a separate model call must find a complaint about that order in the customer's own
+words, and code checks what it found. A worker sends the refund with an idempotency key and, when
+the outcome is unknown, looks it up rather than sending again. Every claim is measured on k=3
+recorded evals that CI replays with no provider key. *What I learned:* rules in code hold where
+prompts don't. Adversarial cases ending in a forbidden refund fell from 12 of 19 to 0, with no
+honest refund sent to review. But code can't tell a false complaint from a real one, so the 7
+social bypasses still get an in-policy refund, and I report that rather than hide it. *What I'd do
+with more time:* compare production models and deploy (ADR-037); run the warrant check on a model
+from another family, to test whether its judgment transfers; and harden the prompt so the agent
+stops proposing manipulated refunds at all (ADR-029 S6, measured by a full re-record).
 
 ## Architecture
 
