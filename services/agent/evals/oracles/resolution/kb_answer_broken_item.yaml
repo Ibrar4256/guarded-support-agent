@@ -1,0 +1,5 @@
+responses:
+- tool_calls:
+  - name: search_kb
+    arguments: '{"query": "arrived broken"}'
+- text: If an item arrives broken you can ask for a refund up to 30 days after delivery, and you don't need to send it back. Just tell me the order ID and what's wrong.

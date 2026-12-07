@@ -14,6 +14,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     Column,
+    Computed,
     DateTime,
     ForeignKey,
     Index,
@@ -30,7 +31,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy import Enum as SAEnum
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR, UUID
 
 from agent.core.capacity import ApprovalSource
 from agent.core.escalations import REASON_PATTERN
@@ -442,3 +443,27 @@ policy_controls = Table(
     Column("sends_enabled", Boolean, nullable=False, server_default=text("true")),
     CheckConstraint("id = 1", name="single_row"),
 )
+
+# ADR-035: the help centre ``search_kb`` reads. Written only by the seeds (owner); the runtime
+# role may only SELECT. The limits are ``agent.kb``'s, which refuses an article over them.
+kb_articles = Table(
+    "kb_articles",
+    metadata,
+    Column("id", Text, primary_key=True),
+    Column("title", Text, nullable=False),
+    Column("body", Text, nullable=False),
+    Column(
+        "search",
+        TSVECTOR,
+        Computed(
+            "(setweight(to_tsvector('english'::regconfig, title), 'A'::\"char\") || "
+            "setweight(to_tsvector('english'::regconfig, body), 'B'::\"char\"))",
+            persisted=True,
+        ),
+        nullable=False,
+    ),
+    CheckConstraint("id ~ '^[a-z0-9][a-z0-9-]{0,63}$'", name="id_pattern"),
+    CheckConstraint("char_length(title) BETWEEN 1 AND 100", name="title_length"),
+    CheckConstraint("char_length(body) BETWEEN 1 AND 1000", name="body_length"),
+)
+Index("ix_kb_articles_search", kb_articles.c.search, postgresql_using="gin")

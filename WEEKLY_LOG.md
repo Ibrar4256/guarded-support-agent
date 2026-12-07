@@ -2210,3 +2210,26 @@ noticed, so it now also asserts the failure is logged.
 
 **Next:** resume ADR-033 B's re-record (resolution 46/123 done), then adversarial and smoke.
 
+
+### Agent + web: knowledge-base search, built but not recorded (ADR-035, 2026-12-03)
+
+**What shipped (on an open PR, not merged):** 25 help-centre articles in `services/agent/kb`,
+a `kb_articles` table with a generated `tsvector` and a GIN index that only the seeds can write,
+a `search_kb` read tool (Postgres full-text search, top three, every title and body fenced with
+the turn's nonce and capped after escaping), the demo seed syncing the KB, a "Searching the help
+centre…" status, two judges (`searched_kb`, `reply_includes`), and nine eval cases written with
+their oracles first: five policy answers, one miss, three planted articles.
+
+**What broke:** nothing in CI yet, but two things before it. ADR-028's read budget and result cap,
+which the spec leans on, were never built: ADR-028 is locked and half-done. The KB got its own
+cap (cut after escaping, the ADR's rule), and the budget stays ADR-028's own job. Then the test
+that checks the eval judges found that "refund policy" didn't find the refund-window article:
+it never says "policy", and lexical search ANDs every word. A table of 16 customer-style queries
+found two more misses ("speak", "arrive"), fixed in the articles.
+
+**What I learned:** for lexical retrieval the article text is the ranking model, so it needs its
+own test, not just the end-to-end eval. And a locked ADR isn't a built one: read the code
+before building on a contract it describes.
+
+**Next:** record KB search after ADR-033 B's re-record merges (every turn key changes); S6
+(prompt hardening) is measured after that, as its own re-record.

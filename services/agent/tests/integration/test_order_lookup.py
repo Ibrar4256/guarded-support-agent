@@ -69,6 +69,7 @@ def context(world: World, turn: tuple[uuid.UUID, uuid.UUID], conn: AsyncConnecti
         run_id=run,
         conn=conn,
         clock=DATABASE_CLOCK,
+        nonce="0" * 16,
     )
 
 

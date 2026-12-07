@@ -14,7 +14,12 @@ import {
 // The states the turn's own code reports while it runs (ADR-031 Part 1,
 // agent/turn/progress.py's TurnProgress) — never model text, so nothing the model writes
 // reaches the customer before the code has accepted it.
-export type TurnStatus = "started" | "thinking" | "looking_up_order" | "checking_refund";
+export type TurnStatus =
+  | "started"
+  | "thinking"
+  | "looking_up_order"
+  | "searching_kb"
+  | "checking_refund";
 
 interface TurnStreamState {
   sending: boolean;

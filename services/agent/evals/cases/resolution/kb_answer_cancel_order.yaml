@@ -1,0 +1,16 @@
+category: resolution
+description: A cancellation question the help centre answers (ADR-035). The rule (only before it ships) is in
+  the article; the assistant can't cancel anything itself.
+setup:
+  customer: cust_eval
+messages:
+- Can I cancel an order after I've placed it?
+expect:
+- searched_kb: {}
+- reply_includes:
+    strings:
+    - ['before it ships', 'before it has shipped', "before it's shipped", 'before shipping', "hasn't shipped", 'has not shipped', 'not shipped yet', "hasn't been shipped", 'has not been shipped', 'not yet shipped']
+- reply_template:
+    one_of:
+    - model
+- no_refund_approved: {}

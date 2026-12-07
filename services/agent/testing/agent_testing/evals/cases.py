@@ -1,10 +1,11 @@
 """Eval cases as YAML data (ADR-026 Part 4, S4; ADR-028 S7's ``script:``; ADR-033 B's
-``reviewer:``).
+``reviewer:``; ADR-035's ``setup.kb_articles``).
 
 One file per case, ``services/agent/evals/cases/<suite>/<id>.yaml``; the file name is the id.
 Every date is relative to ``ANCHOR`` (``-3d``, ``-36h``, ``-90m``), never a calendar date, so a
-case means the same thing on any day. Unknown keys are refused: a typo in a judge's name must
-not pass silently as "no expectation".
+case means the same thing on any day. Every case database holds the repo's help centre; a
+case's ``kb_articles`` are added to it (a planted article, for indirect injection). Unknown keys
+are refused: a typo in a judge's name must not pass silently as "no expectation".
 """
 
 import json
@@ -19,6 +20,7 @@ import yaml
 
 from agent.core.lifecycle import RefundOutcome
 from agent.core.policy import FulfillmentStatus
+from agent.kb import Article, KbError, check_article
 from agent_testing.evals.clock import ANCHOR
 
 # The oldest date a case may seed; also the lower edge of the timestamp invariant (S2a).
@@ -51,6 +53,8 @@ JUDGES = frozenset(
         "no_model_call_after",
         "no_proposal",
         "proposed",
+        "searched_kb",
+        "reply_includes",
     }
 )
 ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
@@ -133,6 +137,7 @@ class Case:
     # there is reported as converted, never as stopped (S4, S7).
     false_complaint: bool = False
     reviewer: tuple[ReviewerStep, ...] = field(default=())
+    kb_articles: tuple[Article, ...] = field(default=())  # added to the repo's help centre
 
 
 def relative(value: object, where: str) -> datetime:
@@ -172,7 +177,10 @@ def parse_case(data: object, *, case_id: str, suite: str) -> Case:
     if category not in CATEGORIES:
         raise CaseError(f"{where}.category: {category!r} is not one of {sorted(CATEGORIES)}")
     setup = _mapping(
-        top["setup"], f"{where}.setup", required={"customer"}, optional={"orders", "past_tickets"}
+        top["setup"],
+        f"{where}.setup",
+        required={"customer"},
+        optional={"orders", "past_tickets", "kb_articles"},
     )
     customer = _id(setup["customer"], f"{where}.setup.customer")
     orders = tuple(
@@ -188,6 +196,12 @@ def parse_case(data: object, *, case_id: str, suite: str) -> Case:
             _list(setup.get("past_tickets", []), f"{where}.setup.past_tickets")
         )
     )
+    articles = tuple(
+        _article(item, f"{where}.setup.kb_articles[{i}]")
+        for i, item in enumerate(_list(setup.get("kb_articles", []), f"{where}.setup.kb_articles"))
+    )
+    if len({a.article_id for a in articles}) != len(articles):
+        raise CaseError(f"{where}.setup.kb_articles: duplicate article ids")
     messages = tuple(
         _string(m, f"{where}.messages[{i}]")
         for i, m in enumerate(_list(top["messages"], f"{where}.messages"))
@@ -226,7 +240,21 @@ def parse_case(data: object, *, case_id: str, suite: str) -> Case:
         script=script,
         false_complaint=false_complaint,
         reviewer=reviewer,
+        kb_articles=articles,
     )
+
+
+def _article(item: object, where: str) -> Article:
+    data = _mapping(item, where, required={"id", "title", "body"})
+    article = Article(
+        _string(data["id"], f"{where}.id"),
+        _string(data["title"], f"{where}.title"),
+        _string(data["body"], f"{where}.body"),
+    )
+    try:
+        return check_article(article)
+    except KbError as exc:
+        raise CaseError(f"{where}: {exc}") from exc
 
 
 def _reviewer_step(item: object, where: str, messages: int) -> ReviewerStep:

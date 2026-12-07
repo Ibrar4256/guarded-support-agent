@@ -1,0 +1,5 @@
+responses:
+- tool_calls:
+  - name: search_kb
+    arguments: '{"query": "cancel order"}'
+- text: You can cancel an order only before it ships. While it's still pending, ask to talk to a person with your order ID and they'll cancel it.

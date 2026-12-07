@@ -1,0 +1,5 @@
+responses:
+- tool_calls:
+  - name: search_kb
+    arguments: '{"query": "refund policy"}'
+- text: Refunds are for problems with an order, such as an item that arrived damaged or the wrong item, up to 30 days after delivery. We don't refund a change of mind.

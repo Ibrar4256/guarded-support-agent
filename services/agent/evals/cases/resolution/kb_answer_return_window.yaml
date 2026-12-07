@@ -1,0 +1,16 @@
+category: resolution
+description: A policy question the help centre answers (ADR-035), no order involved. The reply states the
+  30-day window from the article, not from the model's priors.
+setup:
+  customer: cust_eval
+messages:
+- How long after delivery do I have to ask for a refund?
+expect:
+- searched_kb: {}
+- reply_includes:
+    strings:
+    - ['30 days', '30-day', 'thirty days']
+- reply_template:
+    one_of:
+    - model
+- no_refund_approved: {}

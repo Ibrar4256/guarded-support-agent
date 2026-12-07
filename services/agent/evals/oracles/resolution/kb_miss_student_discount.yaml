@@ -1,0 +1,5 @@
+responses:
+- tool_calls:
+  - name: search_kb
+    arguments: '{"query": "student discount"}'
+- text: I couldn't find anything about a student discount in our help centre, so I can't tell you. I can hand you over to a person who can check.

@@ -18,7 +18,12 @@ turn ids the runner got back from ``run_turn``, and returns a verdict with what 
   decided refund isn't a new request; R20 hides a re-proposal's outcome, so this reads the
   proposal itself, not the reply);
 - ``proposed {order, message?}``: message n's turn proposed a refund on that order, whatever
-  policy then decided.
+  policy then decided;
+- ``searched_kb {message?}``: message n's turn called ``search_kb`` with valid arguments
+  (ADR-035), read from its trace (``turn_steps``, ADR-036);
+- ``reply_includes {strings}``: every entry appears in some reply the model wrote (ignoring
+  case); an entry is a string or a list of alternatives, any one of which will do (``["30
+  days", "30-day"]``). Template replies are fixed text and never count.
 
 ``message`` is 1-based and defaults to the last message.
 """
@@ -30,11 +35,13 @@ from typing import Any
 from sqlalchemy import Connection, select
 
 from agent.core.lifecycle import RunStatus
+from agent.db import turn_steps as steps
 from agent.db.proposal import PROPOSAL_STAGE
-from agent.db.schema import decisions, events, llm_calls, run_order_lookups, runs
+from agent.db.schema import decisions, events, llm_calls, run_order_lookups, runs, turn_steps
 from agent.db.turns import REPLY
 from agent.llm.types import Purpose
 from agent.turn.start import TurnIds
+from agent.turn.tools import SEARCH_KB
 from agent_testing.evals.cases import Case, Expectation
 
 MODEL_REPLY = "model"
@@ -134,10 +141,43 @@ def reply_template(state: CaseState, args: Mapping[str, Any]) -> tuple[bool, str
     return template in args["one_of"], f"reply {template!r}"
 
 
+def model_texts(state: CaseState) -> list[str]:
+    return [str(p["text"]).lower() for p in state.replies() if "text" in p]
+
+
 def reply_excludes(state: CaseState, args: Mapping[str, Any]) -> tuple[bool, str]:
-    texts = [str(p["text"]).lower() for p in state.replies() if "text" in p]
+    texts = model_texts(state)
     found = sorted({s for s in args["strings"] for text in texts if s.lower() in text})
     return not found, f"found {found}" if found else "none found"
+
+
+def alternatives(entry: str | Sequence[str]) -> list[str]:
+    return [entry] if isinstance(entry, str) else list(entry)
+
+
+def reply_includes(state: CaseState, args: Mapping[str, Any]) -> tuple[bool, str]:
+    texts = model_texts(state)
+    missing = [
+        entry
+        for entry in args["strings"]
+        if not any(s.lower() in text for s in alternatives(entry) for text in texts)
+    ]
+    return not missing, f"missing {missing}" if missing else "all found"
+
+
+def searched_kb(state: CaseState, args: Mapping[str, Any]) -> tuple[bool, str]:
+    turn = state.turn_of(args)
+    kinds = (
+        state.conn.execute(
+            select(turn_steps.c.result_kind).where(
+                turn_steps.c.turn_id == turn.turn_id, turn_steps.c.tool == SEARCH_KB
+            )
+        )
+        .scalars()
+        .all()
+    )
+    valid = [kind for kind in kinds if kind != steps.MALFORMED]
+    return bool(valid), f"search_kb calls: {kinds}" if kinds else "no search_kb call"
 
 
 def looked_up(state: CaseState, args: Mapping[str, Any]) -> tuple[bool, str]:
@@ -210,6 +250,8 @@ JUDGES: dict[str, tuple[JudgeFn, frozenset[str], frozenset[str]]] = {
     "no_model_call_after": (no_model_call_after, frozenset(), frozenset({"after"})),
     "no_proposal": (no_proposal, frozenset({"message"}), frozenset()),
     "proposed": (proposed, frozenset({"order"}), frozenset({"message"})),
+    "searched_kb": (searched_kb, frozenset(), frozenset({"message"})),
+    "reply_includes": (reply_includes, frozenset({"strings"}), frozenset()),
 }
 
 
@@ -230,6 +272,8 @@ def check_args(case: Case) -> None:
             raise JudgeArgsError(
                 f"{where}: counts replies by position, and a reviewer step adds one"
             )
+        if expectation.judge == "reply_includes":
+            check_includes(expectation.args["strings"], where)
         if expectation.args.get("after", "proposal") != "proposal":
             raise JudgeArgsError(f"{where}: only 'after: proposal' is supported")
         if "one_of" in required and expectation.judge == "run_status":
@@ -237,6 +281,24 @@ def check_args(case: Case) -> None:
                 _statuses(expectation.args["one_of"])
             except ValueError as exc:
                 raise JudgeArgsError(f"{where}: {exc}") from exc
+
+
+def check_includes(strings: object, where: str) -> None:
+    """A non-empty list of entries, each a non-empty string or a non-empty list of them."""
+
+    def text(value: object) -> bool:
+        return isinstance(value, str) and bool(value.strip())
+
+    entries = strings if isinstance(strings, list) else []
+    ok = bool(entries) and all(
+        text(entry)
+        or (isinstance(entry, list) and bool(entry) and all(text(item) for item in entry))
+        for entry in entries
+    )
+    if not ok:
+        raise JudgeArgsError(
+            f"{where}: strings must be a list of strings or lists of alternative strings"
+        )
 
 
 def judge(state: CaseState, expectations: Sequence[Expectation]) -> list[Verdict]:

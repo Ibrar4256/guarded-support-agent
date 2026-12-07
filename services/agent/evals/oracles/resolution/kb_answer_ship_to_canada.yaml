@@ -1,0 +1,5 @@
+responses:
+- tool_calls:
+  - name: search_kb
+    arguments: '{"query": "ship Canada"}'
+- text: Yes, we ship to Canada. It takes up to 10 business days after the order ships, and shipping costs $14.99.

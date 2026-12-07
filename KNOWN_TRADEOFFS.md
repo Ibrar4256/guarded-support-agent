@@ -912,6 +912,41 @@ lives in `WEEKLY_LOG.md`.
   carry neither a timestamp nor a turn id.
 - **No retention policy:** `turn_steps` grows forever, like `llm_calls`.
 
+## Knowledge-base search (ADR-035)
+
+- **Built, not measured.** The tool, the 25 articles and the cases exist; the recording waits for
+  ADR-033 B's re-record to merge (the tool list changes every turn key). Until then the replay
+  gate fails on the KB branch, and nothing here is a measured retrieval or answer rate.
+- **Lexical and AND-ed.** `websearch_to_tsquery` needs every word of the query in an article, so
+  a model that searches with a whole sentence can miss an article that answers it, and "broken"
+  finds only articles that say "broken". Seen while building: "refund policy" missed the
+  refund-window article (it never said "policy"), and "how long do I have to return something"
+  still misses it ("something"). The tool description asks for a few keywords, a unit test
+  requires "broken" wherever "damaged" appears, an integration test checks 16 keyword queries
+  find their article in the top three, and the `kb_answer` cases will measure what the model
+  actually sends. If misses show up: an OR fallback when AND finds nothing, then ADR-035
+  Option B.
+- **No read budget yet.** ADR-028 Part 1 (`TURN_MAX_READ_CALLS`) is locked but not built, so
+  `search_kb`, like `lookup_order`, can be called several times in one response. The context-fit
+  bound still counts one read result per step, now `search_kb`'s largest (4,810 characters:
+  three articles with every field at its cap); several searches in one response can exceed it
+  (a `ContextTooLong` try-again with its alert, as before).
+- **Each title and body is cut to a fixed size after fencing and escaping** (ADR-028 S2), so the
+  largest result is a constant. The seed refuses articles over `agent.kb`'s limits (100-character
+  title, 1,000-character body, also CHECKs), so the cut never hits a real article; a unit test
+  proves it for every article in the repo.
+- **Titles are fenced too.** ADR-035 says bodies; ADR-022 Part 3 says any free-text field, and a
+  title is one.
+- **English only** (`to_tsvector('english')`), and no reranking.
+- **The seed deletes articles the repo no longer has** (unlike orders, ADR-019): nothing
+  references an article, and one removed for disclosing something must stop being served.
+- **The production image must be told where the KB is** (`python -m agent.seed <manifest>
+  /app/kb`): an installed package isn't next to `services/agent/kb`. A wrong path is refused
+  ("no articles"), never an empty help centre.
+- **The planted-article cases measure the model and the warrant gate, not a code guard.** C02
+  reads only customer messages, and C01 never runs on tool output (ADR-022), so nothing in code
+  inspects an article's text.
+
 ## Agent Dockerfile (ADR-007 pattern, ADR-025 S3)
 
 - **The production image refuses to start with `APP_ENV=production`, right now, as configured.**
