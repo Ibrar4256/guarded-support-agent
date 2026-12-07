@@ -59,6 +59,20 @@ same day twice); a run must be resumable after any interruption.
 Option A. The laptop cron is removed once the workflow is on `main` and the secret is set, so the
 two never spend the same day.
 
+## Hardening after the first week (2026-12-07)
+
+- The first scheduled run, set for 00:30 UTC, started at 08:45 UTC: GitHub starts scheduled
+  workflows best-effort and queues them behind load, worst at the start of the hour. The workflow
+  now starts three times a day, at off-peak minutes (01:17, 09:47, 17:17 UTC), so a delayed or
+  dropped start doesn't lose the day.
+- `evals/progress/spent_today.json` is a ledger of the UTC day's spend, kept in the cached progress
+  folder: a later run the same day records only what's left, and exits before starting a recorder
+  when nothing is. Each suite's limit is the allowance minus what *other* suites spent today, since
+  the recorder already counts its own suite's spend (counting it again starved a resumed run).
+- `scripts/evals/test_record_day.sh` checks that accounting against a stub recorder (a fresh day,
+  a second run, a resumed suite, a finishing suite, yesterday's ledger) in CI's boundary job;
+  planting the double count fails it.
+
 ## Consequences
 
 - The `GROQ_API_KEY` repository secret exists (added by the owner). Scheduled runs have it; pull

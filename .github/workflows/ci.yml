@@ -130,6 +130,8 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Service independence (ADR-007)
         run: uv run --no-project --python 3.12 python scripts/ci/check_service_independence.py
+      - name: The eval recording's daily accounting (ADR-038)
+        run: scripts/evals/test_record_day.sh
       - name: Production image has no test code (ADR-007, ADR-011)
         run: scripts/ci/production_image_check.sh refund_api
       - name: Production image has no test code (agent)
