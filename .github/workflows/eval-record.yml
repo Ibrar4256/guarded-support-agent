@@ -6,8 +6,13 @@
 name: Eval recording
 
 on:
+  # GitHub starts scheduled runs best-effort: the first one, at 00:30, started 8 hours late. Three
+  # off-peak starts (never :00 or :30, the busiest marks) make a lost day unlikely; the day's
+  # ledger in evals/progress makes the later ones record only what's left, or exit at once.
   schedule:
-    - cron: "30 0 * * *"  # 00:30 UTC, just after Groq's daily limit resets
+    - cron: "17 1 * * *"
+    - cron: "47 9 * * *"
+    - cron: "17 17 * * *"
   workflow_dispatch:
     inputs:
       branch:

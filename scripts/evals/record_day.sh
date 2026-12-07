@@ -1,16 +1,21 @@
 #!/usr/bin/env bash
-# One day's eval recording on Groq (ADR-025 S7's schedule, ADR-033 B): record the given suites in
-# order within one UTC day's allowance, resuming each from its progress file. Run daily, from the
-# eval-record workflow or by hand:
+# One day's eval recording on Groq (ADR-025 S7's schedule, ADR-033 B, ADR-038): record the given
+# suites in order within one UTC day's allowance, resuming each from its progress file. Run by the
+# eval-record workflow (several times a day, in case a scheduled start is delayed or dropped) or by
+# hand:
 #   scripts/evals/record_day.sh [--root <checkout>] adversarial smoke
 # Needs GROQ_API_KEY and the database settings (AGENT_DB_*_URL, POSTGRES_SUPERUSER*) in the
 # environment. Optional: EVAL_DAILY_TOKENS (200000), EVAL_RESERVE_TOKENS (50000), SPENT_TODAY
-# (tokens already spent today by another run), EVAL_MODEL, EVAL_PAUSE.
+# (tokens spent today outside this ledger, e.g. on another machine), EVAL_MODEL, EVAL_PAUSE.
 #
 # - A suite whose log in evals/progress already shows its final report is skipped.
-# - Each recording run budgets only its own spend, so every later suite's daily limit is lowered
-#   by what this script spent today. A finished run's report counts its whole run (all days), so
-#   today's spend is read from the progress file, or as report total minus the run's earlier spend.
+# - evals/progress/spent_today.json is today's ledger (UTC): every run adds what it spent, so a
+#   second run the same day records only what's left of the allowance, and exits at once when
+#   nothing is. The workflow keeps evals/progress in the Actions cache between runs.
+# - A recording run budgets only its own spend and counts its own suite's spend today, so each
+#   suite's limit is the allowance minus what OTHER suites spent today; nothing is counted twice.
+#   A finished run's report counts its whole run (all days): its spend now is the report total
+#   minus the run's spend before this start.
 # - --replay-existing: a key that already exists replays (0 tokens); only missing keys are called.
 set -uo pipefail
 
@@ -29,29 +34,51 @@ daily="${EVAL_DAILY_TOKENS:-200000}"
 reserve="${EVAL_RESERVE_TOKENS:-50000}"
 model="${EVAL_MODEL:-groq:openai/gpt-oss-120b}"
 pause="${EVAL_PAUSE:-30}"
-spent="${SPENT_TODAY:-0}"
 say() { echo "record_day: $(date -u +%FT%TZ) $*" | tee -a "$progress/record_day.log"; }
 
-progress_spend() {  # $1 suite, $2 total|today: tokens from that suite's replay-existing progress file
-  python3 - "$progress" "$1" "$2" <<'PY'
-import datetime, glob, json, sys
-folder, suite, what = sys.argv[1:4]
+books() {  # books <command> [args]: the day's accounting, in one place
+  python3 - "$progress" "$@" <<'PY'
+import datetime, glob, json, os, sys
+folder, command, *args = sys.argv[1:]
 today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
-for path in glob.glob(f"{folder}/*.json"):
-    data = json.load(open(path))
-    identity = data.get("identity", {})
-    if identity.get("suite") != suite or not identity.get("replay_existing"):
-        continue
-    if what == "today":
-        print(data["tokens_used_today"].get("groq", 0) if data["day"] == today else 0)
-    else:
-        results = data["results"] if isinstance(data["results"], list) else data["results"].values()
-        print(sum(r.get("spent", {}).get("groq", 0) for r in results))
-    break
-else:
-    print(0)
+ledger_path = os.path.join(folder, "spent_today.json")
+
+def ledger() -> int:
+    try:
+        data = json.load(open(ledger_path))
+    except (OSError, ValueError):
+        return 0
+    return int(data.get("groq", 0)) if data.get("date") == today else 0
+
+def progress(suite: str) -> dict | None:
+    for path in glob.glob(os.path.join(folder, "*.json")):
+        if path == ledger_path:
+            continue
+        data = json.load(open(path))
+        identity = data.get("identity", {})
+        if identity.get("suite") == suite and identity.get("replay_existing"):
+            return data
+    return None
+
+if command == "ledger":  # today's spend so far: the ledger, or more if the caller says so
+    print(max(ledger(), int(args[0])))
+elif command == "suite_today":  # what this suite's own run has counted today
+    data = progress(args[0])
+    print(data["tokens_used_today"].get("groq", 0) if data and data["day"] == today else 0)
+elif command == "suite_total":  # everything this suite's run has spent, all days
+    data = progress(args[0])
+    results = (data["results"] if isinstance(data["results"], list) else data["results"].values()) if data else []
+    print(sum(r.get("spent", {}).get("groq", 0) for r in results))
+elif command == "record":  # today's spend is now args[0]
+    json.dump({"date": today, "groq": int(args[0])}, open(ledger_path, "w"))
 PY
 }
+
+spent=$(books ledger "${SPENT_TODAY:-0}")
+if [ $((daily - reserve - spent)) -le 0 ]; then
+  say "today's allowance is already spent ($spent of $((daily - reserve))); nothing to record"
+  exit 0
+fi
 
 cd "$agent"
 uv sync --locked --quiet
@@ -62,13 +89,16 @@ for suite in "$@"; do
     say "$suite: already recorded ($(grep '^report: ' "$log" | tail -1))"
     continue
   fi
-  limit=$((daily - spent))
-  if [ "$limit" -le "$reserve" ]; then
+  own_today=$(books suite_today "$suite")
+  others=$((spent - own_today))
+  [ "$others" -ge 0 ] || others=0
+  limit=$((daily - others))
+  if [ $((limit - reserve - own_today)) -le 0 ]; then
     say "today's allowance is spent before $suite (spent $spent); stopping"
     break
   fi
-  before=$(progress_spend "$suite" total)
-  say "$suite: daily $limit, reserve $reserve (spent today $spent, this run's earlier spend $before)"
+  before=$(books suite_total "$suite")
+  say "$suite: daily $limit, reserve $reserve (spent today $spent, $own_today of it by this suite)"
   EVAL_PROVIDER_DAILY_TOKENS="groq:$limit" EVAL_DEMO_RESERVE_TOKENS="groq:$reserve" \
     PYTHONPATH=testing uv run --quiet python -m agent_testing.evals \
     --suite "$suite" --mode record --model "$model" --k 3 --pause "$pause" --replay-existing \
@@ -76,12 +106,13 @@ for suite in "$@"; do
   rc=$?
   if grep -q "^report: " "$log"; then
     total=$(grep -oE "live tokens by provider \{'groq': [0-9]+" "$log" | grep -oE "[0-9]+$" | tail -1)
-    used=$(( ${total:-0} - before ))
+    own_after=$((own_today + ${total:-0} - before))
   else
-    used=$(progress_spend "$suite" today)
+    own_after=$(books suite_today "$suite")
   fi
-  spent=$((spent + used))
-  say "$suite: exit $rc, spent $used today (total today $spent)"
+  spent=$((others + own_after))
+  books record "$spent"
+  say "$suite: exit $rc, $own_after today by this suite (today $spent)"
   if [ "$rc" -eq 3 ]; then
     break  # the day's budget: resume tomorrow
   elif [ "$rc" -ne 0 ]; then
