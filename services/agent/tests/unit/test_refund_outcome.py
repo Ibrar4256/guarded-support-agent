@@ -16,7 +16,6 @@ from hypothesis import strategies as st
 from hypothesis.errors import NoSuchExample
 
 from agent.core.refund_outcome import (
-    REJECTING_CODES,
     RESPONSE_SIZE_CAP_BYTES,
     ConfigReadKind,
     HttpResult,
@@ -42,6 +41,10 @@ REFUND = {
     "action_id": "act_1",
     "created_at": "2026-11-12T10:00:00Z",
 }
+# The oracle's own statement of ADR-010: the business codes that may reject. Written out here,
+# not imported from the module under test, so a code added to (or dropped from) REJECTING_CODES
+# there makes these tests fail instead of moving with it.
+BUSINESS_CODES = frozenset({"refund_exceeds_charge", "charge_not_found", "currency_mismatch"})
 
 
 def body(value: Any) -> bytes:
@@ -69,8 +72,8 @@ TABLE: list[tuple[str, int | None, Any, SendKind, bool]] = [
     ("409 in flight", 409, {"status": "in_flight"}, SendKind.RETRY, False),
     ("429", 429, None, SendKind.RETRY, False),
     *[
-        (f"400 {code}", 400, {"code": code.value, "fields": []}, SendKind.REJECTED, False)
-        for code in sorted(REJECTING_CODES)
+        (f"400 {code}", 400, {"code": code, "fields": []}, SendKind.REJECTED, False)
+        for code in sorted(BUSINESS_CODES)
     ],
     (
         "400 invalid_request",
@@ -172,7 +175,7 @@ def rejects_only_business_codes(classify: Classifier, result: HttpResult) -> boo
         code = json.loads(result.body)["code"]
     except (ValueError, TypeError, KeyError):
         return False
-    return result.status == 400 and code in {c.value for c in REJECTING_CODES}
+    return result.status == 400 and code in BUSINESS_CODES
 
 
 def confirms_only_matching_201(classify: Classifier, result: HttpResult) -> bool:
