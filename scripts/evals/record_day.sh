@@ -114,7 +114,9 @@ for suite in "$@"; do
   books record "$spent"
   say "$suite: exit $rc, $own_after today by this suite (today $spent)"
   if [ "$rc" -eq 3 ]; then
-    break  # the day's budget: resume tomorrow
+    # Why it stopped (budget, a failed provider call, an uncounted call): the runner's own line.
+    grep -E "^stopped early: " "$log" | tail -1 | sed "s/^/record_day: $suite: /" || true
+    break  # resume on the next run
   elif [ "$rc" -ne 0 ]; then
     status=$rc  # a recording error: read the log; stop rather than spend on the next suite
     tail -20 "$log"

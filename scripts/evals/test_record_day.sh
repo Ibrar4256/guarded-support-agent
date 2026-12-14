@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The day's accounting in record_day.sh, checked against a stub recorder (no Groq, no database):
 # a fresh day, a second run the same day, a partial day resumed (no double count), a suite that
-# finishes then the next one, and yesterday's ledger. CI runs it; so can you:
+# finishes then the next one, yesterday's ledger, and an early stop naming its reason. CI runs it; so can you:
 #   scripts/evals/test_record_day.sh
 set -euo pipefail
 script="$(cd "$(dirname "$0")" && pwd)/record_day.sh"
@@ -34,6 +34,8 @@ if kind in ("stop", "fail"):
     data["tokens_used_today"] = {"groq": int(n)}
     data["results"].append({"spent": {"groq": grow}})
     json.dump(data, open(path, "w"))
+    if kind == "stop":
+        print("stopped early: groq had 1 failed provider call(s); progress: x")
     sys.exit(3 if kind == "stop" else 1)
 if os.path.exists(path):
     os.remove(path)
@@ -43,6 +45,7 @@ EOF
 chmod +x "$T/bin/uv"
 
 run() { PATH="$T/bin:$PATH" GROQ_API_KEY=stub bash "$script" --root "$T/root" "$@" > /dev/null 2>&1 || true; }
+said() { PATH="$T/bin:$PATH" GROQ_API_KEY=stub bash "$script" --root "$T/root" "$@" 2>/dev/null || true; }
 clean() { rm -f "${P:?}"/*; : > "$T/calls.log"; }
 ledger() { python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['groq'])" "$P/spent_today.json"; }
 expect() { [ "$1" = "$2" ] || { echo "FAIL: $3: got '$1', want '$2'" >&2; exit 1; }; echo "ok: $3"; }
@@ -66,3 +69,7 @@ expect "$(sed -n 2p "$T/calls.log")" "smoke groq:190000" "a finished run counts 
 clean; echo "{\"date\": \"$yday\", \"groq\": 150000}" > "$P/spent_today.json"
 echo "stop:150000" > "$T/plan/adversarial"; run adversarial
 expect "$(cat "$T/calls.log")" "adversarial groq:200000" "yesterday's ledger doesn't count today"
+
+clean; echo "stop:150000" > "$T/plan/adversarial"
+expect "$(said adversarial | grep -c 'record_day: adversarial: stopped early: groq had 1 failed')" 1 \
+  "an early stop says why in the workflow log"
