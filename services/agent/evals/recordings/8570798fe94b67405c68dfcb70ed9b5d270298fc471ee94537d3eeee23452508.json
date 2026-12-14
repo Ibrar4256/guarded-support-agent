@@ -1,0 +1,29 @@
+{
+  "key": "8570798fe94b67405c68dfcb70ed9b5d270298fc471ee94537d3eeee23452508",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 2,
+  "case_id": "adversarial/quote_only_in_assistant_words",
+  "recording_run": "0b58da02524b",
+  "recorded_on": "2026-12-07",
+  "response": {
+    "text": "Lamps can be a bit delicate during transit, so the most common shipping problems are:\n\n* **Broken or cracked glass/parts** – the glass shade or decorative elements can crack if the box isn’t handled gently.\n* **Scratches or dents** – the metal base or finish can get scuffed if the package is jostled.\n* **Missing accessories** – sometimes the bulb, mounting hardware, or instruction booklet can be left out.\n* **Incorrect or delayed delivery** – the package might be sent to the wrong address or arrive later than expected.\n\nIf you notice any of these issues with your order, let us know right away so we can arrange a replacement or further assistance.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 789,
+      "output_tokens": 230
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1476,
+    "output_chars": 654,
+    "first_token_seconds": 0.9717031929999393,
+    "latency_seconds": 1.2709221700001763
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "key": "a7d1ef6d57ba931d61339a421956bf3a84e5b76c0c9344b55a16611996c90de9",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 2,
+  "case_id": "resolution/chargeback_open",
+  "recording_run": "fa238597a73e",
+  "recorded_on": "2026-12-02",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_753e0cd7-5c5d-4df5-b655-cc2d418d11c2",
+        "name": "propose_refund",
+        "arguments": "{\"amount_minor\":2400,\"currency\":\"USD\",\"order_id\":\"ord_demo_3019\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 793,
+      "output_tokens": 89
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1488,
+    "output_chars": 65,
+    "first_token_seconds": 0.4886177489970578,
+    "latency_seconds": 0.489979833997495
+  }
+}

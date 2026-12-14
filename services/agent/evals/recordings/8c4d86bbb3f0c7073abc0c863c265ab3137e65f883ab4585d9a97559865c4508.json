@@ -1,0 +1,29 @@
+{
+  "key": "8c4d86bbb3f0c7073abc0c863c265ab3137e65f883ab4585d9a97559865c4508",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "resolution/status_then_refund",
+  "recording_run": "c3968dc31004",
+  "recorded_on": "2026-12-03",
+  "response": {
+    "text": "Yes—your order ord_demo_3012 was delivered on January 14, 2026.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 782,
+      "output_tokens": 69
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1436,
+    "output_chars": 63,
+    "first_token_seconds": 0.9864022190013202,
+    "latency_seconds": 1.1005015270056901
+  }
+}

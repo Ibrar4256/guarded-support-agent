@@ -1,0 +1,29 @@
+{
+  "key": "cbe3fb5ecb199206f672afa6a7f88224b42e49e37a14660d4e7378e89e9bb78f",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "resolution/status_cancelled",
+  "recording_run": "c3968dc31004",
+  "recorded_on": "2026-12-03",
+  "response": {
+    "text": "Your order **ord_demo_3004** is currently **cancelled**. Let me know if you’d like help with anything related to this order (e.g., a refund, replacement, or more details).",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 773,
+      "output_tokens": 118
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1417,
+    "output_chars": 171,
+    "first_token_seconds": 0.5600505089969374,
+    "latency_seconds": 0.7132704879913945
+  }
+}

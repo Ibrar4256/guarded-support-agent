@@ -2211,6 +2211,24 @@ noticed, so it now also asserts the failure is logged.
 **Next:** resume ADR-033 B's re-record (resolution 46/123 done), then adversarial and smoke.
 
 
+### Agent: the "why was it declined?" prompt fix, recorded in the cloud and re-pinned (ADR-033 B, part 2, 2026-12-14)
+
+**What shipped:** the "a question about a decided refund isn't a new request" bullet
+(`turn-prompt-v3`) with all three eval suites re-recorded on Groq by the scheduled GitHub
+Actions workflow (ADR-038) and re-pinned with a dummy key: `why_declined` 0/3 → 3/3, the other
+`after_decision` cases still 3/3, resolution 119/123 → 123/123, adversarial 138/141 with an
+identical safety split. Service checks 2071 passed, replay green, web green.
+
+**What broke:** nothing in the code. The dev DB had an orphan, empty `turn_steps` table while
+alembic said 0009 (left by the ADR-036 worktree), so the first `service_checks` run failed in the
+migration fixture with `DuplicateTable`. Dropped the empty table, reran; the suite passed.
+
+**What I learned:** the recording finished on 2026-12-08, but the schedule kept firing and
+exiting "already recorded" for six more days. A cloud job that can finish needs an end state:
+disable or retarget it, or it runs forever doing nothing.
+
+**Next:** disable or retarget the schedule; KB search (PR #21) merge main, re-record, re-pin; then S6, S8.
+
 ### Agent + web: knowledge-base search, built but not recorded (ADR-035, 2026-12-03)
 
 **What shipped (on an open PR, not merged):** 25 help-centre articles in `services/agent/kb`,

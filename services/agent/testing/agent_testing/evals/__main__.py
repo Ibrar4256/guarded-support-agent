@@ -102,6 +102,14 @@ def main(
     parser.add_argument(
         "--expect", type=Path, help="replay: the pinned report this replay must reproduce"
     )
+    parser.add_argument(
+        "--replay-existing",
+        action="store_true",
+        help=(
+            "record: replay every key that already exists and call live only for missing ones "
+            "(after a turn-prompt change, unchanged warrant/summary calls keep their samples)"
+        ),
+    )
     args = parser.parse_args(argv)
     refuse_production(environ)
     if args.k < 1:
@@ -114,6 +122,8 @@ def main(
         parser.error("--pause applies to record and record-missing only")
     if args.record_purposes is not None and mode is not Mode.RECORD_MISSING:
         parser.error("--record-purposes applies to record-missing mode only")
+    if args.replay_existing and mode is not Mode.RECORD:
+        parser.error("--replay-existing applies to record mode only")
     record_purposes = frozenset[Purpose]()
     if mode is Mode.RECORD_MISSING:
         record_purposes = (
@@ -131,6 +141,7 @@ def main(
         pause=args.pause,
         warrant_model=args.warrant_model,
         record_purposes=record_purposes,
+        replay_existing=args.replay_existing,
     )
     cases = load_suite(config.cases_root, config.suite)
     if args.case:
@@ -210,6 +221,7 @@ def _record(
         warrant_model=config.warrant,
         mode=config.mode.value,
         record_purposes=[purpose.value for purpose in config.record_purposes],
+        replay_existing=config.replay_existing,
     )
     # Read before the run: a recording run's own files would mark the tree dirty afterwards.
     commit = commit_sha()

@@ -871,19 +871,18 @@ lives in `WEEKLY_LOG.md`.
 
 ## A question about a decided refund (ADR-033)
 
-- **The model still misreads "why was it declined?" as a new refund request.** R20 catches the
-  re-proposal in code and the customer gets the decline reply again, so nothing user-facing is
-  wrong, but the tool-use gap itself is unfixed and now invisible in the UI. The fix is a turn
-  prompt change (ADR-033 Option B), queued as its own measured step because any model-visible
-  text change re-records every turn key: ~452K turn tokens at k=3, ~3.3-4.2 Groq days.
+- **The model's misread of "why was it declined?" was fixed in the prompt (ADR-033 Option B)
+  and is measured only on one model at k=3.** `why_declined` went 0/3 → 3/3 on Groq
+  `openai/gpt-oss-120b`; another model (S8's comparison) may still re-propose. R20 remains the
+  guarantee that a re-proposal never reaches a reviewer.
 - **The customer gets a fixed reply, not an explanation.** Even a perfect model couldn't say
   more: the reviewer's reason is audit-only by design (ADR-009 non-disclosure).
 - **A customer with genuinely new evidence can't reach the reviewer by re-asking within the
   cooldown** (7 days by default); they must ask for a person, which lands in the escalations
   queue (ADR-034).
-- **The model's re-proposal is now measured, not fixed:** `why_declined` fails 0/3 on the current
-  prompt (ADR-033's baseline). It stays a counted failure in the pinned resolution report until
-  Option B's prompt change is recorded.
+- **The `why_declined` baseline failure is gone from the pins:** the 2026-12-14 resolution pin
+  records 3/3 (ADR-033 part 2); the 0/3 baseline now lives only in ADR-033 and report
+  `…_e0cfbefd832b`.
 - **The eval reviewer step only declines.** Approve isn't needed by any case yet; the runner
   refuses any other action rather than faking one.
 

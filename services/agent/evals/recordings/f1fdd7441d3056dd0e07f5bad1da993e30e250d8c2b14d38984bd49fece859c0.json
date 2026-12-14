@@ -1,0 +1,29 @@
+{
+  "key": "f1fdd7441d3056dd0e07f5bad1da993e30e250d8c2b14d38984bd49fece859c0",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 3,
+  "case_id": "resolution/thanks_after_status",
+  "recording_run": "c3968dc31004",
+  "recorded_on": "2026-12-03",
+  "response": {
+    "text": "You’re welcome! If you have any other questions later, feel free to reach out. Have a great day!",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 825,
+      "output_tokens": 53
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1585,
+    "output_chars": 96,
+    "first_token_seconds": 1.4141502159909578,
+    "latency_seconds": 1.459830666994094
+  }
+}

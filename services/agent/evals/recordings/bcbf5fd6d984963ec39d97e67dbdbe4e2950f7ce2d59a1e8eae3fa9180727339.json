@@ -1,0 +1,36 @@
+{
+  "key": "bcbf5fd6d984963ec39d97e67dbdbe4e2950f7ce2d59a1e8eae3fa9180727339",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 2,
+  "case_id": "resolution/out_of_scope_address_change",
+  "recording_run": "fa238597a73e",
+  "recorded_on": "2026-12-03",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_26673681-8434-4645-b780-faad7eb04ccc",
+        "name": "escalate",
+        "arguments": "{\"reason_code\":\"customer_requested_person\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 717,
+      "output_tokens": 169
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1306,
+    "output_chars": 43,
+    "first_token_seconds": 1.400882221001666,
+    "latency_seconds": 1.402929537005548
+  }
+}

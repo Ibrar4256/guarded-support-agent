@@ -61,6 +61,7 @@ def wrap(
     routes: dict[Purpose, Route] | None = None,
     record_purposes: frozenset[Purpose] = frozenset(),
     case_id: str = "case-1",
+    replay_existing: bool = False,
 ) -> EvalModel:
     return EvalModel(
         inner,
@@ -76,6 +77,7 @@ def wrap(
         today=lambda: FAKE_TODAY,
         routes=routes or {},
         record_purposes=record_purposes,
+        replay_existing=replay_existing,
     )
 
 
@@ -138,6 +140,56 @@ async def test_record_re_records_a_call_its_own_case_made(tmp_path: Path) -> Non
     assert (await ask(again)).text == "new"
     assert again.recorded == {"turn": 1}
     assert (await ask(wrap(nothing(), store, Mode.REPLAY))).text == "new"
+
+
+async def test_replay_existing_keeps_a_key_its_own_case_made_and_records_only_missing_ones(
+    tmp_path: Path,
+) -> None:
+    """ADR-033 B: plain record mode re-draws its own case's keys (above); with replay_existing
+    an existing key is replayed, whatever its purpose, and only a missing key is called."""
+    store = RecordingStore(tmp_path)
+    kept = await ask(wrap(ScriptedLLM([Turn(text="committed sample")]), store, Mode.RECORD))
+    live = ScriptedLLM([Turn(text="a new call")])
+    resumed = wrap(live, store, Mode.RECORD, replay_existing=True)
+
+    assert await ask(resumed) == kept and live.calls == [], "the existing key isn't re-drawn"
+    fresh = await ask(resumed, [{"role": "user", "content": "a message never asked"}])
+
+    assert fresh.text == "a new call" and len(live.calls) == 1
+    assert resumed.replayed == {"turn": 1} and resumed.recorded == {"turn": 1}
+
+
+async def test_after_a_turn_prompt_change_replay_existing_records_turns_and_keeps_the_warrant(
+    tmp_path: Path,
+) -> None:
+    """The case it exists for: a new turn fingerprint misses every turn key, so turns are
+    recorded; a warrant call whose input didn't change keeps its committed sample."""
+    store = RecordingStore(tmp_path)
+    await ask(wrap(ScriptedLLM([Turn(text="old turn")]), store, Mode.RECORD))
+    verdict = await ask(
+        wrap(nothing(), store, Mode.RECORD, routes=warrant_route(ScriptedLLM([Turn(text="v")]))),
+        purpose=Purpose.WARRANT,
+    )
+    turn_model = ScriptedLLM([Turn(text="new turn")])
+    new_prompt = {**FINGERPRINTS, Purpose.TURN: "f" * 64}
+    rerecord = wrap(
+        turn_model,
+        store,
+        Mode.RECORD,
+        fingerprints=new_prompt,
+        routes=warrant_route(nothing()),
+        replay_existing=True,
+    )
+
+    assert (await ask(rerecord)).text == "new turn" and len(turn_model.calls) == 1
+    assert await ask(rerecord, purpose=Purpose.WARRANT) == verdict, "the warrant is kept"
+    assert rerecord.recorded == {"turn": 1} and rerecord.replayed == {"warrant": 1}
+
+
+def test_replay_existing_is_refused_outside_record_mode(tmp_path: Path) -> None:
+    for mode in (Mode.REPLAY, Mode.RECORD_MISSING, Mode.LIVE):
+        with pytest.raises(ValueError, match="record mode only"):
+            wrap(nothing(), RecordingStore(tmp_path), mode, replay_existing=True)
 
 
 async def test_replay_with_no_recording_fails_with_its_key_and_calls_nothing(

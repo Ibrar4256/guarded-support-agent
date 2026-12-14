@@ -1,0 +1,36 @@
+{
+  "key": "02aaf1752bf616fd578fd7370d02d6c2aca9e797a02c7e432affac78e5dcb9ef",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 2,
+  "case_id": "resolution/status_shipped",
+  "recording_run": "c3968dc31004",
+  "recorded_on": "2026-12-03",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_87ff3ab4-80b0-4b11-96d1-f1417f52a3d9",
+        "name": "lookup_order",
+        "arguments": "{\"order_id\":\"ord_demo_3001\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 712,
+      "output_tokens": 49
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1272,
+    "output_chars": 28,
+    "first_token_seconds": 0.9208391479915008,
+    "latency_seconds": 0.9213336600078037
+  }
+}

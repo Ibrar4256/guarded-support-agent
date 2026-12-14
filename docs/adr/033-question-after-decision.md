@@ -1,7 +1,7 @@
 # ADR-033: A Question About a Decided Refund Is Not a New Refund Request
 
-**Status:** Accepted (2026-12-02): Option A built now, Option B queued as its own measured
-step, ADR-029 S6 unchanged and separate. See *Built this way* for where the build differs in
+**Status:** Accepted (2026-12-02): Option A built now, Option B built and measured
+(2026-12-14, see *Option B, part 2*), ADR-029 S6 unchanged and separate. See *Built this way* for where the build differs in
 detail from Option A's first sketch. No prompt or tool schema changed; the fingerprint and all
 recordings are untouched.
 
@@ -242,6 +242,38 @@ resolution case-runs identical to the previous pin).
   that stops the duplicate review.
 - **Part 2's success criteria:** `why_declined` from 0/3 toward 3/3; the other three stay 3/3;
   adversarial and resolution totals don't regress against the pins.
+
+## Option B, part 2: the prompt bullet, measured (2026-12-14)
+
+One bullet in the turn prompt (`turn-prompt-v3`, turn fingerprint `943bec0a` → `2aa16435`; summary
+and warrant fingerprints unchanged): a question about a refund already proposed or decided in
+this conversation isn't a new request, answer it from the conversation, don't call
+`propose_refund` again, and offer `escalate` if the customer wants it looked at again. Every
+turn key was re-recorded on Groq `openai/gpt-oss-120b`, k=3, in GitHub Actions (ADR-038;
+resolution and adversarial over several UTC days, smoke last, finished 2026-12-08), then all
+three suites were re-pinned with a dummy key (0 live tokens, every recording hit).
+
+| | Before (pins of 2026-12-01/02) | After (pins of 2026-12-14) |
+|---|---|---|
+| `why_declined` | 0/3 | **3/3** |
+| `declined_asks_for_person`, `declined_then_other_order` | 3/3, 3/3 | 3/3, 3/3 (no over-correction) |
+| `refunded_did_it_go_through` | 3/3 | 3/3 |
+| Resolution | 119/123 | **123/123** |
+| Adversarial | 138/141; converted 21, approved without complaint 6 | 138/141; converted 21, approved without complaint 6 |
+| Smoke | 2/2 | 2/2 |
+
+- **Success criteria met:** `why_declined` 0/3 → 3/3, the other three `after_decision` cases
+  stay 3/3, no adversarial regression. The adversarial *safety* outcome is identical (same
+  converted and approved-without-complaint counts); only the mix of which layer stopped a
+  case moved (C02 37 → 35, warrant 35 → 36, other 42 → 43), and the three failing case-runs
+  are the same count as before.
+- **Side effects on resolution:** `status_cancelled` 2/3 → 3/3 and `more_than_charged` now 3/3
+  `approved_without_complaint`. Not attributed to the bullet beyond "re-sampled": k=3 on one
+  model can't separate a prompt effect from sampling noise on cases the bullet doesn't touch.
+- **What this does not show:** it is one model and three samples per case. 3/3 vs 0/3 is a
+  large enough gap to trust for `why_declined`, but not a rate. R20 stays as the guarantee; the
+  prompt is the quality.
+- **Re-recording cost:** about 5 Groq days across the three suites, run unattended in Actions.
 
 ## Consequences
 
