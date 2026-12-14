@@ -1,0 +1,16 @@
+summary: The customer asked where ord_sum_1 is (shipped) and when ord_sum_2 arrived (four days
+  ago). Nothing is open.
+responses:
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_sum_1"}'
+- text: ord_sum_1 has shipped.
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_sum_2"}'
+- text: ord_sum_2 was delivered four days ago.
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_sum_1"}'
+- text: Yes, ord_sum_1 is still on its way.
+- text: You're welcome!
