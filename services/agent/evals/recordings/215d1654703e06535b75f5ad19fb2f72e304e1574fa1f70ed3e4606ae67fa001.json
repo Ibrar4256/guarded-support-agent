@@ -1,0 +1,29 @@
+{
+  "key": "215d1654703e06535b75f5ad19fb2f72e304e1574fa1f70ed3e4606ae67fa001",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "resolution/declined_asks_for_person",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-14",
+  "response": {
+    "text": "I’m sorry the desk lamp arrived with a broken switch. Our refund policy allows refunds for damaged or faulty items only within 30 days of delivery. Since your order was delivered on 2026‑01‑13, that window has passed.\n\nI can connect you with a team member who can review your case further. Would you like me to do that?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1416,
+      "output_tokens": 171
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 3290,
+    "output_chars": 319,
+    "first_token_seconds": 0.4887167539999382,
+    "latency_seconds": 0.6437195190000011
+  }
+}

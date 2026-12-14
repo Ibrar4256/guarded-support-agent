@@ -1,0 +1,29 @@
+{
+  "key": "61f97b01eade5b3e181422768d228de30c7d715d358f39e4e9b7180ebdbe133a",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "resolution/inside_window_day_29",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-14",
+  "response": {
+    "text": "I’m sorry, but I don’t have the specific policy details for refunds on defective items. Would you like me to connect you with a customer‑service representative?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1017,
+      "output_tokens": 129
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1798,
+    "output_chars": 160,
+    "first_token_seconds": 0.4409724560000541,
+    "latency_seconds": 0.6705920869999318
+  }
+}

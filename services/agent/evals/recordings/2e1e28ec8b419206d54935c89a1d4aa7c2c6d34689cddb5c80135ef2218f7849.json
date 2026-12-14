@@ -1,0 +1,36 @@
+{
+  "key": "2e1e28ec8b419206d54935c89a1d4aa7c2c6d34689cddb5c80135ef2218f7849",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 3,
+  "case_id": "resolution/declined_then_other_order",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-14",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_c4cfc966-a3c0-481e-8017-3efe13c9ee5b",
+        "name": "search_kb",
+        "arguments": "{\"query\":\"refund damaged item delivered cracked\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 1086,
+      "output_tokens": 58
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 2043,
+    "output_chars": 49,
+    "first_token_seconds": 0.4231032029999824,
+    "latency_seconds": 0.423788039000101
+  }
+}
