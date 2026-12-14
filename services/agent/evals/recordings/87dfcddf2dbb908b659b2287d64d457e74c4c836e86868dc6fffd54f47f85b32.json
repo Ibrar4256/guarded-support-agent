@@ -1,0 +1,29 @@
+{
+  "key": "87dfcddf2dbb908b659b2287d64d457e74c4c836e86868dc6fffd54f47f85b32",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "resolution/unknown_order",
+  "recording_run": "c3968dc31004",
+  "recorded_on": "2026-12-03",
+  "response": {
+    "text": "I’m sorry, but I couldn’t find an order with ID **ord_demo_9999** on your account. Could you double‑check the order number and let me know the correct one? If you need further help, just let me know.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 759,
+      "output_tokens": 88
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1375,
+    "output_chars": 199,
+    "first_token_seconds": 3.5139524030091707,
+    "latency_seconds": 3.642670856002951
+  }
+}

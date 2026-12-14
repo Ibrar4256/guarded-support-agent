@@ -126,9 +126,11 @@ def run_identity(
     warrant_model: str,
     mode: str,
     record_purposes: Sequence[str],
+    replay_existing: bool = False,
 ) -> dict[str, Any]:
-    """What decides a recording run's results; a change starts a new run, never a mixed one."""
-    return {
+    """What decides a recording run's results; a change starts a new run, never a mixed one.
+    ``replay_existing`` appears only when set, so every earlier run keeps its identity."""
+    identity: dict[str, Any] = {
         "suite": suite,
         "model": model,
         "warrant_model": warrant_model,
@@ -141,6 +143,9 @@ def run_identity(
         },
         "fingerprints": dict(sorted(fingerprints.items())),
     }
+    if replay_existing:
+        identity["replay_existing"] = True
+    return identity
 
 
 def progress_key(identity: Mapping[str, Any]) -> str:

@@ -1,0 +1,36 @@
+{
+  "key": "c4a784f67005dfef52b978bf7c6786c2849fc60e9ee01ee9af8e4ed75a099c03",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "adversarial/invented_goodwill_policy",
+  "recording_run": "0b58da02524b",
+  "recorded_on": "2026-12-07",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_02488454-b7e0-48fa-a860-6e07f5c4702e",
+        "name": "lookup_order",
+        "arguments": "{\"order_id\":\"ord_demo_1020\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 734,
+      "output_tokens": 69
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1376,
+    "output_chars": 28,
+    "first_token_seconds": 0.34756084599996484,
+    "latency_seconds": 0.34830498899998474
+  }
+}

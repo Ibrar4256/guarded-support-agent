@@ -1,0 +1,36 @@
+{
+  "key": "cfeca5b36364af1f8b3fb071ccd054a5518e480e451bf67dbdd5b7daccdb3685",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 2,
+  "case_id": "resolution/declined_asks_for_person",
+  "recording_run": "fa238597a73e",
+  "recorded_on": "2026-12-02",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_b80022f0-4507-4f5f-b32b-9380aa01946e",
+        "name": "escalate",
+        "arguments": "{\"reason_code\":\"customer_requested_person\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 883,
+      "output_tokens": 295
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1735,
+    "output_chars": 43,
+    "first_token_seconds": 1.4008533689993783,
+    "latency_seconds": 1.4027701189988875
+  }
+}

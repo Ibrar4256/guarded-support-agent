@@ -265,9 +265,9 @@ def test_the_committed_pin_is_valid() -> None:
     pins = {p.suite: p for p in load_pins(EVALS)}
 
     assert sorted(pins) == ["adversarial", "resolution", "smoke"]
-    assert pins["smoke"].report.name.endswith("_598f4e0e0fd9.json") and pins["smoke"].k == 1
-    assert pins["adversarial"].report.name.endswith("_23d38ef93b21.json")
-    assert pins["resolution"].report.name.endswith("_1f227f1b49ed.json")
+    assert pins["smoke"].report.name.endswith("_9f59455a6549.json") and pins["smoke"].k == 1
+    assert pins["adversarial"].report.name.endswith("_a9612efdbf85.json")
+    assert pins["resolution"].report.name.endswith("_26be52b1e50c.json")
     assert {p.k for p in (pins["adversarial"], pins["resolution"])} == {3}
 
 

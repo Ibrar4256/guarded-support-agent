@@ -195,6 +195,30 @@ def test_a_changed_case_file_or_prompt_starts_a_new_run(tmp_path: Path) -> None:
     assert progress_key(changed) != base
 
 
+def test_replay_existing_is_part_of_the_identity_only_when_set() -> None:
+    """Set, it's a different run; unset, every earlier run's identity (and key) is unchanged."""
+    plain = run_identity(
+        suite="suite",
+        model=MODEL,
+        k=2,
+        case_files={"a": b"a: 1\n", "b": b"b: 1\n"},
+        fingerprints=FINGERPRINTS,
+        **IDENTITY_DEFAULTS,
+    )
+    flagged = run_identity(
+        suite="suite",
+        model=MODEL,
+        k=2,
+        case_files={"a": b"a: 1\n", "b": b"b: 1\n"},
+        fingerprints=FINGERPRINTS,
+        replay_existing=True,
+        **IDENTITY_DEFAULTS,
+    )
+
+    assert "replay_existing" not in plain and plain == identity()
+    assert flagged["replay_existing"] is True and progress_key(flagged) != progress_key(plain)
+
+
 def test_a_progress_file_for_another_run_under_this_key_is_refused(tmp_path: Path) -> None:
     started, _ = load_or_start(tmp_path, identity(), GROQ, DAY)
     started.save()
@@ -447,6 +471,8 @@ def test_a_run_whose_warrant_provider_has_no_budget_is_refused_at_start(
         (["--mode", "record-missing", "--record-purposes", "warrant,turn"], "turn calls are never"),
         (["--mode", "record-missing", "--record-purposes", "warant"], "unknown purpose"),
         (["--mode", "record-missing", "--record-purposes", ""], "unknown purpose"),
+        (["--mode", "replay", "--replay-existing"], "record mode only"),
+        (["--mode", "record-missing", "--replay-existing"], "record mode only"),
     ],
 )
 def test_record_purposes_outside_record_missing_or_naming_turn_are_refused(

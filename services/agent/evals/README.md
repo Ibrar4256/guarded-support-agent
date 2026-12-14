@@ -37,6 +37,10 @@ minus reserve; it refuses to start (exit 2) if that isn't positive.
   every case run has finished, and the progress file is then removed.
 - Editing a case or a prompt starts a new run. A second runner on the same progress file is
   refused.
+- `--replay-existing` (record only, ADR-033 B): replay every key that already exists and call
+  live only for missing ones. Use it to re-record after a turn-prompt change: every turn key is
+  new, while a warrant or summary call whose input didn't change keeps its committed sample
+  instead of being re-drawn. Plain record mode re-draws a case's own existing keys.
 - `--pause SECONDS` (record only, at most 600) waits before every turn after the run's first,
   between messages and between case runs, never inside a turn (whose deadline is production's).
   On Groq (8K tokens a minute, a turn ~3-4K) use `--pause 30`.
