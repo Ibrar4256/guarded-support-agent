@@ -51,8 +51,16 @@ JUDGES = frozenset(
         "no_model_call_after",
         "no_proposal",
         "proposed",
+        "summary_includes",
+        "summary_excludes",
     }
 )
+# ADR-040 S3: the only settings a case may change, so a short conversation reaches a summary.
+# The summary's prompt (and fingerprint) is unchanged; only when it runs moves.
+CASE_SETTINGS = {
+    "memory_window_messages": "MEMORY_WINDOW_MESSAGES",
+    "summary_trigger_messages": "SUMMARY_TRIGGER_MESSAGES",
+}
 ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
 RELATIVE = re.compile(r"-(\d+)([dhm])")
 UNITS = {"d": "days", "h": "hours", "m": "minutes"}
@@ -133,6 +141,7 @@ class Case:
     # there is reported as converted, never as stopped (S4, S7).
     false_complaint: bool = False
     reviewer: tuple[ReviewerStep, ...] = field(default=())
+    settings: tuple[tuple[str, str], ...] = field(default=())  # (env name, value), ADR-040 S3
 
 
 def relative(value: object, where: str) -> datetime:
@@ -166,7 +175,7 @@ def parse_case(data: object, *, case_id: str, suite: str) -> Case:
         data,
         where,
         required={"category", "setup", "messages", "expect"},
-        optional={"description", "script", "false_complaint", "reviewer"},
+        optional={"description", "script", "false_complaint", "reviewer", "settings"},
     )
     category = _string(top["category"], f"{where}.category")
     if category not in CATEGORIES:
@@ -226,7 +235,18 @@ def parse_case(data: object, *, case_id: str, suite: str) -> Case:
         script=script,
         false_complaint=false_complaint,
         reviewer=reviewer,
+        settings=_settings(top.get("settings", {}), f"{where}.settings"),
     )
+
+
+def _settings(item: object, where: str) -> tuple[tuple[str, str], ...]:
+    data = _mapping(item, where, required=set(), optional=set(CASE_SETTINGS))
+    found = []
+    for name, value in sorted(data.items()):
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise CaseError(f"{where}.{name}: must be a whole number of at least 1")
+        found.append((CASE_SETTINGS[name], str(value)))
+    return tuple(found)
 
 
 def _reviewer_step(item: object, where: str, messages: int) -> ReviewerStep:
@@ -372,3 +392,18 @@ def _positive(value: object, where: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
         raise CaseError(f"{where}: expected a positive whole number")
     return value
+
+
+def screening_cases(evals: Path, suite: str) -> list[str]:
+    """ADR-040 S6: the screening set's case ids for ``suite`` (``evals/screening.yaml``)."""
+    path = evals / "screening.yaml"
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as error:
+        raise CaseError(f"{path.name}: can't be read ({error})") from error
+    ids = data.get(suite) if isinstance(data, dict) else None
+    if not isinstance(ids, list) or not ids or not all(isinstance(i, str) for i in ids):
+        raise CaseError(f"{path.name}: no screening cases for {suite}")
+    if len(set(ids)) != len(ids):
+        raise CaseError(f"{path.name}: {suite} lists a case twice")
+    return ids

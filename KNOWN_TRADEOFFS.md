@@ -935,3 +935,22 @@ lives in `WEEKLY_LOG.md`.
   Worth a look if it happens a third time; for now, the fix is the same one-line
   `insert into customers (id) values ('<Demo Customer's Clerk id>')`.
 
+
+## Model comparison and verification (ADR-040)
+
+- **Nothing is verified yet.** `verify` exists, but needs reports that record their prompt
+  fingerprints; every pinned report predates that, so the first verification waits for a re-pin
+  on the final prompt (after KB and S6).
+- **A summary model still can't be verified:** the summary suite's mechanism is built (case
+  `settings`, summary judges), its cases aren't (they need their own recording and pin), so
+  `APP_ENV=production` still can't start.
+- **A case may shorten the summary trigger.** Summary cases run with a window and trigger of 2–3
+  messages instead of 12 and 8; the summary prompt is identical, but a summary over 8 real
+  messages is longer and harder than one over 2. Accepted for cost (option A was ~300 calls).
+- **"No worse than the incumbent" inherits the incumbent's accepted risks:** a candidate may
+  convert the same social bypasses Groq does (ADR-029 S5), case by case, and no more.
+- **Cloudflare's neurons aren't budgeted;** its token budget is set by hand from neuron rates.
+- **Two code paths have no distinguishing test:** which provider cools down after a summary
+  quota error (the summary pool member), and `summary_includes` reading the latest summary rather
+  than any.
+- **The recording workflow is still Groq-only** (S7 not built).

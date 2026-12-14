@@ -8,7 +8,9 @@ import pytest
 import yaml
 from agent_testing.evals.__main__ import main
 from agent_testing.evals.budget import (
+    DAILY_REQUESTS_VAR,
     DAILY_VAR,
+    RESERVE_REQUESTS_VAR,
     RESERVE_VAR,
     Budget,
     BudgetRefused,
@@ -267,6 +269,82 @@ def test_the_run_stops_once_any_budgeted_provider_has_spent_its_budget(tmp_path:
     assert stopped is not None and "gemini" in stopped and "groq" not in stopped
 
 
+# --- request budgets (ADR-040 S5) ---------------------------------------------------------------
+
+
+def test_a_request_budget_is_optional_and_is_daily_minus_reserve() -> None:
+    environ = {DAILY_VAR: "openrouter:1000000", RESERVE_VAR: "openrouter:0"}
+    assert budget_from_env(environ, "openrouter").requests is None
+    budget = budget_from_env(
+        {**environ, DAILY_REQUESTS_VAR: "openrouter:50", RESERVE_REQUESTS_VAR: "openrouter:10"},
+        "openrouter",
+    )
+    assert budget.requests == 40
+
+
+@pytest.mark.parametrize(
+    ("extra", "message"),
+    [
+        ({DAILY_REQUESTS_VAR: "openrouter:50"}, "needs it in both"),
+        ({RESERVE_REQUESTS_VAR: "openrouter:5"}, "needs it in both"),
+        ({DAILY_REQUESTS_VAR: "openrouter:50", RESERVE_REQUESTS_VAR: "openrouter:50"}, "cut into"),
+    ],
+)
+def test_a_half_set_or_reserve_eating_request_budget_is_refused(
+    extra: dict[str, str], message: str
+) -> None:
+    environ = {DAILY_VAR: "openrouter:1000000", RESERVE_VAR: "openrouter:0", **extra}
+    with pytest.raises(BudgetRefused, match=message):
+        budget_from_env(environ, "openrouter")
+
+
+def test_the_run_stops_when_requests_run_out_before_tokens(tmp_path: Path) -> None:
+    budgets = {"openrouter": Budget("openrouter", 10**6, 0, 50, 10)}
+    started, _ = load_or_start(tmp_path, identity(), ("openrouter",), DAY)
+    many = result("a", 1, spent={"openrouter": 100})
+    many.requests = {"openrouter": 39}
+    started.record(many)
+    assert started.exhausted(budgets) is None
+    one = result("b", 1, spent={"openrouter": 1})
+    one.requests = {"openrouter": 1}
+
+    started.charge(one)
+
+    stopped = started.exhausted(budgets)
+    assert stopped is not None and "request budget" in stopped and "40 of 40" in stopped
+
+
+def test_requests_survive_a_resume_and_reset_on_a_new_day(tmp_path: Path) -> None:
+    started, _ = load_or_start(tmp_path, identity(), GROQ, DAY)
+    counted = result("a", 1)
+    counted.requests = {"groq": 3}
+    started.record(counted)
+    started.save()
+
+    again, _ = load_or_start(tmp_path, identity(), GROQ, DAY)
+    tomorrow, _ = load_or_start(tmp_path, identity(), GROQ, "2026-11-23")
+
+    assert again.requests_used_today == {"groq": 3}
+    assert tomorrow.requests_used_today == {}
+    assert again.results[0].requests == {"groq": 3}
+
+
+def test_a_progress_file_from_before_request_budgets_still_resumes(tmp_path: Path) -> None:
+    """The KB re-record's progress files predate ADR-040 S5; they must resume, not refuse."""
+    started, _ = load_or_start(tmp_path, identity(), GROQ, DAY)
+    started.record(result("a", 1))
+    started.save()
+    data = json.loads(started.path.read_text())
+    del data["requests_used_today"]
+    for item in data["results"]:
+        del item["requests"]
+    started.path.write_text(json.dumps(data))
+
+    again, resumed = load_or_start(tmp_path, identity(), GROQ, DAY)
+
+    assert resumed and again.requests_used_today == {} and again.results[0].requests == {}
+
+
 def test_a_progress_file_budgeted_for_other_providers_is_refused(tmp_path: Path) -> None:
     started, _ = load_or_start(tmp_path, identity(), ("gemini", "groq"), DAY)
     started.save()
@@ -333,6 +411,35 @@ def test_a_run_budgets_every_provider_it_may_call_live_and_no_other(
 ) -> None:
     config = RunConfig("suite", mode, MODEL, warrant_model=warrant_model, record_purposes=purposes)
     assert live_providers(config) == expected
+
+
+def test_a_summary_model_is_budgeted_on_its_own_provider() -> None:
+    config = RunConfig("suite", Mode.RECORD, MODEL, summary_model=WARRANT_MODEL)
+    assert live_providers(config) == ("gemini", "groq")
+    missing = RunConfig(
+        "suite",
+        Mode.RECORD_MISSING,
+        MODEL,
+        summary_model=WARRANT_MODEL,
+        record_purposes=frozenset({Purpose.SUMMARY}),
+    )
+    assert live_providers(missing) == ("gemini",)
+
+
+def test_the_summary_model_is_part_of_the_identity_only_when_set() -> None:
+    def identity(**extra: Any) -> dict[str, Any]:
+        return run_identity(
+            suite="suite",
+            model=MODEL,
+            k=2,
+            case_files={"a": b"a: 1\n"},
+            fingerprints=FINGERPRINTS,
+            **IDENTITY_DEFAULTS,
+            **extra,
+        )
+
+    assert "summary_model" not in identity()
+    assert progress_key(identity(summary_model=WARRANT_MODEL)) != progress_key(identity())
 
 
 def test_budgets_refuse_when_any_live_provider_has_no_entry() -> None:

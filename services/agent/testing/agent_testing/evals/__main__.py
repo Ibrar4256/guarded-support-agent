@@ -51,7 +51,7 @@ from agent_testing.evals.budget import (
     run_identity,
     today,
 )
-from agent_testing.evals.cases import Case, load_suite
+from agent_testing.evals.cases import Case, load_suite, screening_cases
 from agent_testing.evals.databases import EvalDatabases
 from agent_testing.evals.judges import check_args
 from agent_testing.evals.pin import DIFFERENT, compare
@@ -83,12 +83,16 @@ def main(
     parser.add_argument(
         "--warrant-model", help="provider:model for the warrant check (default: --model)"
     )
+    parser.add_argument("--summary-model", help="provider:model for summaries (default: --model)")
     parser.add_argument(
         "--record-purposes",
         help="record-missing: comma-separated purposes to record (default: warrant,summary)",
     )
     parser.add_argument("--k", type=int, default=1)
     parser.add_argument("--case", action="append", help="only these case ids")
+    parser.add_argument(
+        "--screening", action="store_true", help="only the suite's screening set (ADR-040 S6)"
+    )
     parser.add_argument("--cases-root", type=Path, default=EVALS / "cases")
     parser.add_argument("--recordings", type=Path, default=EVALS / "recordings")
     parser.add_argument("--progress", type=Path, default=EVALS / "progress")
@@ -122,6 +126,8 @@ def main(
         parser.error("--pause applies to record and record-missing only")
     if args.record_purposes is not None and mode is not Mode.RECORD_MISSING:
         parser.error("--record-purposes applies to record-missing mode only")
+    if args.screening and args.case:
+        parser.error("--screening and --case can't be combined")
     if args.replay_existing and mode is not Mode.RECORD:
         parser.error("--replay-existing applies to record mode only")
     record_purposes = frozenset[Purpose]()
@@ -140,10 +146,13 @@ def main(
         recordings=args.recordings,
         pause=args.pause,
         warrant_model=args.warrant_model,
+        summary_model=args.summary_model,
         record_purposes=record_purposes,
         replay_existing=args.replay_existing,
     )
     cases = load_suite(config.cases_root, config.suite)
+    if args.screening:
+        args.case = screening_cases(config.cases_root.parent, config.suite)
     if args.case:
         unknown = set(args.case) - {case.id for case in cases}
         if unknown:
@@ -222,6 +231,7 @@ def _record(
         mode=config.mode.value,
         record_purposes=[purpose.value for purpose in config.record_purposes],
         replay_existing=config.replay_existing,
+        summary_model=config.summary_model,
     )
     # Read before the run: a recording run's own files would mark the tree dirty afterwards.
     commit = commit_sha()
