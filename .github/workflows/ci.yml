@@ -1,5 +1,5 @@
-# CI (ADR-007): per-service checks and the eval replay gate (ADR-030) in parallel, then
-# cross-service boundary checks.
+# CI (ADR-007): per-service checks, the web app's checks and the eval replay gate (ADR-030) in
+# parallel, then cross-service boundary checks.
 # PR checks are deterministic and need no secrets (ADR-006, ADR-008).
 name: CI
 
@@ -46,6 +46,26 @@ jobs:
 
       - name: Checks
         run: scripts/ci/service_checks.sh ${{ matrix.service }}
+
+  web:
+    name: web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies from the lockfile
+        run: npm ci
+        working-directory: web
+
+      - name: Checks
+        run: scripts/ci/web_checks.sh
 
   evals:
     name: eval replay
@@ -110,6 +130,8 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Service independence (ADR-007)
         run: uv run --no-project --python 3.12 python scripts/ci/check_service_independence.py
+      - name: The eval recording's daily accounting (ADR-038)
+        run: scripts/evals/test_record_day.sh
       - name: Production image has no test code (ADR-007, ADR-011)
         run: scripts/ci/production_image_check.sh refund_api
       - name: Production image has no test code (agent)

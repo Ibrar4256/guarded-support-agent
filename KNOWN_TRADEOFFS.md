@@ -897,8 +897,20 @@ lives in `WEEKLY_LOG.md`.
   by side, oldest first; no priority, no assignment, no SLA alert. Fine at demo scale.
 - **No expiry backstop.** An unattended queue keeps customers in review indefinitely (ADR-034
   rejected time-based expiry as a release; as an *alert* it's the noted revisit).
-- **The web app has no CI job.** `tsc`, `eslint` and `next build` were run locally for this
-  change; nothing in CI would catch a broken reviewer page.
+- **The web app's CI job checks types, lint and that it builds, nothing more.** There are no
+  component or browser tests: a page that builds but misbehaves (a wrong API path, a dialog that
+  never closes) still needs a hands-on check. The `web` job also isn't one of `main`'s required
+  checks until branch protection is updated.
+
+## Run trace (ADR-036)
+
+- **A trace can have gaps.** Steps (and model calls) are written best-effort; a failed write
+  is a warning in the log, not an alert, and the trace shows a placeholder call or nothing.
+- **"Outputs" are kinds and sizes, not bodies.** Deliberate (no second copy of customer data or
+  prompts), but a reviewer can't see what a lookup actually returned, only that it was found.
+- **No timeline across sources:** events and turns are shown in their own orders because events
+  carry neither a timestamp nor a turn id.
+- **No retention policy:** `turn_steps` grows forever, like `llm_calls`.
 
 ## Agent Dockerfile (ADR-007 pattern, ADR-025 S3)
 

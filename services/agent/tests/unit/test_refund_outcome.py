@@ -16,7 +16,6 @@ from hypothesis import strategies as st
 from hypothesis.errors import NoSuchExample
 
 from agent.core.refund_outcome import (
-    REJECTING_CODES,
     RESPONSE_SIZE_CAP_BYTES,
     ConfigReadKind,
     HttpResult,
@@ -42,6 +41,10 @@ REFUND = {
     "action_id": "act_1",
     "created_at": "2026-11-12T10:00:00Z",
 }
+# The oracle's own statement of ADR-010: the business codes that may reject. Written out here,
+# not imported from the module under test, so a code added to (or dropped from) REJECTING_CODES
+# there makes these tests fail instead of moving with it.
+BUSINESS_CODES = frozenset({"refund_exceeds_charge", "charge_not_found", "currency_mismatch"})
 
 
 def body(value: Any) -> bytes:
@@ -69,8 +72,8 @@ TABLE: list[tuple[str, int | None, Any, SendKind, bool]] = [
     ("409 in flight", 409, {"status": "in_flight"}, SendKind.RETRY, False),
     ("429", 429, None, SendKind.RETRY, False),
     *[
-        (f"400 {code}", 400, {"code": code.value, "fields": []}, SendKind.REJECTED, False)
-        for code in sorted(REJECTING_CODES)
+        (f"400 {code}", 400, {"code": code, "fields": []}, SendKind.REJECTED, False)
+        for code in sorted(BUSINESS_CODES)
     ],
     (
         "400 invalid_request",
@@ -144,12 +147,22 @@ bodies = st.one_of(
 # Biased toward the statuses the protocol names, so REJECTED and CONFIRMED actually occur;
 # uniform 100-599 almost never draws "400 + a business code" (a vacuous property, AS-28).
 NAMED_STATUSES = [200, 201, 302, 400, 401, 403, 404, 408, 409, 422, 429, 500, 503]
-results = st.builds(
+arbitrary_results = st.builds(
     HttpResult,
     status=st.none() | st.sampled_from(NAMED_STATUSES) | st.integers(min_value=100, max_value=599),
     body=bodies,
     retry_after=st.none() | st.text(max_size=12),
 )
+# The protocol's own error responses, drawn directly: from the arbitrary branch alone, "400 +
+# invalid_request" (the ADR-010 bug's exact input) was about 1 draw in 1,500, so the property
+# test's 400 examples usually never tried it, and its negative control failed CI at random.
+error_responses = st.builds(
+    HttpResult,
+    status=st.sampled_from([400, 409, 422]),
+    body=st.sampled_from([*RefundErrorCode, "nope"]).map(lambda code: body({"code": code})),
+    retry_after=st.none(),
+)
+results = st.one_of(arbitrary_results, error_responses)
 
 Classifier = Callable[[HttpResult, SentRefund], SendOutcome]
 
@@ -162,7 +175,7 @@ def rejects_only_business_codes(classify: Classifier, result: HttpResult) -> boo
         code = json.loads(result.body)["code"]
     except (ValueError, TypeError, KeyError):
         return False
-    return result.status == 400 and code in {c.value for c in REJECTING_CODES}
+    return result.status == 400 and code in BUSINESS_CODES
 
 
 def confirms_only_matching_201(classify: Classifier, result: HttpResult) -> bool:
@@ -214,12 +227,25 @@ def trusts_any_201(result: HttpResult, sent: SentRefund) -> SendOutcome:
     return classify_send(result, sent)
 
 
+# Derandomized: each control makes the same search on every machine, so it can't pass locally
+# and fail in CI (or the reverse) on luck.
+CONTROL_SEARCH = settings(max_examples=2_000, derandomize=True, database=None)
+
+
 def test_control_property_catches_invalid_request_rejecting() -> None:
-    find(results, lambda r: not rejects_only_business_codes(invalid_request_rejects, r))
+    find(
+        results,
+        lambda r: not rejects_only_business_codes(invalid_request_rejects, r),
+        settings=CONTROL_SEARCH,
+    )
 
 
 def test_control_property_catches_trusting_any_201() -> None:
-    find(results, lambda r: not confirms_only_matching_201(trusts_any_201, r))
+    find(
+        results,
+        lambda r: not confirms_only_matching_201(trusts_any_201, r),
+        settings=CONTROL_SEARCH,
+    )
 
 
 def test_real_classifier_has_no_counterexample_for_the_control_searches() -> None:

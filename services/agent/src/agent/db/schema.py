@@ -404,6 +404,34 @@ llm_calls = Table(
 Index("ix_llm_calls_created_at", llm_calls.c.created_at)
 Index("ix_llm_calls_run_id", llm_calls.c.run_id)
 
+# ADR-036: one append-only row per tool call the model made; telemetry, so no foreign keys.
+# Arguments are the validated, identity-free tool arguments; a malformed call stores none.
+turn_steps = Table(
+    "turn_steps",
+    metadata,
+    Column("id", BigInteger, primary_key=True, autoincrement=True),
+    Column("conversation_id", UUID(as_uuid=True), nullable=False),
+    Column("run_id", UUID(as_uuid=True), nullable=False),
+    Column("turn_id", UUID(as_uuid=True), nullable=False),
+    Column("step", Integer, nullable=False),
+    Column("call_index", Integer, nullable=False),
+    Column("tool", Text, nullable=False),
+    # none_as_null: a malformed call's None must be SQL NULL, not the JSON value null, or the
+    # arguments_iff_valid check rejects the row (and the best-effort write drops it silently).
+    Column("arguments", JSONB(none_as_null=True)),
+    Column("result_kind", Text, nullable=False),
+    Column("result_bytes", Integer),
+    Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
+    CheckConstraint(
+        "step >= 1 AND call_index >= 0 AND (result_bytes IS NULL OR result_bytes >= 0)",
+        name="non_negative",
+    ),
+    CheckConstraint(
+        "(result_kind = 'malformed') = (arguments IS NULL)", name="arguments_iff_valid"
+    ),
+)
+Index("ix_turn_steps_run_id", turn_steps.c.run_id)
+
 policy_controls = Table(
     "policy_controls",
     metadata,

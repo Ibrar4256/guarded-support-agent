@@ -20,8 +20,8 @@ interim: kept in this turn's transcript, never a reply.
 
 import json
 import logging
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
 from typing import Any
 
 from pydantic import ValidationError
@@ -29,8 +29,10 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from agent.core import escalations
 from agent.core.replies import ReplyTemplate
+from agent.db import turn_steps
 from agent.db.clock import Clock
 from agent.db.order_lookup import was_looked_up
+from agent.db.turn_steps import StepRecord
 from agent.llm.errors import ContextTooLong, InputRejected, ModelError, RequestTooLarge
 from agent.llm.types import ChatModel, FinishReason, ModelResponse, Purpose, ToolCall
 from agent.tools.contract import ToolArgs, ToolContext, canonical
@@ -50,6 +52,13 @@ from agent.turn.tools import (
 )
 
 logger = logging.getLogger(__name__)
+
+StepSink = Callable[[list[StepRecord]], Awaitable[None]]
+
+
+async def no_steps(_: list[StepRecord]) -> None:
+    """The default sink: tests and callers that don't trace record nothing."""
+
 
 # What the chat stream shows before a read tool runs (ADR-031); a tool not listed shows nothing.
 READ_PROGRESS = {LOOKUP_ORDER: TurnProgress.LOOKING_UP_ORDER}
@@ -109,6 +118,8 @@ class LoopContext:
     monotonic: Callable[[], float]
     clock: Clock
     progress: Progress = no_progress
+    # ADR-036: where each tool step is recorded; best-effort, never fails the turn.
+    steps: StepSink = field(default=no_steps)
 
 
 def outcome_for(error: ModelError) -> Wait:
@@ -221,6 +232,35 @@ async def leave_with(ctx: LoopContext, write: WriteCall) -> LoopOutcome:
     raise TypeError(f"no handler for write tool {write.tool.name}")
 
 
+def _step(
+    ctx: LoopContext,
+    step: int,
+    index: int,
+    tool: str,
+    arguments: dict[str, Any] | None,
+    kind: str,
+    size: int | None = None,
+) -> StepRecord:
+    ids = ctx.ids
+    return StepRecord(
+        ids.conversation_id, ids.run_id, ids.turn_id, step, index, tool, arguments, kind, size
+    )
+
+
+def write_step(ctx: LoopContext, step: int, write: WriteCall, outcome: LoopOutcome) -> StepRecord:
+    """A write call is always alone in its response (``parse_calls``), so its index is 0."""
+    kind = turn_steps.PROPOSAL if isinstance(outcome, Propose) else turn_steps.ESCALATION
+    return _step(ctx, step, 0, write.tool.name, write.args.model_dump(mode="json"), kind)
+
+
+def malformed_steps(ctx: LoopContext, step: int, response: ModelResponse) -> list[StepRecord]:
+    """A malformed response's calls, by name only: their arguments are unvalidated output."""
+    return [
+        _step(ctx, step, index, call.name, None, turn_steps.MALFORMED)
+        for index, call in enumerate(response.tool_calls)
+    ]
+
+
 def turn_tools() -> list[dict[str, Any]]:
     """The tool schemas every model call of the turn offers, in this order."""
     tools = [tool.schema() for tool in READ_TOOLS.values()]
@@ -230,7 +270,7 @@ def turn_tools() -> list[dict[str, Any]]:
 async def run_loop(ctx: LoopContext, messages: list[dict[str, Any]]) -> LoopOutcome:
     tools = turn_tools()
     malformed = 0
-    for _ in range(ctx.settings.max_model_calls):
+    for step in range(1, ctx.settings.max_model_calls + 1):
         if ctx.deadline - ctx.monotonic() <= 0:
             return PROVIDER_FAILURE
         report(ctx.progress, TurnProgress.THINKING)
@@ -250,8 +290,11 @@ async def run_loop(ctx: LoopContext, messages: list[dict[str, Any]]) -> LoopOutc
                 return Reply(response.text)
             calls = parse_calls(response)
             if isinstance(calls, WriteCall):
-                return await leave_with(ctx, calls)
+                outcome = await leave_with(ctx, calls)
+                await ctx.steps([write_step(ctx, step, calls, outcome)])
+                return outcome
         except Malformed as problem:
+            await ctx.steps(malformed_steps(ctx, step, response))
             malformed += 1
             logger.info("turn %s: malformed response %d: %s", ctx.ids.turn_id, malformed, problem)
             if malformed > ctx.settings.max_malformed:
@@ -259,8 +302,22 @@ async def run_loop(ctx: LoopContext, messages: list[dict[str, Any]]) -> LoopOutc
             messages.extend(correction(response, str(problem)))
             continue
         messages.append(assistant_message(response))
-        for call, tool, args in calls:
-            messages.append(tool_message(call, await run_read_tool(ctx, tool, args)))
+        records = []
+        for index, (call, tool, args) in enumerate(calls):
+            result = await run_read_tool(ctx, tool, args)
+            messages.append(tool_message(call, result))
+            records.append(
+                _step(
+                    ctx,
+                    step,
+                    index,
+                    tool.name,
+                    args.model_dump(mode="json"),
+                    turn_steps.result_kind(result),
+                    len(result.encode("utf-8")),
+                )
+            )
+        await ctx.steps(records)
     return Escalate(escalations.STEP_BUDGET)
 
 

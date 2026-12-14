@@ -2189,3 +2189,24 @@ reviewer page was checked locally (`tsc`, `eslint`, `next build`); that's in the
 
 **Next:** ADR-033 B part 2 (the prompt bullet and the full re-record).
 
+### Agent + web + CI: a web CI job, and a step-by-step run trace (ADR-036, 2026-12-02)
+
+**What shipped:** a `web` CI job (typegen, tsc, eslint, next build); a README that matches what's
+built, with a cost section from measured usage; ADR-035 (KB search) accepted for after the
+re-record; ADR-037 drafted (blocked on S8). Then ADR-036: every tool call the model makes is
+recorded (`turn_steps`), and a reviewer Trace page shows a run's turns, model calls with their
+tool steps, decisions and totals.
+
+**What broke, twice:** the new web job failed in CI on `LayoutProps`, a type Next generates
+into `.next/`; my local run passed only because an old `.next` was lying around. Fixed with
+`next typegen` first, and verified from a deleted `.next`. Then the trace's own test caught that
+a Python `None` goes into a JSONB column as JSON `null`, not SQL `NULL`: every malformed step
+violated a check, and because the write is best-effort it vanished with only a log line.
+
+**What I learned:** two flavours of the same lesson. A check that passes in a warm local tree
+proves less than it looks; reproduce the clean state. And "best-effort, never fails the turn" is
+also "fails silently": the test that asserts the row exists is the only thing that would have
+noticed, so it now also asserts the failure is logged.
+
+**Next:** resume ADR-033 B's re-record (resolution 46/123 done), then adversarial and smoke.
+
