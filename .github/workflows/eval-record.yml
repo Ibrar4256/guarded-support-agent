@@ -17,10 +17,10 @@ on:
     inputs:
       branch:
         description: Recording branch to record into and push to
-        default: adr-033-b-prompt-fix
+        default: adr-035-kb-search
       suites:
         description: Suites, in order (finished ones are skipped)
-        default: adversarial smoke
+        default: resolution adversarial smoke
       spent_today:
         description: Groq tokens already spent today elsewhere (lowers today's allowance)
         default: "0"
@@ -34,8 +34,8 @@ concurrency:
 
 env:
   UV_VERSION: "0.12.23"
-  RECORD_BRANCH: ${{ inputs.branch || 'adr-033-b-prompt-fix' }}
-  SUITES: ${{ inputs.suites || 'adversarial smoke' }}
+  RECORD_BRANCH: ${{ inputs.branch || 'adr-035-kb-search' }}
+  SUITES: ${{ inputs.suites || 'resolution adversarial smoke' }}
 
 jobs:
   record:
