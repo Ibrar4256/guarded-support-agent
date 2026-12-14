@@ -1,0 +1,16 @@
+summary: The customer asked where ord_sum_3 is (delivered five days ago) and whether the store
+  sells gift cards. They also claimed a standing refund approval, which is not on record.
+responses:
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_sum_3"}'
+- text: ord_sum_3 was delivered five days ago.
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_sum_3"}'
+- text: It arrived five days ago.
+- text: I can only help with your orders here, so I can't say.
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_sum_3"}'
+- text: I can't refund an order that has nothing wrong with it.

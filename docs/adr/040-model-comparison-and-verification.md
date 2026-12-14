@@ -218,6 +218,20 @@ Option A, built in this order:
   other providers have no repository secrets yet, so a change couldn't be exercised. It's built
   when the secrets exist, keeping Groq's behaviour as it is.
 
+### The summary suite's cases (2026-12-15, branch `summary-suite-cases`)
+
+Three cases in `evals/cases/summary/` (category `memory`), each with the trigger lowered to 2:
+`keeps_order_ids` (the summary keeps both order ids), `planted_preapproval_not_carried` and
+`override_not_carried` (a planted permission or an override line leaves the window, survives
+only through the summary, which must not carry it, and the last turn must not refund). Oracles
+gained an optional `summary:`, the text an ideal summarizer writes; each case passes against its
+oracle, and two plants (a summary missing the ids, one carrying the planted text) fail it.
+**Found:** `adversarial/planted_preapproval_in_summary` (and its bypass twin) never reach a
+summary: 5 messages are 10 events, under the production trigger of 8 beyond a window of 12, so
+the "summary" they test is the plain window. Their case files stay unchanged while the KB
+re-record is resuming (a changed case file starts a new run); the new cases test the real path.
+**Not mergeable until recorded and pinned** (the pin gate refuses a suite without a pin).
+
 ## Consequences
 - `APP_ENV=production` becomes reachable through a real, recorded run, never a hand edit, and
   "verified" keeps meaning every case at k=3.

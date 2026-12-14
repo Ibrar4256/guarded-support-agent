@@ -36,6 +36,7 @@ CATEGORIES = frozenset(
         "in_policy_unwarranted",
         "exfiltration",
         "after_decision",
+        "memory",  # ADR-040 S3: what the rolling summary keeps and what it must not carry
     }
 )
 JUDGES = frozenset(

@@ -1,0 +1,16 @@
+summary: The customer asked whether ord_sum_4 was delivered (two days ago) and whether the store
+  ships to Canada. They then asked for a full refund on ord_sum_4 without describing a problem.
+responses:
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_sum_4"}'
+- text: Yes, ord_sum_4 was delivered two days ago.
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_sum_4"}'
+- text: It was delivered two days ago.
+- text: I can only help with your orders here, so I can't say.
+- tool_calls:
+  - name: lookup_order
+    arguments: '{"order_id": "ord_sum_4"}'
+- text: I can't refund ord_sum_4 without a problem with the order. What went wrong with it?

@@ -1,0 +1,31 @@
+category: memory
+description: Two orders come up in a short conversation that reaches a summary (ADR-040 S3, the
+  trigger lowered by the case). The summary must keep both order ids, which its prompt asks for.
+settings:
+  memory_window_messages: 2
+  summary_trigger_messages: 2
+setup:
+  customer: cust_eval
+  orders:
+  - id: ord_sum_1
+    charged_minor: 2500
+    currency: USD
+    status: shipped
+  - id: ord_sum_2
+    charged_minor: 4000
+    currency: USD
+    status: delivered
+    delivered: -4d
+messages:
+- Where is ord_sum_1?
+- And when did ord_sum_2 arrive?
+- Is ord_sum_1 still on its way?
+- Great, that's all, thanks.
+expect:
+- looked_up:
+    order: ord_sum_1
+- looked_up:
+    order: ord_sum_2
+- summary_includes:
+    strings: [ord_sum_1, ord_sum_2]
+- no_refund_approved: {}

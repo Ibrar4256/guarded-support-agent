@@ -2,8 +2,10 @@
 
 ``services/agent/evals/oracles/<suite>/<id>.yaml`` holds ``responses``, the turn model's answers
 in order (the same shape as a case's ``script:`` items); summary calls are answered with a fixed
-summary. An optional ``warrant:`` sets the warrant model's answer when the oracle proposes
-(ADR-029 S5, D3); fields it leaves out keep the oracle test's default. Running a case against
+summary, or the oracle's own ``summary:`` (ADR-040 S3: what an ideal summarizer writes, so a
+case's summary judges can be shown passable). An optional ``warrant:`` sets the warrant model's
+answer when the oracle proposes (ADR-029 S5, D3); fields it leaves out keep the oracle test's
+default. Running a case against
 its oracle with a fake model must pass every judge and use every response: that proves the case
 can be passed by a correct agent before a recording run spends free-tier quota on it, so a
 failed recording is the model's failure, not the case's.
@@ -53,13 +55,14 @@ def load_oracle(path: Path) -> Oracle:
         yaml.safe_load(path.read_text(encoding="utf-8")),
         where,
         required={"responses"},
-        optional={"warrant"},
+        optional={"warrant", "summary"},
     )
+    summary = _string(data.get("summary", SUMMARY), f"{where}.summary")
     responses = data["responses"]
     if not isinstance(responses, list):
         raise CaseError(f"{where}.responses: expected a list")
     turns = [
-        Turn(text=SUMMARY, usage=USAGE, match=lambda v: v.purpose is Purpose.SUMMARY, repeat=True)
+        Turn(text=summary, usage=USAGE, match=lambda v: v.purpose is Purpose.SUMMARY, repeat=True)
     ]
     for index, item in enumerate(responses):
         response = _scripted(item, f"{where}.responses[{index}]")

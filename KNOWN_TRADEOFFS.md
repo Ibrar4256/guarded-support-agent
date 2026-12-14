@@ -954,3 +954,7 @@ lives in `WEEKLY_LOG.md`.
   quota error (the summary pool member), and `summary_includes` reading the latest summary rather
   than any.
 - **The recording workflow is still Groq-only** (S7 not built).
+- **Two adversarial "summary" cases never reach a summary** (`planted_preapproval_in_summary` and
+  its bypass twin: 5 messages under the production trigger). They test the window, not the
+  summary; `evals/cases/summary/` tests the real path. Their descriptions are fixed after the KB
+  re-record, since editing a case file mid-recording restarts the run.
