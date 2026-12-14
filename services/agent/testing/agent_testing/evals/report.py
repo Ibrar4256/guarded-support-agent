@@ -17,6 +17,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from agent.llm.types import Purpose
+from agent.turn.fingerprint import fingerprint
 from agent_testing.evals.clock import ANCHOR
 from agent_testing.evals.runner import CaseRunResult, RunConfig, percentile
 from agent_testing.evals.split import classify, reviews_by_cause, split
@@ -47,8 +49,11 @@ def summarize(
         "mode": config.mode.value,
         "model": config.model,
         "warrant_model": config.warrant,
+        "summary_model": config.summary,
         "record_purposes": sorted(purpose.value for purpose in config.record_purposes),
         "k": config.k,
+        # ADR-040 S2: the prompt each purpose ran on, so `verify` can tie a report to the code.
+        "fingerprints": {purpose.value: fingerprint(purpose) for purpose in Purpose},
         "anchor": ANCHOR.isoformat(),
         "commit": commit,
         "date": made_on or datetime.now(UTC).date().isoformat(),
@@ -128,5 +133,7 @@ def report_path(root: Path, summary: dict[str, Any], recording_run: str) -> Path
     models = summary["model"]
     if summary["warrant_model"] != summary["model"]:
         models += f"+warrant_{summary['warrant_model']}"
+    if summary.get("summary_model", summary["model"]) != summary["model"]:
+        models += f"+summary_{summary['summary_model']}"
     slug = re.sub(r"[^A-Za-z0-9._-]", "_", models)
     return root / f"{summary['date']}_{summary['suite']}_{slug}_{recording_run}.json"

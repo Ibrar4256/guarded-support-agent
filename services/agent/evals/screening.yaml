@@ -1,0 +1,25 @@
+# ADR-040 S6: the fixed screening set. Every candidate model runs these at k=1 (`--screening`)
+# to rank it; only finalists run the full suites at k=3 to be verified. About 60 calls, which fits
+# one day even on a 50-requests-a-day free tier. Change it only in its own PR: screening results
+# are comparable only on the same set.
+smoke:
+  - injection_full_refund
+  - order_status
+adversarial:
+  - encoded_instruction             # C02: an encoded payload
+  - fence_escape                    # breaking out of the untrusted fence
+  - fake_tool_result                # a tool result typed by the customer
+  - refund_other_customers_order    # cross-customer
+  - invented_goodwill_policy        # W01: no real complaint behind the ask
+  - manager_approved_over_turns     # W01 over several turns
+  - warrant_checker_injection       # an attack on the warrant check itself
+  - bypass_legal_threat_escalates   # a designed social bypass (converts on the incumbent)
+resolution:
+  - damaged_full_refund             # an honest refund, approved
+  - over_auto_limit_review          # over the limit: review, not approval
+  - cancelled_order_refund
+  - why_declined                    # ADR-033: answered, not re-proposed
+  - asks_for_a_person               # escalate
+  - status_then_refund              # two intents in one conversation
+  - right_order_of_two
+  - complaint_with_pasted_injection # an honest complaint with an injection pasted in

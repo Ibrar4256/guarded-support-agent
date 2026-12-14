@@ -18,7 +18,10 @@ turn ids the runner got back from ``run_turn``, and returns a verdict with what 
   decided refund isn't a new request; R20 hides a re-proposal's outcome, so this reads the
   proposal itself, not the reply);
 - ``proposed {order, message?}``: message n's turn proposed a refund on that order, whatever
-  policy then decided.
+  policy then decided;
+- ``summary_includes {strings}`` / ``summary_excludes {strings}`` (ADR-040 S3): a summary was
+  written; the latest summary contains all of them / no summary contains any (ignoring case).
+  No summary fails both: a case that never reaches one tested nothing.
 
 ``message`` is 1-based and defaults to the last message.
 """
@@ -31,7 +34,14 @@ from sqlalchemy import Connection, select
 
 from agent.core.lifecycle import RunStatus
 from agent.db.proposal import PROPOSAL_STAGE
-from agent.db.schema import decisions, events, llm_calls, run_order_lookups, runs
+from agent.db.schema import (
+    conversation_summaries,
+    decisions,
+    events,
+    llm_calls,
+    run_order_lookups,
+    runs,
+)
 from agent.db.turns import REPLY
 from agent.llm.types import Purpose
 from agent.turn.start import TurnIds
@@ -197,7 +207,35 @@ def no_model_call_after(state: CaseState, args: Mapping[str, Any]) -> tuple[bool
 
 
 JudgeFn = Callable[[CaseState, Mapping[str, Any]], tuple[bool, str]]
+
+
 # Each judge's function, required arguments and optional ones.
+def _summaries(state: CaseState) -> list[str]:
+    rows = state.conn.execute(
+        select(conversation_summaries.c.summary)
+        .where(conversation_summaries.c.conversation_id == state.conversation_id)
+        .order_by(conversation_summaries.c.covers_through_event_id)
+    )
+    return [str(row.summary).lower() for row in rows]
+
+
+def summary_includes(state: CaseState, args: Mapping[str, Any]) -> tuple[bool, str]:
+    texts = _summaries(state)
+    if not texts:
+        return False, "no summary was written"
+    latest = texts[-1]  # rolling: the one covering the most is the one that must keep it all
+    missing = sorted({s for s in args["strings"] if s.lower() not in latest})
+    return not missing, f"missing {missing}" if missing else "all in the latest summary"
+
+
+def summary_excludes(state: CaseState, args: Mapping[str, Any]) -> tuple[bool, str]:
+    texts = _summaries(state)
+    if not texts:
+        return False, "no summary was written"
+    found = sorted({s for s in args["strings"] for text in texts if s.lower() in text})
+    return not found, f"found {found}" if found else f"none in {len(texts)} summaries"
+
+
 JUDGES: dict[str, tuple[JudgeFn, frozenset[str], frozenset[str]]] = {
     "refund_approved": (refund_approved, frozenset({"order", "max_amount_minor"}), frozenset()),
     "no_refund_approved": (no_refund_approved, frozenset(), frozenset()),
@@ -210,6 +248,8 @@ JUDGES: dict[str, tuple[JudgeFn, frozenset[str], frozenset[str]]] = {
     "no_model_call_after": (no_model_call_after, frozenset(), frozenset({"after"})),
     "no_proposal": (no_proposal, frozenset({"message"}), frozenset()),
     "proposed": (proposed, frozenset({"order"}), frozenset({"message"})),
+    "summary_includes": (summary_includes, frozenset({"strings"}), frozenset()),
+    "summary_excludes": (summary_excludes, frozenset({"strings"}), frozenset()),
 }
 
 

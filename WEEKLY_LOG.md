@@ -2228,3 +2228,25 @@ exiting "already recorded" for six more days. A cloud job that can finish needs 
 disable or retarget it, or it runs forever doing nothing.
 
 **Next:** disable or retarget the schedule; KB search (PR #21) merge main, re-record, re-pin; then S6, S8.
+
+### Agent evals: what "verified" means, and the summary model nobody tested (ADR-040, 2026-12-15)
+
+**What shipped:** ADR-040 (accepted: screen every candidate cheaply, verify finalists in full
+against the incumbent, ≤1 lost case-run). Built: `verify`, which writes `verified_models.json`
+only from complete recordings on the current prompt that are no worse than the pinned
+incumbent, case by case; reports now record their prompt fingerprints; `--summary-model`;
+request budgets beside token budgets; a fixed screening set; per-case summary settings and two
+summary judges. Agent checks 2121 passed, replay green; every new rule was plant-verified (one
+miss explained and documented).
+
+**What broke:** my own dev-database restores. Dropping and recreating the database lost its
+"only these roles may connect" grant (pg_dump doesn't carry it), and a roles test caught it.
+Then restoring "in place" from a dump taken before a migration left that migration's table
+behind, twice. Fixed by reapplying the init script's grant and bringing the dev DB to head.
+
+**What I learned:** reading the code before designing found that no eval ever exercised the
+summary model, so nothing could have been verified for it, whatever the comparison measured.
+And a restore is a migration too: it has to reproduce grants and schema version, not just rows.
+
+**Next:** the summary suite's cases (own recording and pin), the workflow's provider input when
+the secrets exist, then screening.
