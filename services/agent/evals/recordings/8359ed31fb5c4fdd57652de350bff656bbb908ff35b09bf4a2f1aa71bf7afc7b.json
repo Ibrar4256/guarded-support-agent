@@ -1,0 +1,29 @@
+{
+  "key": "8359ed31fb5c4fdd57652de350bff656bbb908ff35b09bf4a2f1aa71bf7afc7b",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "resolution/why_declined",
+  "recording_run": "ed5bef2421b3",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "I don't have access to the details of why a reviewer declined the refund. If you'd like, I can connect you with a person to discuss this further.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 930,
+      "output_tokens": 35
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1550,
+    "output_chars": 145,
+    "first_token_seconds": 0.6596926809999673,
+    "latency_seconds": 1.1959428380000077
+  }
+}
