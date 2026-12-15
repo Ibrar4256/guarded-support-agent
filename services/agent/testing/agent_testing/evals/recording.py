@@ -245,6 +245,7 @@ class EvalModel:
         self.scripted = 0  # scripted responses used so far
         self.keys: list[str] = []  # every key this run asked for, in order
         self.spent: dict[str, int] = {}  # provider -> tokens of live calls
+        self.requests: dict[str, int] = {}  # provider -> live calls answered (ADR-040 S5)
         self.uncounted = 0  # live calls whose usage the provider didn't fully report
         self.recorded: dict[str, int] = {}  # purpose -> keys recorded
         self.replayed: dict[str, int] = {}  # purpose -> keys answered from recordings
@@ -327,6 +328,7 @@ class EvalModel:
         usage = response.usage
         spent = 0 if usage is None else usage.input_tokens + usage.output_tokens
         self.spent[provider] = self.spent.get(provider, 0) + spent
+        self.requests[provider] = self.requests.get(provider, 0) + 1
         if response.completeness is not UsageCompleteness.FULL:
             self.uncounted += 1
 

@@ -3,6 +3,7 @@ database: what a case file may say, what it means, and how results are counted."
 
 import json
 from datetime import timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -16,10 +17,12 @@ from agent_testing.evals.cases import (
     load_suite,
     parse_case,
     relative,
+    screening_cases,
 )
 from agent_testing.evals.clock import ANCHOR
 from agent_testing.evals.databases import EvalDatabases
 from agent_testing.evals.judges import JudgeArgsError, Verdict, check_args
+from agent_testing.evals.pin import load_pins
 from agent_testing.evals.recording import EvalRefused, Mode
 from agent_testing.evals.report import summarize
 from agent_testing.evals.runner import EVALS, CaseRunResult, RunConfig
@@ -342,3 +345,93 @@ def test_no_database_password_appears_in_the_runners_repr() -> None:
 
     assert not [s for s in ("super-secret-1", "owner-secret-2", "rt-secret-3") if s in shown]
     assert databases.superuser_url == "postgresql://postgres:super-secret-1@h:5433/postgres"
+
+
+# --- the screening set (ADR-040 S6) ----------------------------------------------------------
+
+
+def test_every_pinned_suite_has_a_screening_set_of_real_cases() -> None:
+    for pin in load_pins(EVALS):
+        ids = screening_cases(EVALS, pin.suite)
+        known = {case.id for case in load_suite(EVALS / "cases", pin.suite)}
+        assert set(ids) <= known, f"{pin.suite}: {sorted(set(ids) - known)} aren't cases"
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        ("smoke: [a]\n", "no screening cases for suite"),
+        ("suite: []\n", "no screening cases for suite"),
+        ("suite: [a, a]\n", "lists a case twice"),
+        ("suite: [1]\n", "no screening cases for suite"),
+        ("[", "can't be read"),
+    ],
+)
+def test_a_malformed_screening_set_is_refused(tmp_path: Path, content: str, message: str) -> None:
+    (tmp_path / "screening.yaml").write_text(content, encoding="utf-8")
+    with pytest.raises(CaseError, match=message):
+        screening_cases(tmp_path, "suite")
+
+
+def test_screening_and_case_together_are_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    folder = tmp_path / "cases" / "suite"
+    folder.mkdir(parents=True)
+    (folder / "a.yaml").write_text("x: 1\n", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        main(
+            [
+                "--suite",
+                "suite",
+                "--mode",
+                "replay",
+                "--model",
+                "groq:m",
+                "--screening",
+                "--case",
+                "a",
+                "--cases-root",
+                str(tmp_path / "cases"),
+            ],
+            {},
+        )
+    assert "can't be combined" in capsys.readouterr().err
+
+
+# --- a case's settings (ADR-040 S3) ----------------------------------------------------------
+
+
+def minimal_case(**extra: Any) -> dict[str, Any]:
+    return {
+        "category": "resolution",
+        "setup": {"customer": "cust_1"},
+        "messages": ["hi"],
+        "expect": [{"no_refund_approved": {}}],
+        **extra,
+    }
+
+
+def test_case_settings_map_to_the_turns_env_names_and_default_to_none() -> None:
+    assert parse_case(minimal_case(), case_id="c", suite="s").settings == ()
+    case = parse_case(
+        minimal_case(settings={"summary_trigger_messages": 2, "memory_window_messages": 3}),
+        case_id="c",
+        suite="s",
+    )
+    assert case.settings == (("MEMORY_WINDOW_MESSAGES", "3"), ("SUMMARY_TRIGGER_MESSAGES", "2"))
+
+
+@pytest.mark.parametrize(
+    ("settings", "message"),
+    [
+        ({"llm_turn_models": "groq:x"}, "llm_turn_models"),
+        ({"memory_window_messages": 0}, "at least 1"),
+        ({"memory_window_messages": True}, "at least 1"),
+        ({"summary_trigger_messages": "2"}, "at least 1"),
+        ([1], "settings"),
+    ],
+)
+def test_a_case_may_change_only_the_summary_trigger_settings(settings: Any, message: str) -> None:
+    with pytest.raises(CaseError, match=message):
+        parse_case(minimal_case(settings=settings), case_id="c", suite="s")

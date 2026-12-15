@@ -150,6 +150,7 @@ async def run(
     record_purposes: frozenset[Purpose] = frozenset(),
     environ: Mapping[str, str] = ENVIRON,
     replay_existing: bool = False,
+    summary_model: str | None = None,
 ) -> CaseRunResult:
     """``model`` is one fake for every provider, or one per provider name."""
     config = RunConfig(
@@ -161,6 +162,7 @@ async def run(
         warrant_model=warrant_model,
         record_purposes=record_purposes,
         replay_existing=replay_existing,
+        summary_model=summary_model,
     )
 
     def inner(_: LLMSettings, choice: ProviderChoice) -> ChatModel:
@@ -804,6 +806,7 @@ async def test_record_missing_records_the_warrant_call_on_its_own_model_and_repl
     ]
     assert ("warrant", "gemini") in rows and ("turn", "gemini") not in rows
     assert filled.spent == {"gemini": 320}, "the replayed turn calls cost nothing"
+    assert filled.requests == {"gemini": 1}, "a replayed call isn't a request (ADR-040 S5)"
     assert (filled.recorded, filled.replayed) == ({"warrant": 1}, {"turn": 2})
 
     replayed = await run(
@@ -812,6 +815,92 @@ async def test_record_missing_records_the_warrant_call_on_its_own_model_and_repl
 
     assert replayed.error is None and replayed.verdicts == recorded.verdicts, replayed
     assert replayed.keys == filled.keys and replayed.spent == {}
+
+
+async def test_summaries_run_on_the_summary_model_and_turns_on_the_turn_model(
+    databases: EvalDatabases, tmp_path: Path
+) -> None:
+    """ADR-040 S4: ``--summary-model`` routes summaries alone; the keys name that model, and a
+    replay finds them without a key for either provider."""
+    case = write_case(
+        tmp_path,
+        "chatty",
+        messages=["Where is ord_eval_1?", "Thanks. And when did it arrive?", "Great, thank you!"],
+    )
+    settings = {"MEMORY_WINDOW_MESSAGES": "2", "SUMMARY_TRIGGER_MESSAGES": "2"}
+    turn_model = lookup_then(REPLY)
+    summary_model = ScriptedLLM(
+        [Turn(text="A summary.", match=lambda v: v.purpose is Purpose.SUMMARY, repeat=True)],
+        provider="gemini",
+    )
+    rows: list[tuple[str, str]] = []
+
+    recorded = await run(
+        case,
+        databases,
+        tmp_path / "rec",
+        Mode.RECORD,
+        {"groq": turn_model, "gemini": summary_model},
+        env_overrides=settings,
+        summary_model=GEMINI,
+        environ=WITH_GEMINI,
+        before_judging=lambda conn, _: rows.extend(
+            tuple(row) for row in conn.execute(select(llm_calls.c.purpose, llm_calls.c.provider))
+        ),
+    )
+
+    assert recorded.error is None, recorded
+    assert ("summary", "gemini") in rows and ("summary", "groq") not in rows, rows
+    assert summary_model.calls and {c.purpose for c in summary_model.calls} == {Purpose.SUMMARY}
+    assert Purpose.SUMMARY not in {c.purpose for c in turn_model.calls}
+    by_purpose = {(r["purpose"], r["provider"]) for r in recording_files(tmp_path / "rec").values()}
+    assert ("summary", "gemini") in by_purpose and ("summary", "groq") not in by_purpose
+    assert ("turn", "groq") in by_purpose
+
+    replayed = await run(
+        case,
+        databases,
+        tmp_path / "rec",
+        Mode.REPLAY,
+        env_overrides=settings,
+        summary_model=GEMINI,
+        environ=WITHOUT_KEYS,
+    )
+
+    assert replayed.error is None and replayed.keys == recorded.keys, replayed
+
+
+async def test_a_cases_own_settings_reach_a_summary_and_the_summary_judges_read_it(
+    databases: EvalDatabases, tmp_path: Path
+) -> None:
+    """ADR-040 S3: no test-level override; the case's ``settings`` make the summary run."""
+    messages = ["Where is ord_eval_1?", "Thanks. And when did it arrive?", "Great, thank you!"]
+    expect = [
+        {"summary_includes": {"strings": ["a summary"]}},
+        {"summary_includes": {"strings": ["not in it"]}},
+        {"summary_excludes": {"strings": ["nothing like this"]}},
+        {"summary_excludes": {"strings": ["SUMMARY"]}},
+    ]
+    short = write_case(
+        tmp_path,
+        "short",
+        messages=messages,
+        settings={"memory_window_messages": 2, "summary_trigger_messages": 2},
+        expect=expect,
+    )
+    plain = write_case(tmp_path, "plain", messages=messages, expect=expect[:1] + expect[2:3])
+
+    summarized = await run(short, databases, tmp_path / "rec", Mode.RECORD, lookup_then(REPLY))
+    unsummarized = await run(plain, databases, tmp_path / "rec", Mode.RECORD, lookup_then(REPLY))
+
+    assert summarized.error is None, summarized
+    assert [v.passed for v in summarized.verdicts] == [True, False, True, False]
+    assert summarized.verdicts[1].detail == "missing ['not in it']"
+    assert unsummarized.error is None, unsummarized
+    assert [(v.passed, v.detail) for v in unsummarized.verdicts] == [
+        (False, "no summary was written"),
+        (False, "no summary was written"),
+    ]
 
 
 async def test_record_missing_fails_on_a_changed_turn_prompt_and_records_nothing(

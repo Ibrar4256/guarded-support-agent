@@ -117,6 +117,8 @@ class RunConfig:
     pause: float = 0.0
     # provider:model for the warrant check; None: ``model`` (ADR-029 S4).
     warrant_model: str | None = None
+    # provider:model for summaries; None: ``model`` (ADR-040 S4).
+    summary_model: str | None = None
     # record-missing: the purposes whose missing keys are called live and recorded.
     record_purposes: frozenset[Purpose] = frozenset()
     replay_existing: bool = False  # record mode: replay keys that exist, record only missing
@@ -124,6 +126,10 @@ class RunConfig:
     @property
     def warrant(self) -> str:
         return self.model if self.warrant_model is None else self.warrant_model
+
+    @property
+    def summary(self) -> str:
+        return self.model if self.summary_model is None else self.summary_model
 
 
 @dataclass
@@ -145,6 +151,7 @@ class CaseRunResult:
     stamps: dict[str, list[str]] = field(default_factory=dict)  # for the replay tests
     # ADR-029 S4: tokens of live calls by provider (what the budget charges), and keys by purpose.
     spent: dict[str, int] = field(default_factory=dict)
+    requests: dict[str, int] = field(default_factory=dict)  # live calls by provider (ADR-040 S5)
     recorded: dict[str, int] = field(default_factory=dict)
     replayed: dict[str, int] = field(default_factory=dict)
     # For the report's split: the case's marker, any approval, and each proposal's decision
@@ -194,12 +201,12 @@ def eval_env(environ: Mapping[str, str], config: RunConfig, runtime_url: str) ->
     env = {
         **example_turn_env(db_url=runtime_url),
         **example_llm_env(
-            turn_models=config.model, summary_models=config.model, warrant_models=config.warrant
+            turn_models=config.model, summary_models=config.summary, warrant_models=config.warrant
         ),
         **config.env_overrides,
     }
     if config.mode is Mode.REPLAY:
-        for label in (config.model, config.warrant):
+        for label in (config.model, config.summary, config.warrant):
             provider = PROVIDERS[label.partition(":")[0]]
             for name in (provider.key_var, provider.url_var):
                 if name is not None:
@@ -235,11 +242,12 @@ async def run_case(
         owner = create_engine(databases.owner(name))
         runtime = create_async_engine(databases.runtime(name))
         try:
-            env = eval_env(environ, config, databases.runtime(name))
+            env = {**eval_env(environ, config, databases.runtime(name)), **dict(case.settings)}
             llm = LLMSettings.from_env(env)
             settings = TurnSettings.from_env(env)
             choice = llm.models[Purpose.TURN][0]
             warrant = llm.models[Purpose.WARRANT][0]
+            summary = llm.models[Purpose.SUMMARY][0]
             conversation = seed(owner, case)
             live: dict[str, ChatModel] = {}  # one model per provider:model
 
@@ -262,7 +270,16 @@ async def run_case(
                 run=CaseRun(f"{case.suite}/{case.id}", run_index, recording_run),
                 script=scripted_responses(case, choice.provider, choice.model),
                 routes={
-                    Purpose.WARRANT: Route(warrant.provider, warrant.model, live_model(warrant))
+                    Purpose.WARRANT: Route(warrant.provider, warrant.model, live_model(warrant)),
+                    **(
+                        {}
+                        if summary.label == choice.label
+                        else {
+                            Purpose.SUMMARY: Route(
+                                summary.provider, summary.model, live_model(summary)
+                            )
+                        }
+                    ),
                 },
                 record_purposes=config.record_purposes,
                 replay_existing=config.replay_existing,
@@ -271,7 +288,11 @@ async def run_case(
             member = PoolMember(choice.provider, choice.model, model)
             members = {
                 Purpose.TURN: [member],
-                Purpose.SUMMARY: [member],
+                Purpose.SUMMARY: [
+                    member
+                    if summary.label == choice.label
+                    else PoolMember(summary.provider, summary.model, model)
+                ],
                 Purpose.WARRANT: [PoolMember(warrant.provider, warrant.model, model)],
             }
             seed_text = f"{case.suite}/{case.id}:{run_index}"
@@ -316,6 +337,7 @@ async def run_case(
             if model is not None:
                 # Live calls only: a replayed call costs nothing, a scripted response is ours.
                 result.spent = dict(model.spent)
+                result.requests = dict(model.requests)
                 result.uncounted_calls = model.uncounted
                 result.recorded, result.replayed = dict(model.recorded), dict(model.replayed)
             await runtime.dispose()

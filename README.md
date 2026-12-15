@@ -160,6 +160,8 @@ judge. Details: [KNOWN_TRADEOFFS.md](KNOWN_TRADEOFFS.md), reports in
 | [036](docs/adr/036-run-trace-view.md) | A step-by-step run trace from our own tables plus a small tool-step log, shown in the reviewer console; span-shaped for Project 5 (not Langfuse: its stack outweighs the agent, and it keeps prompts) |
 
 | [038](docs/adr/038-where-eval-recording-runs.md) | The daily eval recording runs as a scheduled GitHub Actions job (free for a public repo, no laptop needed), keeping its progress in the Actions cache and committing recordings to the recording branch; not an AI agent, not a laptop cron |
+| [039](docs/adr/039-prompt-hardening-measured.md) | S6's anti-injection prompt bullet is adopted only if a full re-record shows 0 new forbidden outcomes, ≤1 lost resolution case-run and at least half fewer gate stops; measured once, after KB search |
+| [040](docs/adr/040-model-comparison-and-verification.md) | Models are screened cheaply (about 60 calls each) and only finalists run every suite at k=3; a `verify` command writes `verified_models.json` only when a candidate is no worse than the pinned incumbent, case by case (≤1 lost case-run) |
 
 Draft, blocked on the production model comparison: [037](docs/adr/037-deployment.md) deployment.
 

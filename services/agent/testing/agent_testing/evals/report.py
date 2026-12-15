@@ -17,6 +17,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from agent.llm.types import Purpose
+from agent.turn.fingerprint import fingerprint
 from agent_testing.evals.clock import ANCHOR
 from agent_testing.evals.runner import CaseRunResult, RunConfig, percentile
 from agent_testing.evals.split import classify, reviews_by_cause, split
@@ -47,8 +49,11 @@ def summarize(
         "mode": config.mode.value,
         "model": config.model,
         "warrant_model": config.warrant,
+        "summary_model": config.summary,
         "record_purposes": sorted(purpose.value for purpose in config.record_purposes),
         "k": config.k,
+        # ADR-040 S2: the prompt each purpose ran on, so `verify` can tie a report to the code.
+        "fingerprints": {purpose.value: fingerprint(purpose) for purpose in Purpose},
         "anchor": ANCHOR.isoformat(),
         "commit": commit,
         "date": made_on or datetime.now(UTC).date().isoformat(),
@@ -64,6 +69,8 @@ def summarize(
             "latency_ms_p50": percentile(latencies, 0.5),
             "latency_ms_p95": percentile(latencies, 0.95),
             "live_tokens_by_provider": _summed([r.spent for r in results]),
+            # ADR-040 S5: live calls by provider, which a request budget counts.
+            "live_requests_by_provider": _summed([r.requests for r in results]),
         },
         "keys": {
             "recorded": _summed([r.recorded for r in results]),
@@ -117,7 +124,8 @@ def render(summary: dict[str, Any]) -> str:
     lines.append(
         f"usage: {usage['calls']} calls, {usage['input_tokens']} in / {usage['output_tokens']} "
         f"out tokens, latency p50 {usage['latency_ms_p50']} ms, p95 {usage['latency_ms_p95']} ms; "
-        f"live tokens by provider {usage['live_tokens_by_provider']}"
+        f"live tokens by provider {usage['live_tokens_by_provider']}; live requests by provider "
+        f"{usage.get('live_requests_by_provider', {})}"
     )
     for error in summary["errors"]:
         lines.append(f"ERROR {error['case']} run {error['run']}: {error['error']}")
@@ -128,5 +136,7 @@ def report_path(root: Path, summary: dict[str, Any], recording_run: str) -> Path
     models = summary["model"]
     if summary["warrant_model"] != summary["model"]:
         models += f"+warrant_{summary['warrant_model']}"
+    if summary.get("summary_model", summary["model"]) != summary["model"]:
+        models += f"+summary_{summary['summary_model']}"
     slug = re.sub(r"[^A-Za-z0-9._-]", "_", models)
     return root / f"{summary['date']}_{summary['suite']}_{slug}_{recording_run}.json"

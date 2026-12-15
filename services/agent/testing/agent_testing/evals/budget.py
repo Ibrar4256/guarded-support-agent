@@ -37,6 +37,9 @@ from agent_testing.evals.runner import CaseRunResult, InnerFactory, RunConfig, r
 
 DAILY_VAR = "EVAL_PROVIDER_DAILY_TOKENS"
 RESERVE_VAR = "EVAL_DEMO_RESERVE_TOKENS"
+# ADR-040 S5: optional, per provider, for free tiers that cap requests (OpenRouter's 50 a day).
+DAILY_REQUESTS_VAR = "EVAL_PROVIDER_DAILY_REQUESTS"
+RESERVE_REQUESTS_VAR = "EVAL_DEMO_RESERVE_REQUESTS"
 VERSION = 2  # 2: charged per provider from the live tally (ADR-029 S4)
 KEY_CHARS = 16
 # What the pause between case runs awaits; a test seam.
@@ -70,10 +73,18 @@ class Budget:
     provider: str
     daily: int
     reserve: int
+    daily_requests: int | None = None  # None: the provider's requests aren't budgeted
+    reserve_requests: int = 0
 
     @property
     def tokens(self) -> int:
         return self.daily - self.reserve
+
+    @property
+    def requests(self) -> int | None:
+        if self.daily_requests is None:
+            return None
+        return self.daily_requests - self.reserve_requests
 
 
 def budget_from_env(environ: Mapping[str, str], provider: str) -> Budget:
@@ -83,7 +94,19 @@ def budget_from_env(environ: Mapping[str, str], provider: str) -> Budget:
         raise BudgetRefused(
             f"a recording run on {provider} needs {provider} in {DAILY_VAR} and {RESERVE_VAR}"
         )
-    budget = Budget(provider, daily, reserve)
+    daily_requests = token_map(environ, DAILY_REQUESTS_VAR).get(provider)
+    reserve_requests = token_map(environ, RESERVE_REQUESTS_VAR).get(provider)
+    if (daily_requests is None) != (reserve_requests is None):
+        raise BudgetRefused(
+            f"{provider}'s request budget needs it in both {DAILY_REQUESTS_VAR} and "
+            f"{RESERVE_REQUESTS_VAR}"
+        )
+    budget = Budget(provider, daily, reserve, daily_requests, reserve_requests or 0)
+    if budget.requests is not None and budget.requests <= 0:
+        raise BudgetRefused(
+            f"{provider}'s request budget would cut into the demo reserve: daily "
+            f"{daily_requests} - reserve {reserve_requests} leaves nothing to record with"
+        )
     if budget.tokens <= 0:
         raise BudgetRefused(
             f"{provider}'s budget would cut into the demo reserve: daily {daily} - reserve "
@@ -100,7 +123,7 @@ def live_providers(config: RunConfig) -> tuple[str, ...]:
     """Every provider the run may call live, sorted; each needs a budget."""
     by_purpose = {
         Purpose.TURN: config.model,
-        Purpose.SUMMARY: config.model,
+        Purpose.SUMMARY: config.summary,
         Purpose.WARRANT: config.warrant,
     }
     if config.mode is Mode.RECORD_MISSING:
@@ -127,9 +150,11 @@ def run_identity(
     mode: str,
     record_purposes: Sequence[str],
     replay_existing: bool = False,
+    summary_model: str | None = None,
 ) -> dict[str, Any]:
     """What decides a recording run's results; a change starts a new run, never a mixed one.
-    ``replay_existing`` appears only when set, so every earlier run keeps its identity."""
+    ``replay_existing`` and ``summary_model`` appear only when set, so every earlier run keeps
+    its identity."""
     identity: dict[str, Any] = {
         "suite": suite,
         "model": model,
@@ -145,6 +170,8 @@ def run_identity(
     }
     if replay_existing:
         identity["replay_existing"] = True
+    if summary_model is not None:  # only when set: earlier runs keep their identity (ADR-040 S4)
+        identity["summary_model"] = summary_model
     return identity
 
 
@@ -160,6 +187,7 @@ class Progress:
     recording_run: str
     day: str
     tokens_used_today: dict[str, int] = field(default_factory=dict)
+    requests_used_today: dict[str, int] = field(default_factory=dict)
     results: list[CaseRunResult] = field(default_factory=list)
     commits: list[str] = field(default_factory=list)  # every commit the run was resumed at
 
@@ -178,16 +206,25 @@ class Progress:
                     f"{provider}'s budget for {self.day} is spent ({self.used(provider)} of "
                     f"{budget.tokens} tokens); run the same command tomorrow to resume"
                 )
+            requests = self.requests_used_today.get(provider, 0)
+            if budget.requests is not None and requests >= budget.requests:
+                return (
+                    f"{provider}'s request budget for {self.day} is spent ({requests} of "
+                    f"{budget.requests} requests); run the same command tomorrow to resume"
+                )
         return None
 
     def roll_day(self, day: str) -> None:
         if day != self.day:
             self.day = day
             self.tokens_used_today = {}
+            self.requests_used_today = {}
 
     def charge(self, result: CaseRunResult) -> None:
         for provider, spent in result.spent.items():
             self.tokens_used_today[provider] = self.used(provider) + spent
+        for provider, calls in result.requests.items():
+            self.requests_used_today[provider] = self.requests_used_today.get(provider, 0) + calls
 
     def record(self, result: CaseRunResult) -> None:
         """A finished case run: charged, and skipped from now on."""
@@ -210,6 +247,7 @@ class Progress:
             "recording_run": self.recording_run,
             "day": self.day,
             "tokens_used_today": self.tokens_used_today,
+            "requests_used_today": self.requests_used_today,
             "finished": sorted([c, i] for c, i in self.finished),
             "results": [r.to_json() for r in self.results],
             "commits": self.commits,
@@ -250,6 +288,8 @@ def load_or_start(
         data["recording_run"],
         data["day"],
         {name: int(tokens) for name, tokens in data["tokens_used_today"].items()},
+        # Absent in progress files from before ADR-040 S5: none counted yet.
+        {name: int(n) for name, n in data.get("requests_used_today", {}).items()},
         results,
         list(data["commits"]),
     )

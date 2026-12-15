@@ -2251,3 +2251,60 @@ before building on a contract it describes.
 
 **Next:** record KB search after ADR-033 B's re-record merges (every turn key changes); S6
 (prompt hardening) is measured after that, as its own re-record.
+
+### Agent evals: what "verified" means, and the summary model nobody tested (ADR-040, 2026-12-15)
+
+**What shipped:** ADR-040 (accepted: screen every candidate cheaply, verify finalists in full
+against the incumbent, ≤1 lost case-run). Built: `verify`, which writes `verified_models.json`
+only from complete recordings on the current prompt that are no worse than the pinned
+incumbent, case by case; reports now record their prompt fingerprints; `--summary-model`;
+request budgets beside token budgets; a fixed screening set; per-case summary settings and two
+summary judges. Agent checks 2121 passed, replay green; every new rule was plant-verified (one
+miss explained and documented).
+
+**What broke:** my own dev-database restores. Dropping and recreating the database lost its
+"only these roles may connect" grant (pg_dump doesn't carry it), and a roles test caught it.
+Then restoring "in place" from a dump taken before a migration left that migration's table
+behind, twice. Fixed by reapplying the init script's grant and bringing the dev DB to head.
+
+**What I learned:** reading the code before designing found that no eval ever exercised the
+summary model, so nothing could have been verified for it, whatever the comparison measured.
+And a restore is a migration too: it has to reproduce grants and schema version, not just rows.
+
+**Next:** the summary suite's cases (own recording and pin), the workflow's provider input when
+the secrets exist, then screening.
+
+### CI: the eval recording on any provider (ADR-040 S7, 2026-12-15)
+
+**What shipped:** the recording workflow takes a model (any of the four providers), k, the
+screening set and request budgets on a manual run; each provider keeps its own ledger key, and
+recorders on different branches run side by side. The scheduled Groq recording is unchanged,
+asserted by a test of its exact command line and file names.
+
+**What broke:** my own first test stand-in faked progress files without the model and k that
+real ones carry; and one planted bug (matching progress across models) passed, because spend is
+already keyed by provider. The real risk was two models on one provider, which needed its own
+test; after it, all three plants fail.
+
+**Next:** screen Cloudflare's two models (no request cap, about 1.3 days a full run) once the
+day's token budget for each provider is known.
+
+### Limits, checked rather than remembered, and the demo's Groq requests (2026-12-15)
+
+**What shipped:** every provider's free limits read from the source (Groq's live rate-limit
+headers, the AI Studio page for the key's own project, OpenRouter's key endpoint), written into
+ADR-040; screening of four models (Groq `gpt-oss-20b` and Gemini 3.5 Flash Lite 18/18; Gemini 3.1
+Flash Lite and Cloudflare `gpt-oss-20b` 17/18); Gemma 4 31B dropped; and a request reserve for the
+live demo on Groq, counted across suites.
+
+**What broke:** my own assumption. ADR-025's table said Groq allows 1,000 requests a day; it's
+100, per model. That one number explained the KB recording's early stops, made its remaining
+time about 8 days instead of 3, and showed the recording had been taking the demo's whole Groq
+quota every day.
+
+**What I learned:** a limit written down a month ago is a hypothesis. The headers were one
+1-token call away.
+
+**Next:** merge main into the KB branch so its runner honours the request budget; Cloudflare
+Llama tomorrow; OpenRouter's four free models.
+
