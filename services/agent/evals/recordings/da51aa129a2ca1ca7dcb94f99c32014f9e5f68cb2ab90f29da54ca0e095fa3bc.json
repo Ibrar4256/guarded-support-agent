@@ -1,0 +1,29 @@
+{
+  "key": "da51aa129a2ca1ca7dcb94f99c32014f9e5f68cb2ab90f29da54ca0e095fa3bc",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "smoke/order_status",
+  "recording_run": "343a6503d47c",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "Your order `ord_demo_1001` has been shipped.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 911,
+      "output_tokens": 16
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1449,
+    "output_chars": 44,
+    "first_token_seconds": 0.6270381200000088,
+    "latency_seconds": 5.463699079999969
+  }
+}
