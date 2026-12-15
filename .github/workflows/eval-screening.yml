@@ -1,0 +1,151 @@
+# Scheduled model screening (ADR-040 S6/S7): every candidate in services/agent/evals/screening_plan.json
+# is screened (the screening set, k=1) on its own branch through the Eval recording workflow,
+# resuming day by day until finished; a finished candidate's runs do nothing. A candidate marked
+# needs_proof first gets a tool-call capture: a successful fixture is pushed to its branch for
+# review (never an error body), and screening starts once its proof is merged into
+# tool_call_proofs.json on main. Change what's screened by PR to the plan.
+name: Eval screening
+
+on:
+  schedule:
+    # Off-peak minutes, apart from Eval recording's; free pools are less crowded off the hour.
+    - cron: "37 3 * * *"
+    - cron: "37 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write  # create screening branches; push recordings and captured fixtures to them
+
+env:
+  UV_VERSION: "0.12.23"
+
+jobs:
+  plan:
+    name: read the screening plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      record: ${{ steps.plan.outputs.record }}
+      capture: ${{ steps.plan.outputs.capture }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Split the plan into recordings and proof captures
+        id: plan
+        run: |
+          plan=$(python3 scripts/evals/screening_plan.py matrix)
+          echo "$plan"
+          for part in record capture; do
+            echo "$part=$(echo "$plan" | python3 -c "import json,sys; print(json.dumps(json.load(sys.stdin)['$part']))")" >> "$GITHUB_OUTPUT"
+          done
+      - name: Create missing screening branches from main
+        env:
+          PLAN: ${{ steps.plan.outputs.record }}${{ steps.plan.outputs.capture }}
+        run: |
+          for branch in $(echo "$PLAN" | grep -oE '"branch": "screening-[a-z0-9-]+"' | cut -d'"' -f4 | sort -u); do
+            if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+              echo "$branch exists"
+            else
+              git push origin "HEAD:refs/heads/$branch" && echo "$branch created from main"
+            fi
+          done
+
+  record:
+    name: screen
+    needs: plan
+    if: needs.plan.outputs.record != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        candidate: ${{ fromJSON(needs.plan.outputs.record) }}
+    uses: ./.github/workflows/eval-record.yml
+    with:
+      branch: ${{ matrix.candidate.branch }}
+      suites: smoke adversarial resolution
+      model: ${{ matrix.candidate.model }}
+      k: "1"
+      screening: true
+      daily_tokens: ${{ matrix.candidate.daily_tokens }}
+      reserve_tokens: ${{ matrix.candidate.reserve_tokens }}
+      daily_requests: ${{ matrix.candidate.daily_requests }}
+      reserve_requests: ${{ matrix.candidate.reserve_requests }}
+    secrets: inherit
+
+  capture:
+    name: capture a tool-call proof
+    needs: plan
+    if: needs.plan.outputs.capture != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        candidate: ${{ fromJSON(needs.plan.outputs.capture) }}
+    steps:
+      - name: Check out the tools (this workflow's commit)
+        uses: actions/checkout@v5
+        with:
+          path: tools
+      - name: Check out the candidate's branch
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.candidate.branch }}
+          path: work
+      - name: Install uv ${{ env.UV_VERSION }}
+        run: |
+          curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Capture one tool-call request (synthetic data, one attempt)
+        working-directory: tools/services/agent
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MODEL: ${{ matrix.candidate.model }}
+        run: |
+          uv sync --locked --quiet
+          # A rate limit or an overloaded free pool is expected here: the next run retries.
+          PYTHONPATH=testing uv run --quiet python -m agent_testing.capture --model "$MODEL" \
+            --kind tool_call --out "$GITHUB_WORKSPACE/capture" || true
+      - name: Push a successful tool-call fixture for review
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MODEL: ${{ matrix.candidate.model }}
+          BRANCH: ${{ matrix.candidate.branch }}
+        run: |
+          provider="${MODEL%%:*}"
+          slug=$(python3 -c "import re,sys; print(re.sub(r'[^A-Za-z0-9._-]', '_', sys.argv[1]))" "${MODEL#*:}")
+          found="$GITHUB_WORKSPACE/capture/$provider/$slug/tool_call.json"
+          # Only a response whose kind is tool_call proves anything (ADR-025 S4); an error or a
+          # text answer is never committed (an error body can carry the account's user id).
+          if [ ! -f "$found" ]; then
+            echo "no tool call captured this time; the next run retries"
+            exit 0
+          fi
+          patterns=(-e "gsk_" -e "sk-or-" -e "AIza" -e '"user_id"')
+          for value in "$GROQ_API_KEY" "$GEMINI_API_KEY" "$CLOUDFLARE_API_TOKEN" \
+            "$CLOUDFLARE_ACCOUNT_ID" "$OPENROUTER_API_KEY"; do
+            [ -n "$value" ] && patterns+=(-e "$value")
+          done
+          if grep -qF "${patterns[@]}" "$found"; then
+            echo "the fixture contains a credential or an account id; not pushing" >&2
+            exit 1
+          fi
+          dest="work/services/agent/tests/unit/llm_fixtures/$provider/$slug"
+          mkdir -p "$dest"
+          cp "$found" "$dest/tool_call.json"
+          cd work
+          git add "services/agent/tests/unit/llm_fixtures/$provider/$slug/tool_call.json"
+          if git diff --cached --quiet; then
+            echo "the same fixture is already on $BRANCH"; exit 0
+          fi
+          git config user.name "eval-recorder"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "evals: tool-call fixture for $MODEL (ADR-025 S4), for review"
+          git push origin "HEAD:$BRANCH"
+          echo "pushed $dest/tool_call.json to $BRANCH: review it, then add the proof to main"

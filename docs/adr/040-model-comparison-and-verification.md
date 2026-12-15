@@ -235,6 +235,18 @@ Option A, built in this order:
   separate PR:** every folder under `cases/` needs a pin, a pin needs a recording, and Groq's
   allowance is on the KB re-record. Untested distinction: "the latest summary" vs "any summary"
   for `summary_includes` (the test conversation writes one summary).
+- **Screening runs on a schedule (2026-12-15):** `evals/screening_plan.json` lists the candidates
+  still to screen (model, branch, budgets, `needs_proof`); the **Eval screening** workflow runs
+  twice a day, calls Eval recording once per candidate (it gained a `workflow_call` trigger and
+  moved its one-recorder-per-branch concurrency to the job, where it also holds when called), and
+  each candidate resumes day by day until finished. A candidate without a tool-call proof gets a
+  capture job instead, which pushes only a successful `tool_call.json` to its branch, after a scan
+  for credentials and account ids; reviewing that fixture and adding the proof to main stay
+  manual (ADR-025 S4). `scripts/evals/screening_plan.py` refuses one provider twice, a paid
+  OpenRouter id, a branch outside `screening-*` and a missing budget; CI runs its tests.
+- **OpenRouter's proven free models are gone (2026-12-15):** none of the four proven in November
+  is still listed. `z-ai/glm-5.3:free` was chosen; its first two captures got 429 from an
+  overloaded shared upstream pool, so the scheduled capture keeps trying.
 - **Groq's demo request reserve (2026-12-15):** the recording used all 100 of `gpt-oss-120b`'s
   daily requests, leaving the live demo none (ADR-025 S7's reserve was in tokens only). Groq now
   defaults to 100 requests a day with 15 kept back, and `record_day.sh` counts requests across

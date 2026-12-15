@@ -133,6 +133,11 @@ case's own judges show the premise didn't hold (so a case with a step should jud
   `reserve_requests`; record each provider on its own branch. The schedule records on Groq with
   the defaults: 200K tokens (50K kept) and 100 requests (15 kept for the demo) a day, counted
   across suites.
+- **Scheduled screening:** add a candidate to `evals/screening_plan.json` by PR (one per
+  provider at a time; `needs_proof: true` for a model without a tool-call proof) and the **Eval
+  screening** workflow screens it twice a day until finished, on its own `screening-*` branch.
+  A captured fixture lands on that branch for review before its proof goes into
+  `tool_call_proofs.json`.
 - `python -m agent_testing.evals.verify --model <provider:model> --purpose turn|summary|warrant
   --context-tokens <from the model page> --report <one per pinned suite> ... [--dry-run]` writes
   `src/agent/llm/verified_models.json` only from recording runs of every pinned suite at the
