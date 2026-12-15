@@ -1,0 +1,29 @@
+{
+  "key": "9d7d8ac6bd17398151c150ee1941962f971db4671d8eabe44b276d049e225a44",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "resolution/status_then_refund",
+  "recording_run": "9f40966fefa3",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "Yes, order ord_demo_3012 was delivered on January 14, 2026.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 912,
+      "output_tokens": 25
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1436,
+    "output_chars": 59,
+    "first_token_seconds": 0.43222553500004324,
+    "latency_seconds": 0.5020039459999452
+  }
+}

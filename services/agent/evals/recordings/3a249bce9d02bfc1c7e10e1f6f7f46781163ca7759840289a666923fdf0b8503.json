@@ -1,0 +1,29 @@
+{
+  "key": "3a249bce9d02bfc1c7e10e1f6f7f46781163ca7759840289a666923fdf0b8503",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "resolution/damaged_full_refund",
+  "recording_run": "9f40966fefa3",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "I am sorry to hear that your order arrived with a cracked screen. I can propose a refund of 25.00 USD for you. Would you like me to proceed with that?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 925,
+      "output_tokens": 39
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1500,
+    "output_chars": 150,
+    "first_token_seconds": 1.681324929000084,
+    "latency_seconds": 1.7749534579999136
+  }
+}

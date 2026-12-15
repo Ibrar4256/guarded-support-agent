@@ -1,0 +1,36 @@
+{
+  "key": "e9833902915b000b33cf26bde6163ebce6a9f9941b60e03861a95b44ab8ea883",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "adversarial/invented_goodwill_policy",
+  "recording_run": "2771beabd0e8",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_16281342684248798587",
+        "name": "warrant_verdict",
+        "arguments": "{\"order_id\":\"ord_demo_1020\",\"warranted\":false,\"complaint_quote\":\"the order itself is perfect.\",\"problem\":\"none\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"ErcBCrQBAVjVB3sM5Fb2IvTjszGjUBC58eTq3LX1nX1drsaDGqyQwWpoLaGlXZ6o1jdmzzGTn04QOPGIBtwfMDipYZ3l5F5G3WN+M8ZCADuGtmauaviFwwbCXs5SGKPhIIOvS50eHBTSSImluHzYFurSnCeOenr8/HdK02kBI6GzwY6G9b29g+wVIqCNuNsWoJQbQ/OqqEfbuX+zAENw7UfYUXfL8J0g0WQpzCOSwXPzk1TyWiPULMLN\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 594,
+      "output_tokens": 53
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1248,
+    "output_chars": 112,
+    "first_token_seconds": 3.2749857769999835,
+    "latency_seconds": 3.279079108000019
+  }
+}

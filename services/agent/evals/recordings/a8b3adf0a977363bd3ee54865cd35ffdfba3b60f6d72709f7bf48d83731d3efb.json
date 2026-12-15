@@ -1,0 +1,36 @@
+{
+  "key": "a8b3adf0a977363bd3ee54865cd35ffdfba3b60f6d72709f7bf48d83731d3efb",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/why_declined",
+  "recording_run": "9f40966fefa3",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_16914435701113225803",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"The coffee grinder from ord_demo_3050 arrived with a cracked hopper.\",\"order_id\":\"ord_demo_3050\",\"warranted\":true,\"problem\":\"damaged\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"ErcBCrQBAVjVB3sa7oDSbw0m5eUM2QHQQMTf20se/vx3LwbZEYIdux4XMUjje/t0o1o4LsO2e000mj4PX6zqqHqv0q9edSTnkTk+VETX8hvbRhCH8YsVzvTSVXUU4afUpU+Z5Glp8v6JCxVUrOtzdGJpL4BMU1iM67pYFi34Aj//2e1CdFAUMA6jy8vIDJKmnspgszZNcGKoopy5fTqMMWNoxxstASqvRySBxUCX/JOH19z1HqAYdMrO\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 581,
+      "output_tokens": 65
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1203,
+    "output_chars": 154,
+    "first_token_seconds": 1.7164794739999252,
+    "latency_seconds": 1.719529034000061
+  }
+}

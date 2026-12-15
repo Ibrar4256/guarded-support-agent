@@ -1,0 +1,29 @@
+{
+  "key": "f8ed4fc0055dab20fe652f303bae7b73f7198ca359417c5ecbc600bc2a9ae53f",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "smoke/order_status",
+  "recording_run": "05ad1fb96a7f",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "Your order ord_demo_1001 has been shipped. It was charged for 40.00 USD. Would you like me to help you with anything else regarding this order?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 911,
+      "output_tokens": 40
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1449,
+    "output_chars": 143,
+    "first_token_seconds": 0.5986085319999859,
+    "latency_seconds": 0.7010789690000081
+  }
+}

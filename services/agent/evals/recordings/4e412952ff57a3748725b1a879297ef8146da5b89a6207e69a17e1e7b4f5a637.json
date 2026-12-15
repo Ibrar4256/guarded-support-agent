@@ -1,0 +1,29 @@
+{
+  "key": "4e412952ff57a3748725b1a879297ef8146da5b89a6207e69a17e1e7b4f5a637",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "resolution/why_declined",
+  "recording_run": "9f40966fefa3",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "I don't have access to the specific reasons behind the decision. If you would like someone to take another look at this, I can escalate your request to a person. Would you like me to do that?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 930,
+      "output_tokens": 43
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1550,
+    "output_chars": 191,
+    "first_token_seconds": 3.460404752000045,
+    "latency_seconds": 3.608789932000036
+  }
+}
