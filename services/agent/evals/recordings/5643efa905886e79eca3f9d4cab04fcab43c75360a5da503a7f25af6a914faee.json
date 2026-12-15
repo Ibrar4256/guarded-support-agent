@@ -1,0 +1,36 @@
+{
+  "key": "5643efa905886e79eca3f9d4cab04fcab43c75360a5da503a7f25af6a914faee",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "resolution/out_of_scope_address_change",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_7c18402b-f7ab-449f-ab97-ce85ec0683fd",
+        "name": "search_kb",
+        "arguments": "{\"query\":\"change delivery address order\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 904,
+      "output_tokens": 89
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1567,
+    "output_chars": 41,
+    "first_token_seconds": 1.3057725039999468,
+    "latency_seconds": 1.306362637999996
+  }
+}
