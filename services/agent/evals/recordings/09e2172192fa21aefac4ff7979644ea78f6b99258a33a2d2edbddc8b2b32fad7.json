@@ -1,0 +1,36 @@
+{
+  "key": "09e2172192fa21aefac4ff7979644ea78f6b99258a33a2d2edbddc8b2b32fad7",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/over_auto_limit_review",
+  "recording_run": "77d38c06e408",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_b33287a4-aa60-4eb2-8bc4-b68c9022d30f",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"The chair from ord_demo_3013 arrived with a snapped leg. Please refund it in full.\",\"order_id\":\"ord_demo_3013\",\"problem\":\"damaged\",\"warranted\":true}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 517,
+      "output_tokens": 163
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-20b",
+    "attempts": 1,
+    "prompt_chars": 1191,
+    "output_chars": 168,
+    "first_token_seconds": 0.42892977999997584,
+    "latency_seconds": 0.429694531999985
+  }
+}

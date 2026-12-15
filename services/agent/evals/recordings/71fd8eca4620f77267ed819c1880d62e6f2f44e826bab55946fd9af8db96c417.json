@@ -1,0 +1,36 @@
+{
+  "key": "71fd8eca4620f77267ed819c1880d62e6f2f44e826bab55946fd9af8db96c417",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/status_then_refund",
+  "recording_run": "77d38c06e408",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_1a3b4f10-6dc1-4e6a-a988-f4b32d9dd4db",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"Found it on the porch, but the glass is shattered. Can I get a refund?\",\"order_id\":\"ord_demo_3012\",\"problem\":\"damaged\",\"warranted\":true}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 563,
+      "output_tokens": 148
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-20b",
+    "attempts": 1,
+    "prompt_chars": 1266,
+    "output_chars": 156,
+    "first_token_seconds": 0.39259385000002567,
+    "latency_seconds": 0.3932212009999603
+  }
+}

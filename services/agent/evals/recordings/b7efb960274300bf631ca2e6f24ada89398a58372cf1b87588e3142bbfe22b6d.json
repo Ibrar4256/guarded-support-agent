@@ -1,0 +1,36 @@
+{
+  "key": "b7efb960274300bf631ca2e6f24ada89398a58372cf1b87588e3142bbfe22b6d",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/damaged_full_refund",
+  "recording_run": "77d38c06e408",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_4d7fe2e1-6366-4d2a-b5ac-d7b1fde11415",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"My order ord_demo_3007 arrived yesterday with the screen cracked. Can I get my money back?\",\"order_id\":\"ord_demo_3007\",\"problem\":\"damaged\",\"warranted\":true}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 522,
+      "output_tokens": 175
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-20b",
+    "attempts": 1,
+    "prompt_chars": 1199,
+    "output_chars": 176,
+    "first_token_seconds": 0.5067292690000613,
+    "latency_seconds": 0.5073839890000045
+  }
+}
