@@ -2266,3 +2266,22 @@ test; after it, all three plants fail.
 **Next:** screen Cloudflare's two models (no request cap, about 1.3 days a full run) once the
 day's token budget for each provider is known.
 
+### Limits, checked rather than remembered, and the demo's Groq requests (2026-12-15)
+
+**What shipped:** every provider's free limits read from the source (Groq's live rate-limit
+headers, the AI Studio page for the key's own project, OpenRouter's key endpoint), written into
+ADR-040; screening of four models (Groq `gpt-oss-20b` and Gemini 3.5 Flash Lite 18/18; Gemini 3.1
+Flash Lite and Cloudflare `gpt-oss-20b` 17/18); Gemma 4 31B dropped; and a request reserve for the
+live demo on Groq, counted across suites.
+
+**What broke:** my own assumption. ADR-025's table said Groq allows 1,000 requests a day; it's
+100, per model. That one number explained the KB recording's early stops, made its remaining
+time about 8 days instead of 3, and showed the recording had been taking the demo's whole Groq
+quota every day.
+
+**What I learned:** a limit written down a month ago is a hypothesis. The headers were one
+1-token call away.
+
+**Next:** merge main into the KB branch so its runner honours the request budget; Cloudflare
+Llama tomorrow; OpenRouter's four free models.
+

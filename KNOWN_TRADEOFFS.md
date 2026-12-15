@@ -953,6 +953,10 @@ lives in `WEEKLY_LOG.md`.
 - **Two code paths have no distinguishing test:** which provider cools down after a summary
   quota error (the summary pool member), and `summary_includes` reading the latest summary rather
   than any.
+- **The demo's 15 Groq requests a day are the whole margin.** A recording day leaves exactly 15
+  of `gpt-oss-120b`'s 100 requests, which is a handful of demo conversations (a turn is 1–3
+  calls). Gemini's day resets at midnight Pacific while the ledger counts UTC days, so a Gemini
+  request budget keeps extra headroom instead.
 - **A provider's spend is shared only within a branch.** The day's ledger lives in each branch's
   Actions cache, so two branches recording on one provider the same day would each spend its
   full allowance. Record one provider on one branch at a time; Groq's other models wait until
