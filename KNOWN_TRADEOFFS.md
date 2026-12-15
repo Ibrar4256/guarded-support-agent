@@ -953,4 +953,7 @@ lives in `WEEKLY_LOG.md`.
 - **Two code paths have no distinguishing test:** which provider cools down after a summary
   quota error (the summary pool member), and `summary_includes` reading the latest summary rather
   than any.
-- **The recording workflow is still Groq-only** (S7 not built).
+- **A provider's spend is shared only within a branch.** The day's ledger lives in each branch's
+  Actions cache, so two branches recording on one provider the same day would each spend its
+  full allowance. Record one provider on one branch at a time; Groq's other models wait until
+  it's known whether its limits are per model or per organization.

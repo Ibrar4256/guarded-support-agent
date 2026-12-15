@@ -2250,3 +2250,19 @@ And a restore is a migration too: it has to reproduce grants and schema version,
 
 **Next:** the summary suite's cases (own recording and pin), the workflow's provider input when
 the secrets exist, then screening.
+
+### CI: the eval recording on any provider (ADR-040 S7, 2026-12-15)
+
+**What shipped:** the recording workflow takes a model (any of the four providers), k, the
+screening set and request budgets on a manual run; each provider keeps its own ledger key, and
+recorders on different branches run side by side. The scheduled Groq recording is unchanged,
+asserted by a test of its exact command line and file names.
+
+**What broke:** my own first test stand-in faked progress files without the model and k that
+real ones carry; and one planted bug (matching progress across models) passed, because spend is
+already keyed by provider. The real risk was two models on one provider, which needed its own
+test; after it, all three plants fail.
+
+**Next:** screen Cloudflare's two models (no request cap, about 1.3 days a full run) once the
+day's token budget for each provider is known.
+
