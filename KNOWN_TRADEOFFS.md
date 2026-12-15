@@ -957,6 +957,11 @@ lives in `WEEKLY_LOG.md`.
   of `gpt-oss-120b`'s 100 requests, which is a handful of demo conversations (a turn is 1–3
   calls). Gemini's day resets at midnight Pacific while the ledger counts UTC days, so a Gemini
   request budget keeps extra headroom instead.
+- **Screening is scheduled, but proofs are reviewed by hand.** A captured fixture waits on its
+  branch until someone reads it and adds the proof to main; until then the candidate is only
+  retried, never screened. Free models also come and go (all four proven OpenRouter models were
+  delisted within a month), so a plan entry can go stale; a delisted model's capture just fails
+  each run until it's removed.
 - **A provider's spend is shared only within a branch.** The day's ledger lives in each branch's
   Actions cache, so two branches recording on one provider the same day would each spend its
   full allowance. Record one provider on one branch at a time; Groq's other models wait until

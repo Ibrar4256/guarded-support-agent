@@ -48,17 +48,22 @@ on:
       reserve_requests:
         description: Requests a day kept for the demo (empty on Groq means 15)
         default: ""
+  # The scheduled Eval screening workflow calls this once per candidate (ADR-040 S7).
+  workflow_call:
+    inputs:
+      branch: {type: string, required: true}
+      suites: {type: string, required: true}
+      model: {type: string, required: true}
+      k: {type: string, default: "1"}
+      screening: {type: boolean, default: true}
+      daily_tokens: {type: string, default: ""}
+      reserve_tokens: {type: string, default: ""}
+      daily_requests: {type: string, default: ""}
+      reserve_requests: {type: string, default: ""}
+      spent_today: {type: string, default: "0"}
 
 permissions:
   contents: write  # push recordings to the recording branch (never main: it's protected)
-
-concurrency:
-  # One recorder per branch: two on one branch would share its cache and push over each other.
-  # Different branches (another provider's screening) run side by side, each with its own cache;
-  # spend on one provider is shared through its ledger key only within a branch, so record one
-  # provider on one branch at a time.
-  group: eval-recording-${{ inputs.branch || 'adr-035-kb-search' }}
-  cancel-in-progress: false
 
 env:
   UV_VERSION: "0.12.23"
@@ -70,6 +75,14 @@ jobs:
     name: record one day
     runs-on: ubuntu-24.04
     timeout-minutes: 340
+    # One recorder per branch: two on one branch would share its cache and push over each other.
+    # Different branches (another provider's screening) run side by side, each with its own cache;
+    # spend on one provider is shared through its ledger key only within a branch, so record one
+    # provider on one branch at a time. On the job, not the workflow, so it also holds when the
+    # screening workflow calls this one.
+    concurrency:
+      group: eval-recording-${{ inputs.branch || 'adr-035-kb-search' }}
+      cancel-in-progress: false
     steps:
       - name: Check out the tools (this workflow's commit)
         uses: actions/checkout@v5

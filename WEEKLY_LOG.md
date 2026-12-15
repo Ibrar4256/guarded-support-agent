@@ -2285,3 +2285,17 @@ quota every day.
 **Next:** merge main into the KB branch so its runner honours the request budget; Cloudflare
 Llama tomorrow; OpenRouter's four free models.
 
+### CI: screening runs itself (ADR-040, 2026-12-15)
+
+**What shipped:** a committed screening plan and an **Eval screening** workflow that screens every
+listed candidate twice a day through the existing recording workflow (now callable), one branch
+each, and keeps retrying tool-call captures for candidates without a proof, pushing a good
+fixture for review. The plan's validator refuses the mistakes that would cost quota or money
+(one provider twice, a paid OpenRouter id) and is tested in CI.
+
+**What broke:** OpenRouter's free catalogue. Every model proven in November had been delisted, and
+the replacement chosen today was turned away twice by an overloaded shared pool. That's why the
+capture is a scheduled retry, not a one-off.
+
+**Next:** watch the first scheduled screening run; review GLM 5.3's fixture when it lands.
+
