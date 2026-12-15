@@ -69,6 +69,8 @@ def summarize(
             "latency_ms_p50": percentile(latencies, 0.5),
             "latency_ms_p95": percentile(latencies, 0.95),
             "live_tokens_by_provider": _summed([r.spent for r in results]),
+            # ADR-040 S5: live calls by provider, which a request budget counts.
+            "live_requests_by_provider": _summed([r.requests for r in results]),
         },
         "keys": {
             "recorded": _summed([r.recorded for r in results]),
@@ -122,7 +124,8 @@ def render(summary: dict[str, Any]) -> str:
     lines.append(
         f"usage: {usage['calls']} calls, {usage['input_tokens']} in / {usage['output_tokens']} "
         f"out tokens, latency p50 {usage['latency_ms_p50']} ms, p95 {usage['latency_ms_p95']} ms; "
-        f"live tokens by provider {usage['live_tokens_by_provider']}"
+        f"live tokens by provider {usage['live_tokens_by_provider']}; live requests by provider "
+        f"{usage.get('live_requests_by_provider', {})}"
     )
     for error in summary["errors"]:
         lines.append(f"ERROR {error['case']} run {error['run']}: {error['error']}")

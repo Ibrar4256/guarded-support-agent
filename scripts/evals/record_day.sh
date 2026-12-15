@@ -33,7 +33,10 @@ fi
 model="${EVAL_MODEL:-groq:openai/gpt-oss-120b}"
 provider="${model%%:*}"
 case "$provider" in
-  groq) key_vars="GROQ_API_KEY"; default_daily=200000; default_reserve=50000 ;;
+  # Groq's free tier: 200K tokens and 100 requests a day per model (checked 2026-12-15); the
+  # request reserve keeps the live demo answering on a recording day (ADR-025 S7's reserve).
+  groq) key_vars="GROQ_API_KEY"; default_daily=200000; default_reserve=50000
+    default_daily_requests=100; default_reserve_requests=15 ;;
   gemini) key_vars="GEMINI_API_KEY" ;;
   cloudflare) key_vars="CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID" ;;
   openrouter) key_vars="OPENROUTER_API_KEY" ;;
@@ -53,6 +56,8 @@ if { [ -n "${EVAL_DAILY_REQUESTS:-}" ] && [ -z "${EVAL_RESERVE_REQUESTS:-}" ]; }
   echo "record_day: EVAL_DAILY_REQUESTS and EVAL_RESERVE_REQUESTS go together" >&2
   exit 2
 fi
+daily_req="${EVAL_DAILY_REQUESTS:-${default_daily_requests:-}}"
+reserve_req="${EVAL_RESERVE_REQUESTS:-${default_reserve_requests:-}}"
 k="${EVAL_K:-3}"
 screening="${EVAL_SCREENING:-0}"
 pause="${EVAL_PAUSE:-30}"
@@ -68,19 +73,23 @@ progress="$agent/evals/progress"
 mkdir -p "$progress"
 say() { echo "record_day: $(date -u +%FT%TZ) $*" | tee -a "$progress/record_day.log"; }
 
-books() {  # books <command> [args]: the day's accounting, in one place
+books() {  # books <tokens|requests> <command> [args]: the day's accounting, in one place
   python3 - "$progress" "$provider" "$model" "$k" "$@" <<'PY'
 import datetime, glob, json, os, sys
-folder, provider, model, k, command, *args = sys.argv[1:]
+folder, provider, model, k, unit, command, *args = sys.argv[1:]  # unit: tokens | requests
 today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
 ledger_path = os.path.join(folder, "spent_today.json")
 
-def ledger() -> int:
+# Tokens keep the provider's own key (the ledger's original shape); requests get "<provider>:requests".
+def key(unit: str) -> str:
+    return provider if unit == "tokens" else f"{provider}:requests"
+
+def ledger(unit: str) -> int:
     try:
         data = json.load(open(ledger_path))
     except (OSError, ValueError):
         return 0
-    return int(data.get(provider, 0)) if data.get("date") == today else 0
+    return int(data.get(key(unit), 0)) if data.get("date") == today else 0
 
 def progress(suite: str) -> dict | None:
     for path in glob.glob(os.path.join(folder, "*.json")):
@@ -97,31 +106,42 @@ def progress(suite: str) -> dict | None:
             return data
     return None
 
+today_field, result_field = {
+    "tokens": ("tokens_used_today", "spent"),
+    "requests": ("requests_used_today", "requests"),  # absent before ADR-040 S5: none counted
+}[unit]
 if command == "ledger":  # today's spend so far: the ledger, or more if the caller says so
-    print(max(ledger(), int(args[0])))
+    print(max(ledger(unit), int(args[0])))
 elif command == "suite_today":  # what this suite's own run has counted today
     data = progress(args[0])
-    print(data["tokens_used_today"].get(provider, 0) if data and data["day"] == today else 0)
+    print(data.get(today_field, {}).get(provider, 0) if data and data["day"] == today else 0)
 elif command == "suite_total":  # everything this suite's run has spent, all days
     data = progress(args[0])
     results = (data["results"] if isinstance(data["results"], list) else data["results"].values()) if data else []
-    print(sum(r.get("spent", {}).get(provider, 0) for r in results))
-elif command == "record":  # today's spend on this provider is now args[0]; others' stay
+    print(sum(r.get(result_field, {}).get(provider, 0) for r in results))
+elif command == "record":  # today's spend on this provider is now args[0]; the rest stays
     try:
         data = json.load(open(ledger_path))
     except (OSError, ValueError):
         data = {}
     if data.get("date") != today:
         data = {"date": today}
-    data[provider] = int(args[0])
+    data[key(unit)] = int(args[0])
     json.dump(data, open(ledger_path, "w"))
 PY
 }
 
-spent=$(books ledger "${SPENT_TODAY:-0}")
+spent=$(books tokens ledger "${SPENT_TODAY:-0}")
 if [ $((daily - reserve - spent)) -le 0 ]; then
   say "today's allowance is already spent ($spent of $((daily - reserve))); nothing to record"
   exit 0
+fi
+if [ -n "$daily_req" ]; then
+  rspent=$(books requests ledger 0)
+  if [ $((daily_req - reserve_req - rspent)) -le 0 ]; then
+    say "today's requests are already spent ($rspent of $((daily_req - reserve_req))); nothing to record"
+    exit 0
+  fi
 fi
 
 cd "$agent"
@@ -133,7 +153,7 @@ for suite in "$@"; do
     say "$suite: already recorded ($(grep '^report: ' "$log" | tail -1))"
     continue
   fi
-  own_today=$(books suite_today "$suite")
+  own_today=$(books tokens suite_today "$suite")
   others=$((spent - own_today))
   [ "$others" -ge 0 ] || others=0
   limit=$((daily - others))
@@ -141,13 +161,25 @@ for suite in "$@"; do
     say "today's allowance is spent before $suite (spent $spent); stopping"
     break
   fi
-  before=$(books suite_total "$suite")
-  say "$suite: daily $limit, reserve $reserve (spent today $spent, $own_today of it by this suite)"
+  before=$(books tokens suite_total "$suite")
   requests=()
-  if [ -n "${EVAL_DAILY_REQUESTS:-}" ]; then
-    requests=(EVAL_PROVIDER_DAILY_REQUESTS="$provider:$EVAL_DAILY_REQUESTS"
-      EVAL_DEMO_RESERVE_REQUESTS="$provider:$EVAL_RESERVE_REQUESTS")
+  if [ -n "$daily_req" ]; then
+    # The same accounting in requests: this suite may use the day's requests minus what OTHER
+    # suites used today, so a suite that finishes mid-day doesn't hand the next a fresh count.
+    own_rtoday=$(books requests suite_today "$suite")
+    rothers=$((rspent - own_rtoday))
+    [ "$rothers" -ge 0 ] || rothers=0
+    rlimit=$((daily_req - rothers))
+    if [ $((rlimit - reserve_req - own_rtoday)) -le 0 ]; then
+      say "today's requests are spent before $suite (used $rspent); stopping"
+      break
+    fi
+    rbefore=$(books requests suite_total "$suite")
+    requests=(EVAL_PROVIDER_DAILY_REQUESTS="$provider:$rlimit"
+      EVAL_DEMO_RESERVE_REQUESTS="$provider:$reserve_req")
   fi
+  say "$suite: daily $limit, reserve $reserve (spent today $spent, $own_today of it by this suite)$(
+    [ -n "$daily_req" ] && echo "; requests $rlimit, reserve $reserve_req (used today $rspent)")"
   extra=()
   [ "$screening" = 1 ] && extra+=(--screening)
   env "${requests[@]}" \
@@ -160,10 +192,20 @@ for suite in "$@"; do
     total=$(grep -oE "live tokens by provider \{[^}]*'$provider': [0-9]+" "$log" | grep -oE "[0-9]+$" | tail -1)
     own_after=$((own_today + ${total:-0} - before))
   else
-    own_after=$(books suite_today "$suite")
+    own_after=$(books tokens suite_today "$suite")
   fi
   spent=$((others + own_after))
-  books record "$spent"
+  books tokens record "$spent"
+  if [ -n "$daily_req" ]; then
+    if grep -q "^report: " "$log"; then
+      rtotal=$(grep -oE "live requests by provider \{[^}]*'$provider': [0-9]+" "$log" | grep -oE "[0-9]+$" | tail -1)
+      own_rafter=$((own_rtoday + ${rtotal:-0} - rbefore))
+    else
+      own_rafter=$(books requests suite_today "$suite")
+    fi
+    rspent=$((rothers + own_rafter))
+    books requests record "$rspent"
+  fi
   say "$suite: exit $rc, $own_after today by this suite (today $spent)"
   if [ "$rc" -eq 3 ]; then
     # Why it stopped (budget, a failed provider call, an uncounted call): the runner's own line.

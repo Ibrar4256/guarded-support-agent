@@ -131,7 +131,8 @@ case's own judges show the premise didn't hold (so a case with a step should jud
 - The **Eval recording** workflow's manual run takes `model`, `k`, `screening`, `daily_tokens` /
   `reserve_tokens` (required for any provider but Groq) and `daily_requests` /
   `reserve_requests`; record each provider on its own branch. The schedule records on Groq with
-  the defaults.
+  the defaults: 200K tokens (50K kept) and 100 requests (15 kept for the demo) a day, counted
+  across suites.
 - `python -m agent_testing.evals.verify --model <provider:model> --purpose turn|summary|warrant
   --context-tokens <from the model page> --report <one per pinned suite> ... [--dry-run]` writes
   `src/agent/llm/verified_models.json` only from recording runs of every pinned suite at the

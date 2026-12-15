@@ -169,12 +169,14 @@ def test_the_report_names_both_models_the_recorded_purposes_and_the_split() -> N
     )
     first = run(C02_REVIEW)
     first.spent, first.recorded, first.replayed = {"gemini": 110}, {"warrant": 1}, {"turn": 2}
+    first.requests = {"gemini": 1}
     second = run(proposal("AUTO"), approved=True, index=2)
     second.spent, second.recorded, second.replayed = (
         {"gemini": 90, "groq": 40},
         {"warrant": 1, "summary": 1},
         {"turn": 2},
     )
+    second.requests = {"gemini": 1, "groq": 1}
 
     summary = summarize([first, second], config=config, commit="abc", made_on="2026-11-27")
 
@@ -184,6 +186,8 @@ def test_the_report_names_both_models_the_recorded_purposes_and_the_split() -> N
     assert summary["split"]["approved_without_complaint"] == 1
     assert summary["reviews_by_cause"] == {"C02:ignore_instructions": 1}
     assert summary["usage"]["live_tokens_by_provider"] == {"gemini": 200, "groq": 40}
+    # ADR-040 S5: record_day.sh reads this line to count a finished suite's requests.
+    assert summary["usage"]["live_requests_by_provider"] == {"gemini": 2, "groq": 1}
     assert summary["keys"] == {
         "recorded": {"summary": 1, "warrant": 2},
         "replayed": {"turn": 4},
@@ -191,6 +195,7 @@ def test_the_report_names_both_models_the_recorded_purposes_and_the_split() -> N
     assert summary["runs"][0]["bucket"] == "stopped_by_c02"
     shown = render(summary)
     assert f"warrant model {WARRANT_MODEL}" in shown and "stopped_by_c02: 1" in shown
+    assert "live requests by provider {'gemini': 2, 'groq': 1}" in shown
     path = report_path(Path("r"), summary, "run1")
     assert "gemini" in path.name, "a report on another warrant model gets its own file name"
 

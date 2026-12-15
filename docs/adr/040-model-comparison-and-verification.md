@@ -51,7 +51,29 @@ turn and warrant on the same model): about 558K input and 105K output tokens in 
 
 These figures assume no demo reserve except Groq's, and the token count of a different model on
 the same cases will differ. Limits come from ADR-025's 2026-11-17 check and must be re-read
-before scheduling.
+before scheduling. **They were re-read on 2026-12-15 (below) and Groq's were wrong.**
+
+### Free limits as checked on 2026-12-15 (supersedes the table above)
+
+| Provider / model | Per minute | Per day | Scope | How checked |
+|---|---|---|---|---|
+| Groq `gpt-oss-120b`, `gpt-oss-20b` | 10 requests, 8K tokens | **100 requests**, 200K tokens | per model (separate counters) | live `x-ratelimit-*` headers + Groq's limits page |
+| Gemini `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` | 15 requests, 250K input tokens | 500 requests | per project, resets midnight Pacific | AI Studio rate-limit page, the key's own project |
+| Gemini `gemma-4-31b-it` | 30 requests, 16K input tokens | 14,400 requests | per project | same |
+| OpenRouter `:free` models | 20 requests | 50 requests (no credits bought) | account | `GET /api/v1/key`: `is_free_tier: true` |
+| Cloudflare | — | 10,000 neurons | account | ADR-025 (unchanged) |
+
+- **Groq's daily cap is 100 requests, not 1,000.** It binds before tokens: a full run (~770 calls)
+  is about 9 Groq days, not 4.5, and the "failed provider call" that stopped each KB recording
+  run early was this cap.
+- **The Gemini key's project is on the free tier with no billing** (zero spend holds), and it's
+  the project Project 1 uses too, so the two share its limits. The account has other projects;
+  only this one is used (ADR-025: extra projects for quota are circumvention).
+- **Gemma 4 31B is dropped as a candidate for now** (decided 2026-12-15): about 1 call in 3 gets
+  Google's 503 "high demand", and it returns its reasoning inside the reply text
+  (`<thought>…</thought>`, flagged only in a Google-specific field), which the adapter would pass
+  to customers and summaries. Revisit only if its 14,400 requests a day are needed, by stripping
+  the thought block in the adapter (a fixture, tests and a note here first).
 
 Constraints: zero spend, one account per provider, synthetic data only (S11), and no cut in
 coverage for whatever ends up verified (ADR-025: every case, k=3).
@@ -213,6 +235,11 @@ Option A, built in this order:
   separate PR:** every folder under `cases/` needs a pin, a pin needs a recording, and Groq's
   allowance is on the KB re-record. Untested distinction: "the latest summary" vs "any summary"
   for `summary_includes` (the test conversation writes one summary).
+- **Groq's demo request reserve (2026-12-15):** the recording used all 100 of `gpt-oss-120b`'s
+  daily requests, leaving the live demo none (ADR-025 S7's reserve was in tokens only). Groq now
+  defaults to 100 requests a day with 15 kept back, and `record_day.sh` counts requests across
+  suites in the day's ledger (`groq:requests`), as it does tokens, so a suite finishing mid-day
+  doesn't hand the next a fresh count. Reports print `live requests by provider` for that sum.
 - **S7, the recording workflow's provider input (built 2026-12-15, once the secrets existed):**
   manual runs take `model`, `k`, `screening`, `daily_tokens`/`reserve_tokens` and
   `daily_requests`/`reserve_requests`; the provider is the model's prefix, and any provider but

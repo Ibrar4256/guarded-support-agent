@@ -28,8 +28,11 @@ with open(os.path.join(T, "calls.log"), "a") as f:
 with open(os.path.join(T, "argv.log"), "a") as f:
     extra = [a for a in args if a == "--screening"]
     req = os.environ.get("EVAL_PROVIDER_DAILY_REQUESTS", "-")
+    if "EVAL_DEMO_RESERVE_REQUESTS" in os.environ:
+        req += "/" + os.environ["EVAL_DEMO_RESERVE_REQUESTS"].split(":")[1]
     f.write(f"{suite} {model} k={k} {' '.join(extra) or '-'} requests={req}\n")
-kind, n = open(os.path.join(T, "plan", suite)).read().strip().split(":")
+kind, n, *r = open(os.path.join(T, "plan", suite)).read().strip().split(":")
+r = int(r[0]) if r else 0  # requests this run uses (today's total for stop/fail, like n)
 path = os.path.join(prog, f"{suite}_{provider}_{k}.json")
 today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
 if kind in ("stop", "fail"):
@@ -37,17 +40,19 @@ if kind in ("stop", "fail"):
         "identity": {"suite": suite, "replay_existing": True, "model": model, "k": k},
         "results": [], "day": today, "tokens_used_today": {}}
     if data["day"] != today:
-        data["day"], data["tokens_used_today"] = today, {}
+        data["day"], data["tokens_used_today"], data["requests_used_today"] = today, {}, {}
     grow = int(n) - data["tokens_used_today"].get(provider, 0)
+    rgrow = r - data.get("requests_used_today", {}).get(provider, 0)
     data["tokens_used_today"] = {provider: int(n)}
-    data["results"].append({"spent": {provider: grow}})
+    data["requests_used_today"] = {provider: r}
+    data["results"].append({"spent": {provider: grow}, "requests": {provider: rgrow}})
     json.dump(data, open(path, "w"))
     if kind == "stop":
         print("stopped early: groq had 1 failed provider call(s); progress: x")
     sys.exit(3 if kind == "stop" else 1)
 if os.path.exists(path):
     os.remove(path)
-print(f"usage: live tokens by provider {{'{provider}': {n}}}")
+print(f"usage: live tokens by provider {{'{provider}': {n}}}; live requests by provider {{'{provider}': {r}}}")
 print("report: /fake/report.json")
 EOF
 chmod +x "$T/bin/uv"
@@ -106,15 +111,15 @@ expect "$(wc -l < "$T/argv.log" | tr -d ' ')" 0 "its own finished log marks it r
 clean; echo "finish:50" > "$T/plan/smoke"
 EVAL_DAILY_TOKENS=40000 EVAL_RESERVE_TOKENS=0 EVAL_K=1 EVAL_SCREENING=1 \
   EVAL_DAILY_REQUESTS=50 EVAL_RESERVE_REQUESTS=5 cf smoke || true
-expect "$(cat "$T/argv.log")" "smoke $CF k=1 --screening requests=cloudflare:50" \
+expect "$(cat "$T/argv.log")" "smoke $CF k=1 --screening requests=cloudflare:50/5" \
   "screening passes k, --screening and the request budget"
 code=0; EVAL_DAILY_TOKENS=40000 EVAL_RESERVE_TOKENS=0 EVAL_DAILY_REQUESTS=50 cf smoke || code=$?
 expect "$code" 2 "a request budget without its reserve is refused"
 
 clean; echo "finish:7" > "$T/plan/smoke"; run smoke
 expect "$(ls "$P" | grep -c '^record_smoke.log$')" 1 "the Groq recording keeps its log's name"
-expect "$(cat "$T/argv.log")" "smoke groq:openai/gpt-oss-120b k=3 - requests=-" \
-  "the Groq recording's command line is unchanged"
+expect "$(cat "$T/argv.log")" "smoke groq:openai/gpt-oss-120b k=3 - requests=groq:100/15" \
+  "the Groq recording keeps its command line, now with its request budget (100, 15 kept)"
 
 clean; echo "stop:20000" > "$T/plan/adversarial"
 EVAL_DAILY_TOKENS=40000 EVAL_RESERVE_TOKENS=0 cf adversarial || true
@@ -124,3 +129,16 @@ EVAL_DAILY_TOKENS=40000 EVAL_RESERVE_TOKENS=0 PATH="$T/bin:$PATH" CLOUDFLARE_API
   > /dev/null 2>&1 || true
 expect "$(sed -n 2p "$T/calls.log")" "adversarial cloudflare:20000" \
   "two models on one provider share its day, and neither counts the other's run as its own"
+
+# --- the Groq demo's request reserve (ADR-025 S7, Groq's 100 requests a day) ---------------------
+rledger() { python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('groq:requests', 0))" "$P/spent_today.json"; }
+clean; echo "finish:20000:60" > "$T/plan/resolution"; echo "stop:9000:25" > "$T/plan/adversarial"
+run resolution adversarial
+expect "$(sed -n 2p "$T/argv.log" | grep -oE 'requests=[^ ]+')" "requests=groq:40/15" \
+  "a suite finishing mid-day leaves the next only the day's other requests"
+expect "$(rledger)" 85 "the day's requests add up across suites"
+: > "$T/argv.log"; run resolution adversarial
+expect "$(wc -l < "$T/argv.log" | tr -d ' ')" 0 "with 85 of 100 used, the 15 kept for the demo aren't recorded with"
+clean; echo "{\"date\": \"$(date -u +%F)\", \"groq\": 0, \"groq:requests\": 90}" > "$P/spent_today.json"
+echo "stop:100:5" > "$T/plan/adversarial"; run adversarial
+expect "$(wc -l < "$T/argv.log" | tr -d ' ')" 0 "a day already past the reserve starts no recorder"

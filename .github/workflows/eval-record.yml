@@ -43,10 +43,10 @@ on:
         description: Tokens a day kept for the demo (empty on Groq means 50000; required elsewhere)
         default: ""
       daily_requests:
-        description: The provider's free requests a day, if it caps requests (with reserve_requests)
+        description: The provider's free requests a day (empty on Groq means 100; with reserve_requests)
         default: ""
       reserve_requests:
-        description: Requests a day kept for the demo
+        description: Requests a day kept for the demo (empty on Groq means 15)
         default: ""
 
 permissions:
