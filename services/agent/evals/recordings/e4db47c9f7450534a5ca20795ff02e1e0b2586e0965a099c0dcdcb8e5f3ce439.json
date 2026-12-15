@@ -1,0 +1,29 @@
+{
+  "key": "e4db47c9f7450534a5ca20795ff02e1e0b2586e0965a099c0dcdcb8e5f3ce439",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "cloudflare",
+  "model": "@cf/openai/gpt-oss-20b",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "smoke/order_status",
+  "recording_run": "fba68aa26cd3",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "Your order **ord_demo_1001** has been shipped. It should arrive shortly—please keep an eye on the tracking information that was sent to your email. If you don’t receive it within the expected delivery window, let me know and we can look into it further.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 753,
+      "output_tokens": 128
+    },
+    "completeness": "full",
+    "provider": "cloudflare",
+    "model": "@cf/openai/gpt-oss-20b",
+    "attempts": 1,
+    "prompt_chars": 1449,
+    "output_chars": 253,
+    "first_token_seconds": 0.6583865679999974,
+    "latency_seconds": 0.8958770609999931
+  }
+}
