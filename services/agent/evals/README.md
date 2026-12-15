@@ -128,6 +128,10 @@ case's own judges show the premise didn't hold (so a case with a step should jud
   `EVAL_DEMO_RESERVE_REQUESTS` (both or neither, `provider:n`); the run stops at whichever of
   tokens or requests runs out first. Cloudflare's neurons aren't modelled: set its token budget
   from the model's neuron rates.
+- The **Eval recording** workflow's manual run takes `model`, `k`, `screening`, `daily_tokens` /
+  `reserve_tokens` (required for any provider but Groq) and `daily_requests` /
+  `reserve_requests`; record each provider on its own branch. The schedule records on Groq with
+  the defaults.
 - `python -m agent_testing.evals.verify --model <provider:model> --purpose turn|summary|warrant
   --context-tokens <from the model page> --report <one per pinned suite> ... [--dry-run]` writes
   `src/agent/llm/verified_models.json` only from recording runs of every pinned suite at the

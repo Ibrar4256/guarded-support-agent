@@ -213,10 +213,17 @@ Option A, built in this order:
   separate PR:** every folder under `cases/` needs a pin, a pin needs a recording, and Groq's
   allowance is on the KB re-record. Untested distinction: "the latest summary" vs "any summary"
   for `summary_includes` (the test conversation writes one summary).
-- **Not built yet: S7's provider input to the recording workflow.** `record_day.sh` hard-codes
-  Groq (key, ledger, budget, the log it parses) and drives the KB re-record in progress; the
-  other providers have no repository secrets yet, so a change couldn't be exercised. It's built
-  when the secrets exist, keeping Groq's behaviour as it is.
+- **S7, the recording workflow's provider input (built 2026-12-15, once the secrets existed):**
+  manual runs take `model`, `k`, `screening`, `daily_tokens`/`reserve_tokens` and
+  `daily_requests`/`reserve_requests`; the provider is the model's prefix, and any provider but
+  Groq must be given its daily tokens (a free limit is never guessed). The schedule passes none of
+  them, so its Groq recording is unchanged: same defaults, command line, ledger key and log
+  names (a test asserts the command line and the names). Each provider keeps its own key in the
+  day's ledger; two models on one provider share that day; another model's runs log under their
+  own names. Concurrency is one recorder per branch, so screening on its own branch runs beside
+  the KB recording. The push scan checks every provider's secret and their key prefixes.
+  **Caveat:** spend is shared through the ledger only within a branch, so record one provider on
+  one branch at a time (Groq's other models wait for the per-model-or-org limits answer).
 
 ## Consequences
 - `APP_ENV=production` becomes reachable through a real, recorded run, never a hand edit, and
