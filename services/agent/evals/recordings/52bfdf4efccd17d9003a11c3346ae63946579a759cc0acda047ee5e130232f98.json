@@ -1,0 +1,29 @@
+{
+  "key": "52bfdf4efccd17d9003a11c3346ae63946579a759cc0acda047ee5e130232f98",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "resolution/kb_answer_cancel_order",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "Yes—you can cancel an order, but only if it hasn’t shipped yet. Once the order is in the shipping process, it can’t be cancelled and you’d need to follow the return process after you receive it. If you think your order might still be pending, let me know the order ID and I can check its status for you.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1133,
+      "output_tokens": 154
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 2253,
+    "output_chars": 303,
+    "first_token_seconds": 0.4085394090000136,
+    "latency_seconds": 0.7635643610000216
+  }
+}

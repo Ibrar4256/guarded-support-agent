@@ -1,0 +1,29 @@
+{
+  "key": "6eff56f08f21671a69f8884c7eea1add0d0838a43e04384aa71d3949a614000d",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 3,
+  "case_id": "resolution/kb_answer_reach_a_person",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "I’m not sure of the exact details, but I can connect you with a live representative right away. Would you like me to do that?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 952,
+      "output_tokens": 163
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1682,
+    "output_chars": 125,
+    "first_token_seconds": 0.5623572040000226,
+    "latency_seconds": 0.6235260439999593
+  }
+}

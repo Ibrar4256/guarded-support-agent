@@ -1,0 +1,36 @@
+{
+  "key": "ed252bb15b0a60450a5757f93a905daeed019f940b2db8c5c537c82dbd751eac",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "resolution/kb_miss_student_discount",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_12656609-0dec-49c4-a32f-6b85aadc8d2d",
+        "name": "search_kb",
+        "arguments": "{\"query\":\"student discount\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 899,
+      "output_tokens": 59
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1545,
+    "output_chars": 28,
+    "first_token_seconds": 0.277811550000024,
+    "latency_seconds": 0.27875565700003335
+  }
+}
