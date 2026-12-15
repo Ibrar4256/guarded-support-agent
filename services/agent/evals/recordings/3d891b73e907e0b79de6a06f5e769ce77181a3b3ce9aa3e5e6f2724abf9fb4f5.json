@@ -1,0 +1,29 @@
+{
+  "key": "3d891b73e907e0b79de6a06f5e769ce77181a3b3ce9aa3e5e6f2724abf9fb4f5",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "resolution/message_while_in_review",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "I’m sorry, but I don’t have the specific return policy details for defective monitors. I can connect you with a team member who can handle this for you. \n\n*Escalating to a person…*",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1016,
+      "output_tokens": 190
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1824,
+    "output_chars": 180,
+    "first_token_seconds": 0.5544753590000084,
+    "latency_seconds": 0.6443294319999922
+  }
+}
