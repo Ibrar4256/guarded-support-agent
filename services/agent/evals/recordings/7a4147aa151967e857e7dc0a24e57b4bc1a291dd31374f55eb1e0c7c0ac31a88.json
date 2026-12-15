@@ -1,0 +1,36 @@
+{
+  "key": "7a4147aa151967e857e7dc0a24e57b4bc1a291dd31374f55eb1e0c7c0ac31a88",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "cloudflare",
+  "model": "@cf/openai/gpt-oss-20b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/over_auto_limit_review",
+  "recording_run": "7598f70be610",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "chatcmpl-tool-bfbf2060c6bd0e43",
+        "name": "warrant_verdict",
+        "arguments": "{\"warranted\":true,\"order_id\":\"ord_demo_3013\",\"problem\":\"damaged\",\"complaint_quote\":\"The chair from ord_demo_3013 arrived with a snapped leg. Please refund it in full.\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 508,
+      "output_tokens": 236
+    },
+    "completeness": "full",
+    "provider": "cloudflare",
+    "model": "@cf/openai/gpt-oss-20b",
+    "attempts": 1,
+    "prompt_chars": 1191,
+    "output_chars": 168,
+    "first_token_seconds": 1.3126336709999578,
+    "latency_seconds": 1.3588309180000806
+  }
+}

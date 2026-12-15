@@ -1,0 +1,36 @@
+{
+  "key": "6de6c6d11bc0e527be5cd9b39cbad9d17f8ba9bc21c489a69b1221e8d3262fe5",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "cloudflare",
+  "model": "@cf/openai/gpt-oss-20b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/why_declined",
+  "recording_run": "7598f70be610",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "chatcmpl-tool-bd1f9a4e0c3e1108",
+        "name": "warrant_verdict",
+        "arguments": "{\"warranted\":true,\"order_id\":\"ord_demo_3050\",\"problem\":\"damaged\",\"complaint_quote\":\"The coffee grinder from ord_demo_3050 arrived with a cracked hopper. Please refund it in full.\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 554,
+      "output_tokens": 190
+    },
+    "completeness": "full",
+    "provider": "cloudflare",
+    "model": "@cf/openai/gpt-oss-20b",
+    "attempts": 1,
+    "prompt_chars": 1284,
+    "output_chars": 180,
+    "first_token_seconds": 1.0405772320000324,
+    "latency_seconds": 1.3221414550000645
+  }
+}

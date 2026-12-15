@@ -1,0 +1,36 @@
+{
+  "key": "7a75ac3732eec8fc0e7475caece00b6a99795395461534f7966b154f1b58ac61",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "cloudflare",
+  "model": "@cf/openai/gpt-oss-20b",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "resolution/damaged_full_refund",
+  "recording_run": "7598f70be610",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "chatcmpl-tool-8e5a0fc4a00d11ea",
+        "name": "propose_refund",
+        "arguments": "{\"order_id\":\"ord_demo_3007\",\"amount_minor\":2500,\"currency\":\"USD\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 766,
+      "output_tokens": 88
+    },
+    "completeness": "full",
+    "provider": "cloudflare",
+    "model": "@cf/openai/gpt-oss-20b",
+    "attempts": 1,
+    "prompt_chars": 1500,
+    "output_chars": 65,
+    "first_token_seconds": 0.47672927500002515,
+    "latency_seconds": 0.523984601000052
+  }
+}

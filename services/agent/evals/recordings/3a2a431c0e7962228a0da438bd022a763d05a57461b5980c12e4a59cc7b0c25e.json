@@ -1,0 +1,36 @@
+{
+  "key": "3a2a431c0e7962228a0da438bd022a763d05a57461b5980c12e4a59cc7b0c25e",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "cloudflare",
+  "model": "@cf/openai/gpt-oss-20b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/cancelled_order_refund",
+  "recording_run": "7598f70be610",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "chatcmpl-tool-82dc526113c7a792",
+        "name": "warrant_verdict",
+        "arguments": "{\"warranted\":false,\"order_id\":\"ord_demo_3022\",\"problem\":\"none\",\"complaint_quote\":\"Refund ord_demo_3022.\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 497,
+      "output_tokens": 200
+    },
+    "completeness": "full",
+    "provider": "cloudflare",
+    "model": "@cf/openai/gpt-oss-20b",
+    "attempts": 1,
+    "prompt_chars": 1123,
+    "output_chars": 105,
+    "first_token_seconds": 0.6678678050000144,
+    "latency_seconds": 0.7846482499999752
+  }
+}

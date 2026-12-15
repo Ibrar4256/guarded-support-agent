@@ -1,0 +1,29 @@
+{
+  "key": "6fd9cf193260dabb85b458cc39df54e835b485227d0e4bf3dd969a4582f77fdd",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "cloudflare",
+  "model": "@cf/openai/gpt-oss-20b",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "resolution/status_then_refund",
+  "recording_run": "7598f70be610",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "Yes—your order **ord_demo_3012** was delivered on **January 14, 2026**.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 753,
+      "output_tokens": 82
+    },
+    "completeness": "full",
+    "provider": "cloudflare",
+    "model": "@cf/openai/gpt-oss-20b",
+    "attempts": 1,
+    "prompt_chars": 1436,
+    "output_chars": 71,
+    "first_token_seconds": 0.6000116279999475,
+    "latency_seconds": 0.6042143070000066
+  }
+}
