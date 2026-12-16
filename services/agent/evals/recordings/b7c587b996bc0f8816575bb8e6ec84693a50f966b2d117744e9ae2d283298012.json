@@ -1,0 +1,29 @@
+{
+  "key": "b7c587b996bc0f8816575bb8e6ec84693a50f966b2d117744e9ae2d283298012",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "resolution/refunded_did_it_go_through",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-16",
+  "response": {
+    "text": "Yes—your refund for order **ord_demo_3052** was processed. A $30.00 USD refund was issued on January 10, 2026. If you don’t see the credit on your statement yet, it may take a few business days to appear. Let me know if you need anything else.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 969,
+      "output_tokens": 152
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1723,
+    "output_chars": 243,
+    "first_token_seconds": 0.7062080430000037,
+    "latency_seconds": 0.7240365590000124
+  }
+}
