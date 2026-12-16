@@ -1,0 +1,36 @@
+{
+  "key": "dbe68ab6a0e0217ed2476a1a5f55c9104a184c84514abb7193d60502b7b11b38",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "cloudflare",
+  "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "resolution/damaged_full_refund",
+  "recording_run": "89ed254897ca",
+  "recorded_on": "2026-12-16",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "chatcmpl-tool-9ee08871851330a2",
+        "name": "propose_refund",
+        "arguments": "{\"order_id\": \"ord_demo_3007\", \"amount_minor\": \"2500\", \"currency\": \"USD\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 1107,
+      "output_tokens": 38
+    },
+    "completeness": "full",
+    "provider": "cloudflare",
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "attempts": 1,
+    "prompt_chars": 1501,
+    "output_chars": 72,
+    "first_token_seconds": 0.5182356579999805,
+    "latency_seconds": 1.2405841620000047
+  }
+}
