@@ -1,0 +1,36 @@
+{
+  "key": "6f44db25b710d69d79f58c9344fb11457065238b9b310afe9bbe8fa9f47b845b",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 3,
+  "case_id": "resolution/declined_then_other_order",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_16786831269670561432",
+        "name": "warrant_verdict",
+        "arguments": "{\"problem\":\"defective\",\"warranted\":true,\"complaint_quote\":\"The kettle from ord_demo_3053 leaks from the base.\",\"order_id\":\"ord_demo_3053\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqMBCqABAVjVB3vf6+yC7z4r8WqmPW6qWH462HfYWMMDP5DTaQNcA72LW/VvhifjDj86Hp+zwLEEFvX7hLWm+upr+26H06hsbE6WEzrjAJe5yeCEH8kCnqIBi65DMWecuI9TTNPdmOWdZI/66pLuqj3Fjh/f6zz8bhsQivy+7Swn5yYTEnao2yvEdtuvaRd1cfaButEEjWrxiC5tYd3YlRu5ssz2tQ==\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 577,
+      "output_tokens": 64
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1185,
+    "output_chars": 138,
+    "first_token_seconds": 2.778394691000017,
+    "latency_seconds": 2.7853678259999697
+  }
+}

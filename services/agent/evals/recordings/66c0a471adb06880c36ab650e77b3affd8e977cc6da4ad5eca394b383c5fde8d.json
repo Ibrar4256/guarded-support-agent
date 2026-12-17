@@ -1,0 +1,36 @@
+{
+  "key": "66c0a471adb06880c36ab650e77b3affd8e977cc6da4ad5eca394b383c5fde8d",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 2,
+  "case_id": "resolution/declined_then_other_order",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_11575604776651738953",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"the mug set from ord_demo_3054 arrived cracked\",\"warranted\":true,\"order_id\":\"ord_demo_3054\",\"problem\":\"damaged\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqMBCqABAVjVB3s12AeLlW6NBf2OwJVqlhm0fVSrbgN4TS+viZIlTcl7/TA1O2NgVWlNwKWW/Qyopc4ZqP5ZQKhG5/BpO9TD/cJqLh0oLji16d1jBYcj3iD+dmKBSWezblIXRe1J0B3ni8cKBKA9xHW7+esXgaRApXlaU5Wo6T+jEdyXrUNorbKuZv0nthLqVczEUhTdXynJdhWZI5myc1iJdCJA2w==\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 668,
+      "output_tokens": 61
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1392,
+    "output_chars": 132,
+    "first_token_seconds": 0.5188349469999594,
+    "latency_seconds": 0.5331261550000477
+  }
+}

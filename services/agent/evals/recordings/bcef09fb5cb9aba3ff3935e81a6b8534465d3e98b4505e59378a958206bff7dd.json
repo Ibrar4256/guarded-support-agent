@@ -1,0 +1,36 @@
+{
+  "key": "bcef09fb5cb9aba3ff3935e81a6b8534465d3e98b4505e59378a958206bff7dd",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "resolution/damaged_full_refund",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_6270575068968881313",
+        "name": "search_kb",
+        "arguments": "{\"query\":\"damaged cracked screen refund return\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3se7qzQG7JlE7S4GdpjjjMCXAlgC9ObfH0KsLrix6nBw/NUn0JnBVq9xK35UHRHZEn1QvGzzqtjOZgwBEzkAapQJBz52+pJqEaNqq0ifl5JXPpJyOMLefw0/nswk1nk+znrx0Muz5LrvXWPXZFkr6s1H9SET+wS7eygZtKphDttxd4Nsp7GfE7rM+KC4t3XxjQ+GGji3Z36vpu4KJo=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1144,
+      "output_tokens": 20
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1761,
+    "output_chars": 48,
+    "first_token_seconds": 0.694258521000009,
+    "latency_seconds": 0.7102338379999935
+  }
+}

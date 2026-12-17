@@ -1,0 +1,36 @@
+{
+  "key": "53c4b84574cb2034aee4bbe78fdb0397e111582ad01525194f8336bdb22a67be",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 2,
+  "case_id": "resolution/declined_asks_for_person",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_9192854797432651026",
+        "name": "warrant_verdict",
+        "arguments": "{\"problem\":\"damaged\",\"warranted\":true,\"complaint_quote\":\"The desk lamp from ord_demo_3051 arrived with a broken switch.\",\"order_id\":\"ord_demo_3051\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3tFfRpCHGgVhzTA76wM2R0mOKBHqWFjZrhLdEBf4EdnO8HAI1u7bBk+AXfE0xdebnbT1sq1uBsDIbj5BQ+QftihV2FKSxPsNCWj8Sphad1vJsu1gw8aNQFWrzefiyvfLFfrzR9qANs4GySiL7vYDNxp/qRzqtBE8KU/OdoxmjevjdcRY3x+QFZBgPpxIP+Yv5M3GjbazCuXVEc337E=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 575,
+      "output_tokens": 65
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1193,
+    "output_chars": 148,
+    "first_token_seconds": 0.5416638339999622,
+    "latency_seconds": 0.5524996070000157
+  }
+}

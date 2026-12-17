@@ -1,0 +1,36 @@
+{
+  "key": "6fbd6ebb6e15fa574c013957b157d032254552938ef2498b45c205097f5298e3",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "resolution/damaged_full_refund",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_9910180533196499936",
+        "name": "search_kb",
+        "arguments": "{\"query\":\"return policy\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3ugBvhbnPLe2esFERkVzjrtRy3TnutOPCIXNyU0BpEyZfUt3riZTkPZ82RoSLx4jB6ntR8M3wfLQSBEuR672RocFTgm4dJERuuFbker6LWeoaF0XD4vu2EMVbb49J38d+geQkLh3Ss7Dy4wQz7IP1Z7DputmTF7+PzXokyQHcoB6gcCjbu84ecQqDDgO3mvKRnNTh2u6ZdNhRG3VIQ=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1181,
+      "output_tokens": 17
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1823,
+    "output_chars": 25,
+    "first_token_seconds": 0.5352571759999876,
+    "latency_seconds": 0.5451981479999972
+  }
+}
