@@ -45,6 +45,12 @@ class Rules(unittest.TestCase):
             ({**CF, "needs_proof": "yes"}, "true or false"),
             ({**CF, "surprise": 1}, "unknown keys"),
             ({**OR, "model": "openrouter:a/b"}, "only :free"),
+            ({**CF, "k": 0}, "k must be at least 1"),
+            ({**CF, "k": "3"}, "at least 0"),
+            ({**CF, "screening": "no"}, "true or false"),
+            ({**CF, "suites": "smoke chaos"}, "distinct names"),
+            ({**CF, "suites": "smoke smoke"}, "distinct names"),
+            ({**CF, "suites": ""}, "distinct names"),
         ]
         for broken, message in cases:
             with self.subTest(message=message, broken=broken):
@@ -76,9 +82,16 @@ class Matrix(unittest.TestCase):
         self.assertEqual(split["capture"], [])
         self.assertEqual(
             split["record"],
-            [{"model": "openrouter:a/b:free", "branch": "screening-or", "daily_tokens": "1",
+            [{"model": "openrouter:a/b:free", "branch": "screening-or", "k": "1", "screening": True,
+              "suites": "smoke adversarial resolution", "daily_tokens": "1",
               "reserve_tokens": "0", "daily_requests": "50", "reserve_requests": "0"}],
         )
+
+    def test_a_verification_entry_runs_every_case_at_its_k_on_its_suites(self) -> None:
+        full = {**CF, "k": 3, "screening": False, "suites": "resolution adversarial smoke summary"}
+        (row,) = matrix(check(plan(full)), {"cloudflare:@cf/x"})["record"]
+        self.assertEqual((row["k"], row["screening"], row["suites"]),
+                         ("3", False, "resolution adversarial smoke summary"))
 
     def test_a_missing_budget_becomes_an_empty_string_the_recorder_reads_as_its_default(self) -> None:
         (row,) = matrix(check(plan({"model": "groq:m", "branch": "screening-g"})), set())["record"]

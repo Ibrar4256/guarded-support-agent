@@ -957,6 +957,14 @@ lives in `WEEKLY_LOG.md`.
   of `gpt-oss-120b`'s 100 requests, which is a handful of demo conversations (a turn is 1–3
   calls). Gemini's day resets at midnight Pacific while the ledger counts UTC days, so a Gemini
   request budget keeps extra headroom instead.
+- **S6 prompt hardening is skipped (ADR-039 deferred).** It was a cost reducer, not a control:
+  fewer honest-looking manipulations reaching the gate, so fewer reviews. Measuring it properly
+  takes two full runs on one model, about 18 Groq days or 3.5 Gemini days, beyond the 2-day limit
+  set for it. The gate (C02 + W01) still stops what S6 would have; the cost is review load.
+- **A finalist's verification starts before its prompt is merged.** Gemini 3.5 Flash Lite records
+  on a branch cut from the KB branch, before KB search merges; if the KB re-pin forced a prompt
+  change, that run would be wasted (free quota, two days), and `verify` would refuse it on the
+  fingerprint anyway.
 - **Screening is scheduled, but proofs are reviewed by hand.** A captured fixture waits on its
   branch until someone reads it and adds the proof to main; until then the candidate is only
   retried, never screened. Free models also come and go (all four proven OpenRouter models were

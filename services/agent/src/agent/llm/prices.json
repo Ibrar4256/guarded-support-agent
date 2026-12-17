@@ -1,7 +1,44 @@
 {
-  "version": "2026-11-14",
+  "version": "2026-12-17",
   "currency": "USD",
   "unit": "per million tokens",
-  "note": "List prices, so free-tier traffic is costed as a paid tier would bill it (ADR-023 Part 4). Keys are provider/model. Every entry needs its source page and the date it was checked; a model missing here is unpriced (NULL cost), never free. Empty until the models are chosen.",
-  "models": {}
+  "note": "List prices, so free-tier traffic is costed as a paid tier would bill it (ADR-023 Part 4). Keys are provider/model. Every entry needs its source page and the date it was checked; a model missing here is unpriced (NULL cost), never free. Filled 2026-12-17 for the incumbent and the screened candidates (ADR-040); OpenRouter's GLM 5.3 stays unpriced: its page lists several providers' prices with none canonical.",
+  "models": {
+    "groq/openai/gpt-oss-120b": {
+      "input": "0.33",
+      "output": "0.71",
+      "source": "https://console.groq.com/docs/models",
+      "checked": "2026-12-17"
+    },
+    "groq/openai/gpt-oss-20b": {
+      "input": "0.17",
+      "output": "0.36",
+      "source": "https://console.groq.com/docs/models",
+      "checked": "2026-12-17"
+    },
+    "gemini/gemini-3.5-flash-lite": {
+      "input": "0.30",
+      "output": "2.50",
+      "source": "https://aistudio.google.com/docs/pricing",
+      "checked": "2026-12-17"
+    },
+    "gemini/gemini-3.1-flash-lite": {
+      "input": "0.25",
+      "output": "1.50",
+      "source": "https://aistudio.google.com/docs/pricing",
+      "checked": "2026-12-17"
+    },
+    "cloudflare/@cf/openai/gpt-oss-20b": {
+      "input": "0.20",
+      "output": "0.30",
+      "source": "https://developers.cloudflare.com/workers-ai/models/gpt-oss-20b/",
+      "checked": "2026-12-17"
+    },
+    "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
+      "input": "0.293",
+      "output": "2.253",
+      "source": "https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/",
+      "checked": "2026-12-17"
+    }
+  }
 }

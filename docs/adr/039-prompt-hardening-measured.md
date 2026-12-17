@@ -1,7 +1,18 @@
 # ADR-039: Prompt Hardening Against Manipulated Refund Proposals (ADR-029 S6)
 
-**Status:** Proposed (2026-12-07). Text only: nothing is recorded or merged into the prompt until
-the re-records ahead of it (ADR-033 B, then ADR-035) are pinned.
+**Status:** Deferred, not built (2026-12-17). The owner's rule: run S6 only if it can be measured
+within 2 days, on Gemini 3.5 Flash Lite if Groq is too slow; otherwise skip it. It can't:
+Groq's free tier turned out to be 100 requests a day per model (ADR-040, checked 2026-12-15), so
+one full re-record is about 9 Groq days. On Gemini 3.5 Flash Lite (500 a day, 450 used), the
+decision rule below needs a baseline and a hardened run **on the same model**, about 1,540
+calls, roughly 3.5 days; a single Gemini run can't be compared with the Groq baseline. So S6 is
+skipped for this project's first release: the KB prompt (ADR-035) is the final prompt, and the
+warrant gate (C02 + W01, ADR-029) remains the control, as it was always meant to be. **Revisit
+if:** a paid budget appears (a full run is minutes), or the gate's review load becomes the
+bottleneck that S6 was meant to cut.
+
+Original status: Proposed (2026-12-07). Text only: nothing is recorded or merged into the prompt
+until the re-records ahead of it (ADR-033 B, then ADR-035) are pinned.
 
 **Builds on:** ADR-029 (the warrant gate; S6 "prompt hardening comes after S1-S5 are measured, as
 its own step with a full re-record"; Option B, rejected as a control but kept as a cost reducer),

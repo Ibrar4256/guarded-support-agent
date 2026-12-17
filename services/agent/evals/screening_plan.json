@@ -1,5 +1,5 @@
 {
-  "about": "ADR-040 S6/S7: candidates the scheduled Eval screening workflow screens (k=1, evals/screening.yaml) until each is finished. One candidate per provider at a time (Cloudflare's neurons and OpenRouter's requests are account-wide; a branch's ledger can't see another branch's spend). Daily figures are the free limits checked on 2026-12-15 (ADR-040). needs_proof: capture a tool-call fixture first; screening starts once its proof is in tool_call_proofs.json on main. Change it by PR; checked by scripts/evals/screening_plan.py.",
+  "about": "ADR-040 S6/S7: candidates the scheduled Eval screening workflow screens (k=1, evals/screening.yaml) or, for a finalist, records in full (k, screening: false, suites) until each is finished. One candidate per provider at a time (Cloudflare's neurons and OpenRouter's requests are account-wide; a branch's ledger can't see another branch's spend). Daily figures are the free limits checked on 2026-12-15 (ADR-040). needs_proof: capture a tool-call fixture first; screening starts once its proof is in tool_call_proofs.json on main. Change it by PR; checked by scripts/evals/screening_plan.py.",
   "candidates": [
     {
       "model": "cloudflare:@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -15,6 +15,17 @@
       "daily_requests": 50,
       "reserve_requests": 0,
       "needs_proof": true
+    },
+    {
+      "model": "gemini:gemini-3.5-flash-lite",
+      "branch": "screening-verify-gemini-flash-lite",
+      "k": 3,
+      "screening": false,
+      "suites": "resolution adversarial smoke",
+      "daily_tokens": 2000000,
+      "reserve_tokens": 0,
+      "daily_requests": 500,
+      "reserve_requests": 50
     }
   ]
 }

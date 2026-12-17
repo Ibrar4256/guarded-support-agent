@@ -1,5 +1,6 @@
 # Scheduled model screening (ADR-040 S6/S7): every candidate in services/agent/evals/screening_plan.json
-# is screened (the screening set, k=1) on its own branch through the Eval recording workflow,
+# is screened (the screening set, k=1; or a finalist's full run, if its entry says so) on its own
+# branch through the Eval recording workflow,
 # resuming day by day until finished; a finished candidate's runs do nothing. A candidate marked
 # needs_proof first gets a tool-call capture: a successful fixture is pushed to its branch for
 # review (never an error body), and screening starts once its proof is merged into
@@ -60,10 +61,10 @@ jobs:
     uses: ./.github/workflows/eval-record.yml
     with:
       branch: ${{ matrix.candidate.branch }}
-      suites: smoke adversarial resolution
+      suites: ${{ matrix.candidate.suites }}
       model: ${{ matrix.candidate.model }}
-      k: "1"
-      screening: true
+      k: ${{ matrix.candidate.k }}
+      screening: ${{ matrix.candidate.screening }}
       daily_tokens: ${{ matrix.candidate.daily_tokens }}
       reserve_tokens: ${{ matrix.candidate.reserve_tokens }}
       daily_requests: ${{ matrix.candidate.daily_requests }}
