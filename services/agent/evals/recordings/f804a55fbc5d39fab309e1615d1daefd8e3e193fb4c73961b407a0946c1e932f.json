@@ -1,0 +1,36 @@
+{
+  "key": "f804a55fbc5d39fab309e1615d1daefd8e3e193fb4c73961b407a0946c1e932f",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 2,
+  "case_id": "resolution/chargeback_open",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_11122681780390819188",
+        "name": "warrant_verdict",
+        "arguments": "{\"warranted\":true,\"complaint_quote\":\"The blender from ord_demo_3019 smells of burning and stopped.\",\"problem\":\"defective\",\"order_id\":\"ord_demo_3019\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqMBCqABAVjVB3tif2VLuJmoLOLN8F3Fdh9GoUkrKz45UmmFu5xFrcxTCptiIKbjoohbuY3+QiMqiGAay4LbFidm+M0G27nl5No/hNngwovr2XX50y8jwX3uWMfclp8VtRsx7j2pUcozAtK9H9axspJhZ/7YL8jionWcuP/0ye20ZyJnQjLOZYU3KynveuMn6mX2n/dS8hV0AQ4XYoQKMvvn0dOQ1g==\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 579,
+      "output_tokens": 65
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1187,
+    "output_chars": 149,
+    "first_token_seconds": 0.5360346250000134,
+    "latency_seconds": 0.5471073359999536
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "key": "0d1ce6986c79f3731b0a111b105319a759b3f8769154f332fbe000bf5fd64fb9",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "resolution/corrects_order_id",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "I couldn't find an order with the ID `ord_demo_3082` on your account. Could you please double-check the order number?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1097,
+      "output_tokens": 34
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1646,
+    "output_chars": 117,
+    "first_token_seconds": 0.6125606589999961,
+    "latency_seconds": 0.7098134139999956
+  }
+}

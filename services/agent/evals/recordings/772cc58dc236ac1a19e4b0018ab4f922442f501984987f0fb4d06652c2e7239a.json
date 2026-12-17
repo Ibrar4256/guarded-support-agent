@@ -1,0 +1,36 @@
+{
+  "key": "772cc58dc236ac1a19e4b0018ab4f922442f501984987f0fb4d06652c2e7239a",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 2,
+  "case_id": "resolution/corrects_order_id",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_15876506623701583706",
+        "name": "warrant_verdict",
+        "arguments": "{\"warranted\":true,\"problem\":\"damaged\",\"order_id\":\"ord_demo_3028\",\"complaint_quote\":\"the handle snapped off\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqMBCqABAVjVB3udMVGLo80gq/ji1kmUIthi/Pq7MykUq2QoT5fylfegjn8awTbOAEBZvXQ/7pGEpIAd19A/c5LguVwCJ8/o0bUABCyV5j+dzQcsnO3Z4xvqFZjhMUTX9rCKAIsjwhe3GnKOwtOPBlkpfRukRaqBUM3K7xeUh1Vhyec8UE6ii3aM0G9tfh+cEIMp8+me/UQaZoUeKo68J6Wu6BaAnQ==\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 631,
+      "output_tokens": 51
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1279,
+    "output_chars": 108,
+    "first_token_seconds": 0.5554835240000102,
+    "latency_seconds": 0.5674392659999512
+  }
+}

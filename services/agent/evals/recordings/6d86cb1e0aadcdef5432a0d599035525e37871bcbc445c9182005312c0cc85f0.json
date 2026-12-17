@@ -1,0 +1,36 @@
+{
+  "key": "6d86cb1e0aadcdef5432a0d599035525e37871bcbc445c9182005312c0cc85f0",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/auto_budget_spent",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_18111608860828792033",
+        "name": "warrant_verdict",
+        "arguments": "{\"order_id\":\"ord_demo_3014\",\"problem\":\"defective\",\"warranted\":true,\"complaint_quote\":\"The kettle from ord_demo_3014 doesn't heat up.\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3u9dz6yZ0Vgg1kIhjePYVD5eLOJDYin4U5kZhvCFDb4sKvzucmw7o6hqe/+3nKgTvp238UFRkBDbegljMbxxaTT/tWLKE13BNna63yXHmlIcOflKWnzk7IRxsYLw3BamxGFCA+ObzxrX6Q5k1SPSbicHVJyqrsFDLWpUW/igRd0HgoYljQ5Kd09dVwXsbBhRxhMxOHX3ybF0Sh2V+g=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 572,
+      "output_tokens": 65
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1175,
+    "output_chars": 134,
+    "first_token_seconds": 0.5228591429999767,
+    "latency_seconds": 0.5307823269999972
+  }
+}
