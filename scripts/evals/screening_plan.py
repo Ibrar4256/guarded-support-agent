@@ -6,7 +6,10 @@ split it into the scheduled workflow's two matrices.
     scripts/evals/screening_plan.py matrix [--root <checkout>]   # {"record": [...], "capture": [...]}
 
 A candidate is recorded (``record``) once its model has a tool-call proof on main, and gets a
-proof capture (``capture``) while ``needs_proof`` is set and no proof exists. Refused: an unknown
+proof capture (``capture``) while ``needs_proof`` is set and no proof exists. By default a run
+screens (the screening set, k=1, smoke/adversarial/resolution); an entry may set ``k``,
+``screening: false`` and ``suites`` for a finalist's full verification run (ADR-040 S1: every
+case of every pinned suite at the pin's k). Refused: an unknown
 provider, a branch outside ``screening-*``, a provider other than Groq without its daily tokens,
 a request budget without its reserve, an OpenRouter id that isn't ``:free`` (a paid id is billed
 even at a $0 balance), two candidates on one provider or one branch, and unknown keys. Standard
@@ -22,8 +25,10 @@ PROVIDERS = ("groq", "gemini", "cloudflare", "openrouter")
 BRANCH = re.compile(r"screening-[a-z0-9][a-z0-9-]{0,60}")
 KEYS = {
     "model", "branch", "daily_tokens", "reserve_tokens", "daily_requests", "reserve_requests",
-    "needs_proof",
+    "needs_proof", "k", "screening", "suites",
 }
+SUITES = ("smoke", "adversarial", "resolution", "summary")
+DEFAULT_SUITES = "smoke adversarial resolution"
 PLAN = Path("services/agent/evals/screening_plan.json")
 PROOFS = Path("services/agent/src/agent/llm/tool_call_proofs.json")
 
@@ -77,8 +82,15 @@ def check(plan: object) -> list[dict]:
                 _whole(item[key], f"{where}.{key}")
         if ("daily_requests" in item) != ("reserve_requests" in item):
             raise PlanError(f"{where}: daily_requests and reserve_requests go together")
-        if "needs_proof" in item and not isinstance(item["needs_proof"], bool):
-            raise PlanError(f"{where}.needs_proof must be true or false")
+        for flag in ("needs_proof", "screening"):
+            if flag in item and not isinstance(item[flag], bool):
+                raise PlanError(f"{where}.{flag} must be true or false")
+        if "k" in item and (_whole(item["k"], f"{where}.k") < 1):
+            raise PlanError(f"{where}.k must be at least 1")
+        if "suites" in item:
+            names = item["suites"].split() if isinstance(item["suites"], str) else []
+            if not names or set(names) - set(SUITES) or len(set(names)) != len(names):
+                raise PlanError(f"{where}.suites must be distinct names from {SUITES}")
     return candidates
 
 
@@ -92,6 +104,9 @@ def matrix(candidates: list[dict], proven: set[str]) -> dict[str, list[dict]]:
             {
                 "model": item["model"],
                 "branch": item["branch"],
+                "k": str(item.get("k", 1)),
+                "screening": item.get("screening", True),
+                "suites": item.get("suites", DEFAULT_SUITES),
                 # Strings: the reusable workflow's inputs are strings ("" means its default).
                 **{
                     key: str(item[key]) if key in item else ""

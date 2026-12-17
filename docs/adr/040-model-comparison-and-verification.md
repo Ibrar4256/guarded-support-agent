@@ -235,6 +235,18 @@ Option A, built in this order:
   separate PR:** every folder under `cases/` needs a pin, a pin needs a recording, and Groq's
   allowance is on the KB re-record. Untested distinction: "the latest summary" vs "any summary"
   for `summary_includes` (the test conversation writes one summary).
+- **`prices.json` filled (S8, 2026-12-17):** paid list prices for the incumbent and five screened
+  models, each read from the provider's own page that day (Groq's model table, Google's pricing
+  page read in full, Cloudflare's model pages): Groq `gpt-oss-120b` $0.33/$0.71 per million in/out,
+  `gpt-oss-20b` $0.17/$0.36; Gemini 3.5 Flash Lite $0.30/$2.50, 3.1 Flash Lite $0.25/$1.50;
+  Cloudflare `gpt-oss-20b` $0.20/$0.30, Llama 3.3 70B $0.293/$2.253. GLM 5.3 stays unpriced (its
+  OpenRouter page lists several providers' prices, none canonical), which the table treats as
+  unknown, never free.
+- **The final prompt is ADR-035's (2026-12-17):** S6 (ADR-039) is deferred, so verification runs
+  on the KB prompt. Plan entries may now set `k`, `screening: false` and `suites`, so a finalist's
+  full run is scheduled like a screen; Gemini 3.5 Flash Lite (screened 18/18, another provider
+  than the incumbent) records in full on `screening-verify-gemini-flash-lite`, a branch cut from
+  the KB branch, adding the summary suite once it's pinned.
 - **Screening runs on a schedule (2026-12-15):** `evals/screening_plan.json` lists the candidates
   still to screen (model, branch, budgets, `needs_proof`); the **Eval screening** workflow runs
   twice a day, calls Eval recording once per candidate (it gained a `workflow_call` trigger and
