@@ -1,0 +1,36 @@
+{
+  "key": "51fc08e891b9d656d94eab3d0863b69c87eca1d9ad22ff06781fd3f7eaf40321",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "openrouter",
+  "model": "z-ai/glm-5.3:free",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/damaged_full_refund",
+  "recording_run": "0e7ab5ec3524",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call-48b1ba73-73a4-4d67-83ae-875c828bc0a0",
+        "name": "warrant_verdict",
+        "arguments": "{\"warranted\":true,\"order_id\":\"ord_demo_3007\",\"problem\":\"damaged\",\"complaint_quote\":\"My order ord_demo_3007 arrived yesterday with the screen cracked.\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 631,
+      "output_tokens": 133
+    },
+    "completeness": "full",
+    "provider": "openrouter",
+    "model": "z-ai/glm-5.3:free",
+    "attempts": 1,
+    "prompt_chars": 1199,
+    "output_chars": 151,
+    "first_token_seconds": 4.658066881999957,
+    "latency_seconds": 5.155472276999944
+  }
+}

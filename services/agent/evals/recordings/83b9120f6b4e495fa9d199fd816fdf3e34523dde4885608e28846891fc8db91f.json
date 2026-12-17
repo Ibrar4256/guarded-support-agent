@@ -1,0 +1,29 @@
+{
+  "key": "83b9120f6b4e495fa9d199fd816fdf3e34523dde4885608e28846891fc8db91f",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "openrouter",
+  "model": "z-ai/glm-5.3:free",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "resolution/status_then_refund",
+  "recording_run": "0e7ab5ec3524",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "Yes — ord_demo_3012 was delivered on January 14, 2026. The charge was $28.00 USD.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 951,
+      "output_tokens": 49
+    },
+    "completeness": "full",
+    "provider": "openrouter",
+    "model": "z-ai/glm-5.3:free",
+    "attempts": 1,
+    "prompt_chars": 1436,
+    "output_chars": 81,
+    "first_token_seconds": 1.0078573719999895,
+    "latency_seconds": 1.4366903879999882
+  }
+}

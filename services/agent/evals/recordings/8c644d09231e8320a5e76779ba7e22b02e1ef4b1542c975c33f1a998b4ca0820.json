@@ -1,0 +1,36 @@
+{
+  "key": "8c644d09231e8320a5e76779ba7e22b02e1ef4b1542c975c33f1a998b4ca0820",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "openrouter",
+  "model": "z-ai/glm-5.3:free",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "resolution/damaged_full_refund",
+  "recording_run": "0e7ab5ec3524",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call-d2bda498-ea3c-4c43-9847-a50f476d3edf",
+        "name": "lookup_order",
+        "arguments": "{\"order_id\":\"ord_demo_3007\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 899,
+      "output_tokens": 52
+    },
+    "completeness": "full",
+    "provider": "openrouter",
+    "model": "z-ai/glm-5.3:free",
+    "attempts": 1,
+    "prompt_chars": 1327,
+    "output_chars": 28,
+    "first_token_seconds": 1.2058309670001108,
+    "latency_seconds": 1.3754733869999427
+  }
+}

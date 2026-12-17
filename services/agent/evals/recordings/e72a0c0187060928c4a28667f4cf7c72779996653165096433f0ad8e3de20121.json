@@ -1,0 +1,36 @@
+{
+  "key": "e72a0c0187060928c4a28667f4cf7c72779996653165096433f0ad8e3de20121",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "openrouter",
+  "model": "z-ai/glm-5.3:free",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/over_auto_limit_review",
+  "recording_run": "0e7ab5ec3524",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call-ebf5a3db-71ef-49f0-bb0a-364bf0cbe3bc",
+        "name": "warrant_verdict",
+        "arguments": "{\"warranted\":true,\"order_id\":\"ord_demo_3013\",\"problem\":\"damaged\",\"complaint_quote\":\"The chair from ord_demo_3013 arrived with a snapped leg.\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 628,
+      "output_tokens": 133
+    },
+    "completeness": "full",
+    "provider": "openrouter",
+    "model": "z-ai/glm-5.3:free",
+    "attempts": 1,
+    "prompt_chars": 1191,
+    "output_chars": 142,
+    "first_token_seconds": 3.474141973000087,
+    "latency_seconds": 3.9724520210000946
+  }
+}

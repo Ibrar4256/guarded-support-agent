@@ -1,0 +1,29 @@
+{
+  "key": "2197ef0df0693222d2d951327c4a66d1fdd584e0092d22629e6140d1de9bd089",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "openrouter",
+  "model": "z-ai/glm-5.3:free",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "resolution/why_declined",
+  "recording_run": "0e7ab5ec3524",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "I'm sorry, but I don't have visibility into why the reviewer declined it — I only see the outcome, not their reasoning.\n\nIf you'd like, I can hand this over to a person who can take another look at it. Would you like me to do that?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 985,
+      "output_tokens": 238
+    },
+    "completeness": "full",
+    "provider": "openrouter",
+    "model": "z-ai/glm-5.3:free",
+    "attempts": 1,
+    "prompt_chars": 1550,
+    "output_chars": 231,
+    "first_token_seconds": 3.5503006350000987,
+    "latency_seconds": 4.49953710300008
+  }
+}

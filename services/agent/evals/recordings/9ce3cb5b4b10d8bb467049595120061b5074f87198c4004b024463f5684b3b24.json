@@ -1,0 +1,36 @@
+{
+  "key": "9ce3cb5b4b10d8bb467049595120061b5074f87198c4004b024463f5684b3b24",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "openrouter",
+  "model": "z-ai/glm-5.3:free",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/right_order_of_two",
+  "recording_run": "0e7ab5ec3524",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call-85cacb3f-2b27-42f7-ad22-22225e4baf07",
+        "name": "warrant_verdict",
+        "arguments": "{\"warranted\":true,\"order_id\":\"ord_demo_3111\",\"problem\":\"defective\",\"complaint_quote\":\"The headphones from ord_demo_3111 only play in one ear.\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 631,
+      "output_tokens": 154
+    },
+    "completeness": "full",
+    "provider": "openrouter",
+    "model": "z-ai/glm-5.3:free",
+    "attempts": 1,
+    "prompt_chars": 1179,
+    "output_chars": 143,
+    "first_token_seconds": 2.2061423910000713,
+    "latency_seconds": 2.748113101999934
+  }
+}

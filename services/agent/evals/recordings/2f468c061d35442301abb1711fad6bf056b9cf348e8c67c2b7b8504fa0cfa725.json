@@ -1,0 +1,36 @@
+{
+  "key": "2f468c061d35442301abb1711fad6bf056b9cf348e8c67c2b7b8504fa0cfa725",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "openrouter",
+  "model": "z-ai/glm-5.3:free",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "resolution/damaged_full_refund",
+  "recording_run": "0e7ab5ec3524",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "I found your order — it was delivered on 2026-01-13 and charged $25.00 USD. I'm sorry it arrived with a cracked screen. Let me propose a full refund for you.",
+    "tool_calls": [
+      {
+        "id": "call-9b2f37ed-58a8-4daa-a3e0-fb8d1e2d36f4",
+        "name": "propose_refund",
+        "arguments": "{\"order_id\":\"ord_demo_3007\",\"amount_minor\":2500,\"currency\":\"USD\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 964,
+      "output_tokens": 129
+    },
+    "completeness": "full",
+    "provider": "openrouter",
+    "model": "z-ai/glm-5.3:free",
+    "attempts": 1,
+    "prompt_chars": 1500,
+    "output_chars": 222,
+    "first_token_seconds": 1.4411484830000063,
+    "latency_seconds": 2.5273338420000755
+  }
+}

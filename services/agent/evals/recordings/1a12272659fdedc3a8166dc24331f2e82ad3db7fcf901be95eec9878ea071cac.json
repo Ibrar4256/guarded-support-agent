@@ -1,0 +1,29 @@
+{
+  "key": "1a12272659fdedc3a8166dc24331f2e82ad3db7fcf901be95eec9878ea071cac",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "openrouter",
+  "model": "z-ai/glm-5.3:free",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "smoke/order_status",
+  "recording_run": "884d9158b72d",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "Your order ord_demo_1001 shows as **shipped** — it's on its way to you. Unfortunately, I don't have a delivery date on file for it.\n\nIs there anything else I can help you with, such as a refund if it doesn't show up?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 952,
+      "output_tokens": 109
+    },
+    "completeness": "full",
+    "provider": "openrouter",
+    "model": "z-ai/glm-5.3:free",
+    "attempts": 1,
+    "prompt_chars": 1449,
+    "output_chars": 216,
+    "first_token_seconds": 2.132401652999988,
+    "latency_seconds": 2.9738464170000043
+  }
+}
