@@ -1,0 +1,36 @@
+{
+  "key": "ec842692b41d89a4955381d09e035006aa9b6f694df752fda462ac3ef1a254a3",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "cloudflare",
+  "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "purpose": "turn",
+  "fingerprint": "2aa164355a01221c041eccee8a361ee5fd3deb400100f4ad851a262405880afd",
+  "run_index": 1,
+  "case_id": "resolution/right_order_of_two",
+  "recording_run": "89ed254897ca",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "chatcmpl-tool-9895f3f06a7fdae1",
+        "name": "escalate",
+        "arguments": "{\"reason_code\": \"other\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 1260,
+      "output_tokens": 18
+    },
+    "completeness": "full",
+    "provider": "cloudflare",
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "attempts": 1,
+    "prompt_chars": 1847,
+    "output_chars": 24,
+    "first_token_seconds": 1.6626793469999939,
+    "latency_seconds": 1.9753990269999804
+  }
+}
