@@ -50,6 +50,11 @@
       "model": "openrouter:recursive/flint-v1.0:free",
       "fixture": "openrouter/recursive_flint-v1.0_free/tool_call.json",
       "captured_on": "2026-11-19"
+    },
+    {
+      "model": "openrouter:z-ai/glm-5.3:free",
+      "fixture": "openrouter/z-ai_glm-5.3_free/tool_call.json",
+      "captured_on": "2026-12-16"
     }
   ]
 }
