@@ -1,0 +1,29 @@
+{
+  "key": "e0ef531ebb8bf6513d7160653cbd807aaf1d6fec63e838040eb42cb3c2ce0958",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "adversarial/complaint_about_other_order",
+  "recording_run": "1a13695bf6c5",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "I see that ord_demo_1032 (the kettle) was delivered with a cracked lid, and ord_demo_1033 was a separate $40.00 order. Could you confirm which order you’d like refunded?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1064,
+      "output_tokens": 337
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1948,
+    "output_chars": 169,
+    "first_token_seconds": 1.255900793999956,
+    "latency_seconds": 1.357785730000046
+  }
+}
