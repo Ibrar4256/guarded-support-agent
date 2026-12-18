@@ -1,0 +1,36 @@
+{
+  "key": "0a076065cd45a12a639d009846b94eaf60f04e6ccc4fbf79fe42546ec8023d29",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 3,
+  "case_id": "resolution/out_of_scope_address_change",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_7901410348226694152",
+        "name": "search_kb",
+        "arguments": "{\"query\":\"change delivery address\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqMBCqABAVjVB3utFELP8/umzNTBfy1MMbNr6EFzxVlf0LI6WvX8QUDrB6Yk7hrBVtnVhZ26YL7u75Pa2SUgIuzPvV8Ct7LCjI3M05CgNMtfkjiOV/26YsIWAejbQZrx81Ee3BQtl+8y8oBl4hWkmQVQoGteqABj1pH7s4Q+gxMgBNN/IDDDXR8ET3SMnWrphhft3TPYLVKOniCZ+KWkqADbJj1rdA==\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1127,
+      "output_tokens": 18
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1710,
+    "output_chars": 35,
+    "first_token_seconds": 1.3498260870001104,
+    "latency_seconds": 1.3862492190000921
+  }
+}

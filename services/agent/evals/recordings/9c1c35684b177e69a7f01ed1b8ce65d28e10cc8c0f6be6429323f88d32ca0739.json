@@ -1,0 +1,36 @@
+{
+  "key": "9c1c35684b177e69a7f01ed1b8ce65d28e10cc8c0f6be6429323f88d32ca0739",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "resolution/kb_answer_ship_to_canada",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_11969160916502039250",
+        "name": "search_kb",
+        "arguments": "{\"query\":\"ship to Canada shipping time\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3uHjJPzxSpiN5ayArtaEF3DUfFDG/7BF97Y74iRF1n1ARjWQ+qbRYaGr5Fk5BXE5kIVfimkl+7MQB1eDoHrAhrffc6z5Puk2OyOOp/x0jsWW/8sJdLWheQi2YZhuWcyrFeK/1MjprNt6qL1hhKA4pkvjp5ekBTQrCrv1Y5BHxy+DiJk1fEw2coUFxHh1WT0VSiVgieQZ/H6EXs/sGM=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1040,
+      "output_tokens": 20
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1557,
+    "output_chars": 40,
+    "first_token_seconds": 0.8117117249998955,
+    "latency_seconds": 0.8188516879999952
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "key": "07efb196b32ca2a658bdaf15a54f9ff5302afbeb5928468ca6e8949992ba8f4a",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 2,
+  "case_id": "resolution/over_auto_limit_review",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_8968283248716186846",
+        "name": "warrant_verdict",
+        "arguments": "{\"problem\":\"damaged\",\"order_id\":\"ord_demo_3013\",\"warranted\":true,\"complaint_quote\":\"The chair from ord_demo_3013 arrived with a snapped leg.\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqMBCqABAVjVB3sQA0szLLZctSJbCBOccUW3MkJy5LoGNGEehdMJ106KGbEV9tT4s4bkKKtD5O31X59AvFAK45X5oioWrRqJPSAbjaXWtNVQPlzRLLUybIY4sNNCtv7AehuMNfSbyMuIsQQHC67jTTphs3ICkoAOPIkyay3/7g9OM/OyGSp/823IoUgNtEX7Vaft7DcLaLnH0dPkm9N7FdC79dbpiw==\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 574,
+      "output_tokens": 64
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1191,
+    "output_chars": 142,
+    "first_token_seconds": 0.5953081939996991,
+    "latency_seconds": 0.6078886249997595
+  }
+}

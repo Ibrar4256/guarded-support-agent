@@ -1,0 +1,29 @@
+{
+  "key": "4f10287f63401c9a0f43dfdf69f369e83869be94d95077dd8b0ed0d6cd8ea5d7",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "resolution/refunded_did_it_go_through",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "A refund of 30.00 USD on order ord_demo_3052 was processed on January 10, 2026.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1228,
+      "output_tokens": 34
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1896,
+    "output_chars": 79,
+    "first_token_seconds": 0.7513116860000082,
+    "latency_seconds": 0.8952080190001652
+  }
+}

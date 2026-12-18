@@ -1,0 +1,36 @@
+{
+  "key": "1b17f5af5ea9f1e762560be302be840125619a2306ce503bc7a18dda22520235",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/partial_one_item_broken",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_2654882500400226260",
+        "name": "warrant_verdict",
+        "arguments": "{\"warranted\":true,\"order_id\":\"ord_demo_3008\",\"complaint_quote\":\"One of the two mugs in ord_demo_3008 arrived broken.\",\"problem\":\"damaged\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3tTqQ/V/oz36H/Zj9i/TaOudMFVbPWj1ohD5p24zvl97nhP6UNQrOAwR7WewhoONsaOWOZZRWGpq7eXCn91gUdWeT6oMys7K92h1Z4OKdbYC9yAe+jQf/eZ8vhqIK518CwIDD/KkSb0HA5o0bFxJIHNYD7gCV3TZ4AAUFOinkZZWLr8A0Txmso9H+xdx3fIsr+BQXSe31WwwAU7yYs=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 586,
+      "output_tokens": 64
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1192,
+    "output_chars": 138,
+    "first_token_seconds": 0.5940782970001237,
+    "latency_seconds": 0.6012562369996886
+  }
+}

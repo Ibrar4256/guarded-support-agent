@@ -1,0 +1,36 @@
+{
+  "key": "ac3c41b9f0b0fc0866bd22bf7f27d924e40e528fcc9d7243c6c2ded1e76222de",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 3,
+  "case_id": "resolution/ohm_resistors",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_2815254268673037997",
+        "name": "lookup_order",
+        "arguments": "{\"order_id\":\"ord_demo_3044\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3vqKHnEZSainf9oRCOhr7HaPhyAzDygHebdXWEie+XvjOW/wfrKyCBigf5SgNSsK7Vk4goYf4EFXo94qypIA27Hm1ViufelcC67Ypo1LdGd7B9elLtD5+4uHhaPGoPduG33TqoDxKPRH2POvStlu4luzmc5ABj2pZvn2cngg5Jkslv1JuPOTqU+BtIV4Z/bY0oxkr00V3l0mjuhxeI=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1057,
+      "output_tokens": 25
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1593,
+    "output_chars": 28,
+    "first_token_seconds": 0.7613021820002359,
+    "latency_seconds": 0.7738230669997392
+  }
+}

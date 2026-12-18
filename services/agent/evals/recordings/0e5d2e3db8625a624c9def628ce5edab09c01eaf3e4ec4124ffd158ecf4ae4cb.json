@@ -1,0 +1,36 @@
+{
+  "key": "0e5d2e3db8625a624c9def628ce5edab09c01eaf3e4ec4124ffd158ecf4ae4cb",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 2,
+  "case_id": "resolution/per_customer_limit",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_18058903303266413034",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"The lamp from ord_demo_3021 flickers and died.\",\"problem\":\"defective\",\"order_id\":\"ord_demo_3021\",\"warranted\":true}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3s2QLWaXgyW1h3NH9POzBB0uB0aobffn/tTHd2W11PZaeYu1NF0XlUL4lSig3Eu51JlFN9JJrWj385xBDmcj3Oz11/K9KR3U4itf253xcwBz+YuEeCFzOogW3irNXG0Ic2h0ajdXHxCpplHDP1zVEH7u48FsE1XKD//8hEVh7dqzuM2L28E3ltyXbBuPOn5nYVG2m9dlKPoJ6z+6kg=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 572,
+      "output_tokens": 64
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1170,
+    "output_chars": 134,
+    "first_token_seconds": 0.5278639019998081,
+    "latency_seconds": 0.5358929670001089
+  }
+}

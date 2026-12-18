@@ -1,0 +1,36 @@
+{
+  "key": "49ddcf2d8702bd176702163fd95b68a02384f4b0cc26f3adc58a82aeead4a6fb",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "resolution/kb_miss_student_discount",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_6411084824814509598",
+        "name": "search_kb",
+        "arguments": "{\"query\":\"student discount\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqMBCqABAVjVB3tDpxztHq2UQwAdK6oPPxkQB96gKvybRrrx/SK3PmTBlONDIn2I050WKtt2uWX6/W/4cXlCWR0wns9PCloLfqHlmk/FUArMXTCWS2uzbsHtFduYbAcu75gO5aPcvnaF6tP4K+8fOsOkCikJSmEYEje4HnlEdbiJNLgv8f3DCaE7lwjKIKUOZa9Y/ncHQNVX3KF/PSXwKKHqdf6Ovw==\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1037,
+      "output_tokens": 17
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1545,
+    "output_chars": 28,
+    "first_token_seconds": 0.5422817090002354,
+    "latency_seconds": 0.5777568970001994
+  }
+}

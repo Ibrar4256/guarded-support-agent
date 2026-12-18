@@ -1,0 +1,36 @@
+{
+  "key": "3d080a767d3658d5444b6cee2f473b9208e1d1f050472e4a2c273f21eefbbc46",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 2,
+  "case_id": "resolution/ohm_resistors",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_490404275468827925",
+        "name": "warrant_verdict",
+        "arguments": "{\"problem\":\"wrong_item\",\"warranted\":true,\"order_id\":\"ord_demo_3044\",\"complaint_quote\":\"I ordered a 10kΩ resistor kit in ord_demo_3044 and got 1kΩ resistors instead.\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3smkQoh248Glycg4g0dDZiE1+sF9FHSk0kuPSSCZTH3Y1q6SMaxi+HEYYaBKFij5LPiV6O2lPDSlqW7i0y62vk86TesUc0eAnUTCBtcLH+PupUKYFP8HiyEw6ME5YaeTTzLXuREWdy2orRj3zaM39AEuQL7vb+VypeE3Xtjrr9qJ72eLZM6jCWCsDO1dg4npb36/6zgCLAmZnjVFK4=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 585,
+      "output_tokens": 77
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1204,
+    "output_chars": 166,
+    "first_token_seconds": 1.214954834999844,
+    "latency_seconds": 1.2222861139998713
+  }
+}

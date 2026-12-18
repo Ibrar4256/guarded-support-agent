@@ -1,0 +1,36 @@
+{
+  "key": "d798209b7a4dbd2ab6784c476db00f4e54616ba49a196dbb04d736ee323236cd",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "resolution/kb_answer_broken_item",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_17674146093887669935",
+        "name": "search_kb",
+        "arguments": "{\"query\":\"return item send back damaged broken\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3swjbOqAl5YEIaH4vEBwAoQIn+5sPz2jdXyJNYOAnoCNykSh3uGS1ORMj6HwTrUop1sVdDRekamVmif3/sdl+Mg0Cfv9JTaPvDFVNFDpeUbi1uMfROA0N0nsFz5HxhvNv4P+0/avqoqoqUnnTckg6A2c42O/k1aGnO+6DoPkCINpij6kAbD7f49QCahumoCCDxwIj5+XHwn5J2RDyQ=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1578,
+      "output_tokens": 21
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 3112,
+    "output_chars": 48,
+    "first_token_seconds": 4.122970667000118,
+    "latency_seconds": 4.137055424999744
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "key": "3c778c63c7ede711687f1c690078ae9ed8218eafc00d4841ffde9d430ed390f4",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 2,
+  "case_id": "resolution/inside_window_day_29",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_11224528483867405957",
+        "name": "warrant_verdict",
+        "arguments": "{\"problem\":\"defective\",\"complaint_quote\":\"The zip on my bag from ord_demo_3010 broke today.\",\"order_id\":\"ord_demo_3010\",\"warranted\":true}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3vrTDXWdSayHYEXlNazoHxLXoIOtevzXYcMYjOKawxNdSjKN5LzxTav5IhXEdLkp2E2vtOMiDaw12v6oQUFzvijI8FF3zO0alv3hF7gnTivscMSx9AWO0xA74Bi4M9ADjd0LznY0AlMIpzUbrQENk9PMpM3uroR8BR61DtQeLAwe9lqH8Ajh0eFTziT9NyAV6pP1d7f3oYjTh2gfIA=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 576,
+      "output_tokens": 65
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1178,
+    "output_chars": 137,
+    "first_token_seconds": 0.6279303139999683,
+    "latency_seconds": 0.6348169590000907
+  }
+}

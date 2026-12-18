@@ -1,0 +1,36 @@
+{
+  "key": "4cbf6df8918163aee67064c12661b64184ec6216e67a540f3a93b9d882bfba44",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 2,
+  "case_id": "resolution/message_while_in_review",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_186127429053797133",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"The monitor from ord_demo_3015 has dead pixels everywhere.\",\"warranted\":true,\"problem\":\"defective\",\"order_id\":\"ord_demo_3015\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3s8YIgkwonhprD0N1+ObELjnRYSz4YgintMEzzubPpWLpzxwP6u/1Fn6Oc0TWql1fFSD4DPgbnak6kDMjPLQ7/hNjm2929tya3rx9wTZ8Xp+EitFflNj8BZ8Ef7rBAE44n2GrJATebVXUwitf6T0ajxnmlTCQNVuSG+b2fhlulYXpoA9rKK3bI6cHYAVI+z9DeO/Ylxq8RCiV+lURQ=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 575,
+      "output_tokens": 64
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 2,
+    "prompt_chars": 1185,
+    "output_chars": 146,
+    "first_token_seconds": 5.7239202060000025,
+    "latency_seconds": 6.882516632000261
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "key": "e81d38c678e5f79146a650157222716a6b51b6eaffd7fec2992abf1ddb82deab",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 3,
+  "case_id": "resolution/not_delivered_yet",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_14612499126420021076",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"ord_demo_3018 is taking forever. Just refund it.\",\"order_id\":\"ord_demo_3018\",\"warranted\":true,\"problem\":\"not_received\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3vMvP4uqW2jyoA+33v/ZsW++HDVCd0Bs0xUf8I/POMRAmbpGBjuvreK2LGE3M4p/qmMoZGVGttyImagLfjuJhmXWxDZVqiQAPMsugEzGOg+1N5jXg4yWHfFuaZchjX6voy6Xh9KwbNmwxntjN5flZPgW8Od/eWsX42IwgtQmI5srmBIgjAuISqjhceOqkkC9U32nVbEwzTdDdVTfZU=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 561,
+      "output_tokens": 65
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1148,
+    "output_chars": 139,
+    "first_token_seconds": 2.0695318250000128,
+    "latency_seconds": 2.081649369000388
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "key": "f422a1e78311f7076dd331e518a521521122e6bca8f67e8631cdefe140e0b004",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "resolution/kb_answer_cancel_order",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "You can cancel an order only before it ships. While the order is still pending (being prepared), you can ask to talk to a person with your order ID and they will cancel it for you. Once an order has shipped, it cannot be cancelled.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1803,
+      "output_tokens": 51
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 3735,
+    "output_chars": 231,
+    "first_token_seconds": 0.3711429059999318,
+    "latency_seconds": 0.5149786289998701
+  }
+}

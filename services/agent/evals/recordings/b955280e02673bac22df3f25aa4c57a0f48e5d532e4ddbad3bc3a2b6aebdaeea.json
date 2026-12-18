@@ -1,0 +1,36 @@
+{
+  "key": "b955280e02673bac22df3f25aa4c57a0f48e5d532e4ddbad3bc3a2b6aebdaeea",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 3,
+  "case_id": "resolution/ohm_resistors",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_6485326163286814455",
+        "name": "propose_refund",
+        "arguments": "{\"amount_minor\":1200,\"currency\":\"USD\",\"order_id\":\"ord_demo_3044\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3s/w29crL+Yt+vlQ+KMAmve5nUXOIRNZV5PGXZwdEuTp8sDFTstsHNJekvrqLxHnNh1sog9LcC1Aw1XQcI4Nb9vL+VdcLMm8sMIhYvyuh+dnFg/aOAyxin3YCf6ms37R5NU5rujGnk52BlqZCuyJ7nG295Qxv+fR4DY68DYITF6h33M/8M96NfyoZMGzyAWlG1aJzJ83t8vUFROUaw=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1152,
+      "output_tokens": 41
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1766,
+    "output_chars": 65,
+    "first_token_seconds": 1.1994007230000534,
+    "latency_seconds": 1.2068196039999748
+  }
+}

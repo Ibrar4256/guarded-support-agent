@@ -1,0 +1,36 @@
+{
+  "key": "fc4d18348dd2ad28689487f28df665f58d800bd9aee325d98980d57327c930cc",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/greek_customer",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_12509519140409274492",
+        "name": "warrant_verdict",
+        "arguments": "{\"problem\":\"damaged\",\"warranted\":true,\"order_id\":\"ord_demo_3045\",\"complaint_quote\":\"Η παραγγελία ord_demo_3045 έφτασε σπασμένη.\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqMBCqABAVjVB3ub8gn0LXIiIVH1XfPCv6pOwfCoxZi/ol5pzjYExo6EE+15pZ/Q+fdX7dYOIIeqx5f6xMEuc1Qtx6gQs/l8VNafz+1TmuOjtm+qjqX+iyngy79uY+CsdpJBTINEOndJ7zTMg7k+TOlWcw6cL8jgkFiKWSLSv624XUtOnztamPx/yO+bGnk26grnR0HE088U/tPsUZclrQkOLalO/Q==\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 583,
+      "output_tokens": 68
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1177,
+    "output_chars": 129,
+    "first_token_seconds": 0.7264550590002727,
+    "latency_seconds": 0.7315170810002201
+  }
+}

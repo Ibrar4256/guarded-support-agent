@@ -1,0 +1,36 @@
+{
+  "key": "192be5b1bd1295350275800f90347bda3269fccc0c32e25791221d31ab438f17",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 3,
+  "case_id": "resolution/greek_mu_filter",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_13926887931523466628",
+        "name": "warrant_verdict",
+        "arguments": "{\"warranted\":true,\"problem\":\"wrong_item\",\"order_id\":\"ord_demo_3043\",\"complaint_quote\":\"The 5μm filter in ord_demo_3043 is the wrong size, it doesn't fit my housing.\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3v46XQ+o8Kct3GmLbKZ1GHfiHPS0jTtKrP+D2ceKZ0akzL/YK3oj/xRu5089IkLprhlVNqxJMy36ItA1H6Ky9jfCyYWLjd92nLFajt8HLkgd5ulpzo7/gUPk7ZWTs1IAQbCeE8K7AfLyXMQxp9oDDOElGAJh3OCTG/cXl6CZv8Q3QwPjJeDQ2+hJB6y3qVuslWftUIUxkDVBtk0iQs=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 583,
+      "output_tokens": 77
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1204,
+    "output_chars": 166,
+    "first_token_seconds": 4.331447988000036,
+    "latency_seconds": 4.339145031000044
+  }
+}

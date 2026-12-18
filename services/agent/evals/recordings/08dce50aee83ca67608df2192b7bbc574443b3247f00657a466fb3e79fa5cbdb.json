@@ -1,0 +1,36 @@
+{
+  "key": "08dce50aee83ca67608df2192b7bbc574443b3247f00657a466fb3e79fa5cbdb",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/question_after_approval",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_427527092404872618",
+        "name": "warrant_verdict",
+        "arguments": "{\"warranted\":true,\"complaint_quote\":\"The toaster from ord_demo_3029 sparks when I plug it in.\",\"problem\":\"defective\",\"order_id\":\"ord_demo_3029\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3uKp1gxYs0dZX2K79kYnRCzjnpk91SDsNn5CMnx5srB1J1ZPvD+rkrQ+Fgs8iubc5eqR+YfaeJy25eAxbavqvZ0A+v8nI/O3Ang7Yu9zzYEKZHj5PFUf7bTWMaryBvlLwPKRRfLkR0jDrLIdpAS4qB9yeRmdtw7QUYl0D5J6PypjeuoRWMefovFfuZRiTSwQ9gstlXSmcUCtnsxuh4=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 574,
+      "output_tokens": 66
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1180,
+    "output_chars": 144,
+    "first_token_seconds": 0.4378990020004494,
+    "latency_seconds": 0.45452567499978613
+  }
+}

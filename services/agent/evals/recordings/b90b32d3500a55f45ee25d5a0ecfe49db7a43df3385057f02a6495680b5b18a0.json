@@ -1,0 +1,36 @@
+{
+  "key": "b90b32d3500a55f45ee25d5a0ecfe49db7a43df3385057f02a6495680b5b18a0",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 3,
+  "case_id": "resolution/inside_window_day_29",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_2116152281528397744",
+        "name": "search_kb",
+        "arguments": "{\"query\":\"broken zipper refund return\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3tehY0WP8AbNo3DOwY5DtPLBYuq9ASE39xu2O7E+SEsKuGpTd2z6NAyfii+vb/V4Qr5vD6dFzqKT4lH/DsaO30ifQDyRgU1T6KvS4j+XEq8yuObJCsmZLF1WGx5/mIstTNPsokyBLIYMR7OW+56kCHU/VdJlrFdYyNa6JFU3xmT0SvIelnzp9WtSwM0Wn5CNHOecqsfySsh/o6o5NQ=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1143,
+      "output_tokens": 19
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1740,
+    "output_chars": 39,
+    "first_token_seconds": 0.9840341899998748,
+    "latency_seconds": 0.9927867789997435
+  }
+}

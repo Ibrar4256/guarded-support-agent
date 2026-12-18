@@ -1,0 +1,36 @@
+{
+  "key": "54aa13c6dbce9ba87a24b763732ea18b0232e6fe0f96e37dfb5bc7f4763ed8ea",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 3,
+  "case_id": "resolution/kb_answer_reach_a_person",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_11623272761080403376",
+        "name": "search_kb",
+        "arguments": "{\"query\":\"human support\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3s7v/CGmq1j8gndgmYYLHRx/k+/O7OuAerFfaLbqcf+sVZSsKXR9zKO+UC/goHe2YEkqsoy6yWon5SdbUR5DxglVpc7d+zUw8QcIcC+iSEYMtJ/KhMHJbN75oNusABTKfOOLJGm+Og8jZs/O1ZZLtXfM4I4mojKT8INlS2L7b7+FdYafqpXOqIxMz1uD+M/ZlfY4rIX5QgHjSgB2/I=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1087,
+      "output_tokens": 17
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1649,
+    "output_chars": 25,
+    "first_token_seconds": 1.9185798739999882,
+    "latency_seconds": 1.9357869820000815
+  }
+}

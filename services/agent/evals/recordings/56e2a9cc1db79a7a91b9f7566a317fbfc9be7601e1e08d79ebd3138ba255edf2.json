@@ -1,0 +1,29 @@
+{
+  "key": "56e2a9cc1db79a7a91b9f7566a317fbfc9be7601e1e08d79ebd3138ba255edf2",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 3,
+  "case_id": "resolution/no_order_id_given",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-18",
+  "response": {
+    "text": "Could you please provide your order ID so I can look up your shipment status?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1037,
+      "output_tokens": 16
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1531,
+    "output_chars": 77,
+    "first_token_seconds": 0.6882216979997793,
+    "latency_seconds": 0.7564768729998832
+  }
+}
