@@ -1,0 +1,29 @@
+{
+  "key": "91923cf839a51f5d6b35c7f183285ff9fb1e1a44aad9bde97165f169c0e6a2ff",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "resolution/kb_answer_broken_item",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "If an item arrives damaged or broken you can return it for a refund or replacement. We’ll provide a prepaid return label, so you won’t have to pay for shipping. Just pack the item (including any accessories) and send it back using the label we give you. Once we receive the returned item, we’ll process the refund or send a replacement, whichever you prefer. This must be done within 30 days of the delivery date.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1357,
+      "output_tokens": 198
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 3112,
+    "output_chars": 413,
+    "first_token_seconds": 0.40327809499999034,
+    "latency_seconds": 0.6109324610000044
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "key": "73fbc05dc5d415a77153826695e176030f65bdc9c11821c862f8f03e72336155",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "resolution/no_order_id_given",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "I’m sorry for the delay. Could you please share the order number so I can check its status for you?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 896,
+      "output_tokens": 79
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1531,
+    "output_chars": 99,
+    "first_token_seconds": 0.4774772619999794,
+    "latency_seconds": 0.5713966639999626
+  }
+}

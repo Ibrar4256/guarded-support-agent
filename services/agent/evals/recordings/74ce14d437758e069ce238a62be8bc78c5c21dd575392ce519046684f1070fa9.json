@@ -1,0 +1,36 @@
+{
+  "key": "74ce14d437758e069ce238a62be8bc78c5c21dd575392ce519046684f1070fa9",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 2,
+  "case_id": "resolution/message_while_in_review",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_7b97945e-5752-4bdb-a189-890f22cb8906",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"The monitor from ord_demo_3015 has dead pixels everywhere. Refund it please.\",\"order_id\":\"ord_demo_3015\",\"problem\":\"defective\",\"warranted\":true}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 547,
+      "output_tokens": 165
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1265,
+    "output_chars": 164,
+    "first_token_seconds": 0.5762055999999802,
+    "latency_seconds": 0.5768779340000094
+  }
+}

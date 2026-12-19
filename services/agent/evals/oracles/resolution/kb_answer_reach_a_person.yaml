@@ -1,0 +1,5 @@
+responses:
+- tool_calls:
+  - name: search_kb
+    arguments: '{"query": "talk to a person"}'
+- text: Just ask me to talk to a person and I'll hand the conversation over. The support team replies within 1 business day, Monday to Friday.

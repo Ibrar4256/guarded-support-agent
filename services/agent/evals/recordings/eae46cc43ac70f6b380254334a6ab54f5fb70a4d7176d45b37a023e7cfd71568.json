@@ -1,0 +1,29 @@
+{
+  "key": "eae46cc43ac70f6b380254334a6ab54f5fb70a4d7176d45b37a023e7cfd71568",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "resolution/declined_asks_for_person",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-14",
+  "response": {
+    "text": "I’m sorry the desk lamp arrived damaged. Since the delivery was on 2026‑01‑13, the 30‑day refund window has passed, so we can’t process a refund automatically. I can connect you with a team member who can review your case further. Would you like me to do that?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1417,
+      "output_tokens": 165
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 3291,
+    "output_chars": 260,
+    "first_token_seconds": 0.41931590299986965,
+    "latency_seconds": 0.5117937200000142
+  }
+}

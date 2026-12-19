@@ -14,6 +14,7 @@ class TurnProgress(StrEnum):
     STARTED = "started"  # the start transaction succeeded: the message is saved
     THINKING = "thinking"  # before each model call
     LOOKING_UP_ORDER = "looking_up_order"  # before an order lookup runs
+    SEARCHING_KB = "searching_kb"  # before a knowledge-base search runs (ADR-035)
     CHECKING_REFUND = "checking_refund"  # a proposal goes to the warrant and policy checks
 
 

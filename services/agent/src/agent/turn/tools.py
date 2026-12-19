@@ -12,6 +12,7 @@ from typing import Any, Literal
 from pydantic import Field
 
 from agent.tools.contract import ToolArgs, ToolContext
+from agent.tools.kb_search import SearchKbArgs, search_kb
 from agent.tools.order_lookup import OrderLookupArgs, lookup_order
 
 
@@ -75,6 +76,7 @@ class EscalateArgs(ToolArgs):
 
 
 LOOKUP_ORDER = "lookup_order"
+SEARCH_KB = "search_kb"
 
 READ_TOOLS: dict[str, ReadTool] = {
     tool.name: tool
@@ -87,6 +89,16 @@ READ_TOOLS: dict[str, ReadTool] = {
             ),
             args=OrderLookupArgs,
             run=lookup_order,
+        ),
+        ReadTool(
+            name=SEARCH_KB,
+            description=(
+                "Search the store's help-centre articles: policies on refunds, returns, "
+                "shipping, cancelling and reaching a person. Pass a few keywords, never personal "
+                "details. Returns up to 3 articles, best first, or no results."
+            ),
+            args=SearchKbArgs,
+            run=search_kb,
         ),
     )
 }

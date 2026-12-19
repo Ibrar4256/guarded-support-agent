@@ -36,6 +36,7 @@ class ToolContext:
     run_id: uuid.UUID
     conn: AsyncConnection
     clock: Clock  # for any time a tool writes (ADR-026)
+    nonce: str  # the turn's fence nonce, for free text a tool returns (ADR-022 Part 3)
 
 
 class LostTurn(Exception):

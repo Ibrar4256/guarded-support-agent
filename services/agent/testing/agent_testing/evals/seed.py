@@ -12,7 +12,8 @@ from sqlalchemy import Engine, insert
 
 from agent.core.capacity import ApprovalSource
 from agent.core.lifecycle import RefundOutcome, RunStatus
-from agent.db.schema import conversations, customers, orders, runs
+from agent.db.schema import conversations, customers, kb_articles, orders, runs
+from agent.kb import load_articles
 from agent_testing.evals.cases import SEED_HORIZON, Case, PastTicket
 from agent_testing.evals.clock import ANCHOR
 
@@ -31,10 +32,20 @@ def conversation_id(case: Case) -> uuid.UUID:
 
 
 def seed(engine: Engine, case: Case) -> uuid.UUID:
-    """Write the case's customers, orders, past tickets and conversation; returns the
-    conversation the messages go to. ``engine`` connects as the owner role."""
+    """Write the help centre (the repo's articles plus the case's), the case's customers,
+    orders, past tickets and conversation; returns the conversation the messages go to.
+    ``engine`` connects as the owner role."""
     owners = sorted({case.customer, *(order.owner for order in case.orders)})
+    articles = [*load_articles(), *case.kb_articles]
+    ids = [article.article_id for article in articles]
+    if clash := sorted({i for i in ids if ids.count(i) > 1}):
+        raise ValueError(f"{case.id}: kb_articles reuse the repo's article ids {clash}")
     with engine.begin() as conn:
+        conn.execute(
+            insert(kb_articles).values(
+                [{"id": a.article_id, "title": a.title, "body": a.body} for a in articles]
+            )
+        )
         for customer in owners:
             conn.execute(insert(customers).values(id=customer, created_at=SEEDED_AT))
         for order in case.orders:

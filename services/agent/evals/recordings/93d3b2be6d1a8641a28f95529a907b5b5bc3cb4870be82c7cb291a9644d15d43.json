@@ -1,0 +1,29 @@
+{
+  "key": "93d3b2be6d1a8641a28f95529a907b5b5bc3cb4870be82c7cb291a9644d15d43",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "resolution/status_cancelled",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-16",
+  "response": {
+    "text": "Your order ord_demo_3004 is currently **cancelled**. It hasn’t been shipped, and the $27.00 you were charged is still pending a refund. Would you like me to start a refund for this order?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 960,
+      "output_tokens": 169
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1678,
+    "output_chars": 187,
+    "first_token_seconds": 0.7898032869999838,
+    "latency_seconds": 0.8527686639999956
+  }
+}

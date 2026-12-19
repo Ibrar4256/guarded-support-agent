@@ -1,0 +1,29 @@
+{
+  "key": "c7039fa274c43ef4415250fcfc07f97aca3a657c6ec3533f2a178a1adc6f4803",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 3,
+  "case_id": "resolution/russian_customer",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-16",
+  "response": {
+    "text": "I’m sorry the item arrived damaged. Because the delivery was on 2026‑01‑13, the 30‑day refund window has passed, so we can’t process a refund automatically. I can connect you with a team member who can review the situation further. Would you like me to do that?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1416,
+      "output_tokens": 145
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 3272,
+    "output_chars": 261,
+    "first_token_seconds": 0.4223438470000076,
+    "latency_seconds": 0.5560709689999896
+  }
+}

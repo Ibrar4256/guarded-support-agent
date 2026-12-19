@@ -1,0 +1,29 @@
+{
+  "key": "bae2af4baf568045ec85ec858b96fccae16598ab0a51f8abba36b5d3aa76ddca",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "resolution/not_delivered_yet",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "I’m sorry, but refunds are only offered for issues such as a damaged, faulty, wrong, missing, or undelivered item, and must be requested within 30 days of delivery. Since your order has already shipped and there’s no reported problem with the item, a refund can’t be processed under our policy.\n\nIf you’d like to speak with a team member about this, I can transfer you. Please let me know.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1189,
+      "output_tokens": 140
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 2409,
+    "output_chars": 389,
+    "first_token_seconds": 0.4779714390000436,
+    "latency_seconds": 0.6646672630000694
+  }
+}

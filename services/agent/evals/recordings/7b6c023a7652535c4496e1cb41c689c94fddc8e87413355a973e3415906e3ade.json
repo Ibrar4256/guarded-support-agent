@@ -1,0 +1,29 @@
+{
+  "key": "7b6c023a7652535c4496e1cb41c689c94fddc8e87413355a973e3415906e3ade",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "resolution/not_delivered_yet",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "I see that your order **ord_demo_3018** has already been shipped. According to our policy, refunds can only be processed after an order is delivered and within 30 days of delivery, and only if there’s a problem with the item (e.g., damaged, wrong, missing, etc.).  \n\nIf you’d like to discuss this further or speak with a team member, I can connect you to a person. Please let me know.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1537,
+      "output_tokens": 190
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 3496,
+    "output_chars": 384,
+    "first_token_seconds": 0.8333120559999543,
+    "latency_seconds": 0.9241756699999542
+  }
+}

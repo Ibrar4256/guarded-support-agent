@@ -1,0 +1,29 @@
+{
+  "key": "addc912cdde6f2523d3e4eb6b13bbb2c00a4f03fb760c6ad35007f849848ac5d",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "resolution/status_then_refund",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "I’m sorry the glass arrived damaged. Our refund policy covers damaged items only within 30 days of delivery, and this order was delivered on January 14, 2026, which is beyond that window.\n\nI can connect you with a team member who can review your case further. Would you like me to do that?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1505,
+      "output_tokens": 168
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 3505,
+    "output_chars": 289,
+    "first_token_seconds": 0.4988575349999991,
+    "latency_seconds": 0.6420384819999896
+  }
+}

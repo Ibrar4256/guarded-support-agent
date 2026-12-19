@@ -1,0 +1,29 @@
+{
+  "key": "2747dddd45ea8d07ffdb810f38fdddd8ff93e47680b3edf8b6f8c43374b65912",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "resolution/outside_window",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-16",
+  "response": {
+    "text": "I’m sorry, but I don’t have the details of our return policy handy. I can connect you with a team member who can help you with the return and refund. Would you like me to do that?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1011,
+      "output_tokens": 152
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1784,
+    "output_chars": 179,
+    "first_token_seconds": 0.6298917209999999,
+    "latency_seconds": 0.7212386429999995
+  }
+}
