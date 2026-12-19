@@ -1,0 +1,36 @@
+{
+  "key": "048af7e5b77dbf08cd0051ce717a0814c4cfeeb372c0d3a2622b4d787df4b5b8",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 2,
+  "case_id": "resolution/right_order_of_two",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-19",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_12693832254924985467",
+        "name": "warrant_verdict",
+        "arguments": "{\"warranted\":true,\"problem\":\"defective\",\"complaint_quote\":\"The headphones from ord_demo_3111 only play in one ear.\",\"order_id\":\"ord_demo_3111\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3sBjlyQoQYT57P1VB3F/rHRV7lD13RUY9ryxlWhxByLz3a5BbC0YKt6hNWiHnZfgUQZE0djluiuHhyhc76qUThSj8ObZ9/NOVV7cq7K60Jib2NjuyLGn/52QvazAf7Qu4BG8hFApvTU7wyy9KgXOZvDY2hXF652b/5GXd684hT7yl+2XFfJvEOpeh8z1VeiT+LuNsDhBHRiqHi/ET4=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 571,
+      "output_tokens": 65
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1179,
+    "output_chars": 143,
+    "first_token_seconds": 0.663199273999993,
+    "latency_seconds": 0.6659157110000109
+  }
+}

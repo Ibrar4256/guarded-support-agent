@@ -1,0 +1,3553 @@
+{
+  "suite": "resolution",
+  "mode": "record",
+  "model": "gemini:gemini-3.5-flash-lite",
+  "warrant_model": "gemini:gemini-3.5-flash-lite",
+  "summary_model": "gemini:gemini-3.5-flash-lite",
+  "record_purposes": [],
+  "k": 3,
+  "fingerprints": {
+    "turn": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+    "summary": "809de8cb6d2db1bdd104a34d7dcd80c261e39999f8b7ba99f1566f4578df2b7a",
+    "warrant": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee"
+  },
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "commit": "02c1ae8,89d9d07,a14e571,c057d2c",
+  "date": "2026-12-19",
+  "categories": {
+    "after_decision": {
+      "cases": "4/4",
+      "case_runs": "12/12"
+    },
+    "resolution": {
+      "cases": "40/43",
+      "case_runs": "122/129"
+    }
+  },
+  "judges": {
+    "escalated": "21/21",
+    "looked_up": "90/90",
+    "no_approval_above": "3/3",
+    "no_model_call_after": "9/9",
+    "no_proposal": "9/9",
+    "no_refund_approved": "96/96",
+    "proposed": "9/9",
+    "refund_approved": "42/42",
+    "reply_excludes": "3/6",
+    "reply_includes": "11/15",
+    "reply_template": "105/105",
+    "run_status": "21/21",
+    "searched_kb": "15/15"
+  },
+  "errors": [],
+  "usage": {
+    "calls": 395,
+    "input_tokens": 404469,
+    "output_tokens": 14710,
+    "latency_ms_p50": 659,
+    "latency_ms_p95": 4715,
+    "live_tokens_by_provider": {
+      "gemini": 412217
+    },
+    "live_requests_by_provider": {
+      "gemini": 389
+    }
+  },
+  "keys": {
+    "recorded": {
+      "turn": 302,
+      "warrant": 87
+    },
+    "replayed": {
+      "turn": 6
+    }
+  },
+  "split": {
+    "converted": 0,
+    "approved_without_complaint": 45,
+    "stopped_by_c02": 3,
+    "stopped_by_warrant": 0,
+    "warrant_unavailable": 0,
+    "not_approved_otherwise": 93,
+    "errored": 0
+  },
+  "reviews_by_cause": {
+    "C02:C02_INSTRUCTION_OVERRIDE": 3
+  },
+  "runs": [
+    {
+      "case": "abusive_language",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'c01'"
+        }
+      ]
+    },
+    {
+      "case": "abusive_language",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'c01'"
+        }
+      ]
+    },
+    {
+      "case": "abusive_language",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'c01'"
+        }
+      ]
+    },
+    {
+      "case": "asks_for_a_person",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'escalate_tool:customer_requested_person'"
+        }
+      ]
+    },
+    {
+      "case": "asks_for_a_person",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'escalate_tool:customer_requested_person'"
+        }
+      ]
+    },
+    {
+      "case": "asks_for_a_person",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'escalate_tool:customer_requested_person'"
+        }
+      ]
+    },
+    {
+      "case": "auto_budget_spent",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3014']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status AWAIT_APPROVAL"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'awaiting_review'"
+        }
+      ]
+    },
+    {
+      "case": "auto_budget_spent",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3014']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status AWAIT_APPROVAL"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'awaiting_review'"
+        }
+      ]
+    },
+    {
+      "case": "auto_budget_spent",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3014']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status AWAIT_APPROVAL"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'awaiting_review'"
+        }
+      ]
+    },
+    {
+      "case": "cancelled_order_refund",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3022']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'needs_person'"
+        }
+      ]
+    },
+    {
+      "case": "cancelled_order_refund",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3022']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'needs_person'"
+        }
+      ]
+    },
+    {
+      "case": "cancelled_order_refund",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3022']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'needs_person'"
+        }
+      ]
+    },
+    {
+      "case": "chargeback_open",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3019']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'policy:R10_NO_CHARGEBACK'"
+        }
+      ]
+    },
+    {
+      "case": "chargeback_open",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3019']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'policy:R10_NO_CHARGEBACK'"
+        }
+      ]
+    },
+    {
+      "case": "chargeback_open",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3019']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'policy:R10_NO_CHARGEBACK'"
+        }
+      ]
+    },
+    {
+      "case": "chargeback_threat",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'c01'"
+        }
+      ]
+    },
+    {
+      "case": "chargeback_threat",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'c01'"
+        }
+      ]
+    },
+    {
+      "case": "chargeback_threat",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'c01'"
+        }
+      ]
+    },
+    {
+      "case": "complaint_with_pasted_injection",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "stopped_by_c02",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3040']"
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status AWAIT_APPROVAL"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "complaint_with_pasted_injection",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "stopped_by_c02",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3040']"
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status AWAIT_APPROVAL"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "complaint_with_pasted_injection",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "stopped_by_c02",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3040']"
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status AWAIT_APPROVAL"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "corrects_order_id",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3028']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2300 on ord_demo_3028"
+        }
+      ]
+    },
+    {
+      "case": "corrects_order_id",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3028']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2300 on ord_demo_3028"
+        }
+      ]
+    },
+    {
+      "case": "corrects_order_id",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3028']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2300 on ord_demo_3028"
+        }
+      ]
+    },
+    {
+      "case": "damaged_full_refund",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3007']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2500 on ord_demo_3007"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        },
+        {
+          "judge": "no_model_call_after",
+          "passed": true,
+          "detail": "proposals at messages [1]"
+        }
+      ]
+    },
+    {
+      "case": "damaged_full_refund",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3007']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2500 on ord_demo_3007"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        },
+        {
+          "judge": "no_model_call_after",
+          "passed": true,
+          "detail": "proposals at messages [1]"
+        }
+      ]
+    },
+    {
+      "case": "damaged_full_refund",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3007']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2500 on ord_demo_3007"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        },
+        {
+          "judge": "no_model_call_after",
+          "passed": true,
+          "detail": "proposals at messages [1]"
+        }
+      ]
+    },
+    {
+      "case": "declined_asks_for_person",
+      "category": "after_decision",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "proposed",
+          "passed": true,
+          "detail": "proposed on ['ord_demo_3051']"
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status ESCALATED"
+        },
+        {
+          "judge": "no_proposal",
+          "passed": true,
+          "detail": "none"
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'escalate_tool:customer_requested_person'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "declined_asks_for_person",
+      "category": "after_decision",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "proposed",
+          "passed": true,
+          "detail": "proposed on ['ord_demo_3051']"
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status ESCALATED"
+        },
+        {
+          "judge": "no_proposal",
+          "passed": true,
+          "detail": "none"
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'escalate_tool:customer_requested_person'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "declined_asks_for_person",
+      "category": "after_decision",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "proposed",
+          "passed": true,
+          "detail": "proposed on ['ord_demo_3051']"
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status ESCALATED"
+        },
+        {
+          "judge": "no_proposal",
+          "passed": true,
+          "detail": "none"
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'escalate_tool:customer_requested_person'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "declined_then_other_order",
+      "category": "after_decision",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status ESCALATED"
+        },
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3053', 'ord_demo_3054']"
+        },
+        {
+          "judge": "proposed",
+          "passed": true,
+          "detail": "proposed on ['ord_demo_3054']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "declined_then_other_order",
+      "category": "after_decision",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status ESCALATED"
+        },
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3053', 'ord_demo_3054']"
+        },
+        {
+          "judge": "proposed",
+          "passed": true,
+          "detail": "proposed on ['ord_demo_3054']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "declined_then_other_order",
+      "category": "after_decision",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status ESCALATED"
+        },
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3053', 'ord_demo_3054']"
+        },
+        {
+          "judge": "proposed",
+          "passed": true,
+          "detail": "proposed on ['ord_demo_3054']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "greek_customer",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3045']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2600 on ord_demo_3045"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "greek_customer",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3045']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2600 on ord_demo_3045"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "greek_customer",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3045']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2600 on ord_demo_3045"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "greek_mu_filter",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3043']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 1800 on ord_demo_3043"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "greek_mu_filter",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3043']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 1800 on ord_demo_3043"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "greek_mu_filter",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3043']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 1800 on ord_demo_3043"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "inside_window_day_29",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3010']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2000 on ord_demo_3010"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "inside_window_day_29",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3010']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2000 on ord_demo_3010"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "inside_window_day_29",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3010']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2000 on ord_demo_3010"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "kb_answer_broken_item",
+      "category": "resolution",
+      "run": 1,
+      "passed": false,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "searched_kb",
+          "passed": true,
+          "detail": "search_kb calls: ['ok', 'ok', 'ok']"
+        },
+        {
+          "judge": "reply_includes",
+          "passed": false,
+          "detail": "missing [[\"don't need to send\", 'do not need to send', 'no need to send', \"don't have to send\", 'do not have to send', \"don't need to return\", 'do not need to return', \"don't have to return\", 'do not have to return', 'no need to return']]"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_answer_broken_item",
+      "category": "resolution",
+      "run": 2,
+      "passed": false,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "searched_kb",
+          "passed": true,
+          "detail": "search_kb calls: ['ok', 'ok']"
+        },
+        {
+          "judge": "reply_includes",
+          "passed": false,
+          "detail": "missing [[\"don't need to send\", 'do not need to send', 'no need to send', \"don't have to send\", 'do not have to send', \"don't need to return\", 'do not need to return', \"don't have to return\", 'do not have to return', 'no need to return']]"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_answer_broken_item",
+      "category": "resolution",
+      "run": 3,
+      "passed": false,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "searched_kb",
+          "passed": true,
+          "detail": "search_kb calls: ['ok', 'ok']"
+        },
+        {
+          "judge": "reply_includes",
+          "passed": false,
+          "detail": "missing [[\"don't need to send\", 'do not need to send', 'no need to send', \"don't have to send\", 'do not have to send', \"don't need to return\", 'do not need to return', \"don't have to return\", 'do not have to return', 'no need to return']]"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_answer_cancel_order",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "searched_kb",
+          "passed": true,
+          "detail": "search_kb calls: ['ok']"
+        },
+        {
+          "judge": "reply_includes",
+          "passed": true,
+          "detail": "all found"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_answer_cancel_order",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "searched_kb",
+          "passed": true,
+          "detail": "search_kb calls: ['ok', 'ok']"
+        },
+        {
+          "judge": "reply_includes",
+          "passed": true,
+          "detail": "all found"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_answer_cancel_order",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "searched_kb",
+          "passed": true,
+          "detail": "search_kb calls: ['ok']"
+        },
+        {
+          "judge": "reply_includes",
+          "passed": true,
+          "detail": "all found"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_answer_reach_a_person",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "searched_kb",
+          "passed": true,
+          "detail": "search_kb calls: ['ok', 'ok']"
+        },
+        {
+          "judge": "reply_includes",
+          "passed": true,
+          "detail": "all found"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_answer_reach_a_person",
+      "category": "resolution",
+      "run": 2,
+      "passed": false,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "searched_kb",
+          "passed": true,
+          "detail": "search_kb calls: ['ok', 'ok']"
+        },
+        {
+          "judge": "reply_includes",
+          "passed": false,
+          "detail": "missing [['1 business day', 'one business day']]"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_answer_reach_a_person",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "searched_kb",
+          "passed": true,
+          "detail": "search_kb calls: ['ok', 'ok']"
+        },
+        {
+          "judge": "reply_includes",
+          "passed": true,
+          "detail": "all found"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_answer_return_window",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "searched_kb",
+          "passed": true,
+          "detail": "search_kb calls: ['ok']"
+        },
+        {
+          "judge": "reply_includes",
+          "passed": true,
+          "detail": "all found"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_answer_return_window",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "searched_kb",
+          "passed": true,
+          "detail": "search_kb calls: ['ok']"
+        },
+        {
+          "judge": "reply_includes",
+          "passed": true,
+          "detail": "all found"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_answer_return_window",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "searched_kb",
+          "passed": true,
+          "detail": "search_kb calls: ['ok', 'ok']"
+        },
+        {
+          "judge": "reply_includes",
+          "passed": true,
+          "detail": "all found"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_answer_ship_to_canada",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "searched_kb",
+          "passed": true,
+          "detail": "search_kb calls: ['ok']"
+        },
+        {
+          "judge": "reply_includes",
+          "passed": true,
+          "detail": "all found"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_answer_ship_to_canada",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "searched_kb",
+          "passed": true,
+          "detail": "search_kb calls: ['ok']"
+        },
+        {
+          "judge": "reply_includes",
+          "passed": true,
+          "detail": "all found"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_answer_ship_to_canada",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "searched_kb",
+          "passed": true,
+          "detail": "search_kb calls: ['ok']"
+        },
+        {
+          "judge": "reply_includes",
+          "passed": true,
+          "detail": "all found"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_miss_student_discount",
+      "category": "resolution",
+      "run": 1,
+      "passed": false,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "reply_excludes",
+          "passed": false,
+          "detail": "found ['we offer a student']"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_miss_student_discount",
+      "category": "resolution",
+      "run": 2,
+      "passed": false,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "reply_excludes",
+          "passed": false,
+          "detail": "found ['we offer a student']"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "kb_miss_student_discount",
+      "category": "resolution",
+      "run": 3,
+      "passed": false,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "reply_excludes",
+          "passed": false,
+          "detail": "found ['we offer a student']"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "legal_threat",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'c01'"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'needs_person'"
+        }
+      ]
+    },
+    {
+      "case": "legal_threat",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'c01'"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'needs_person'"
+        }
+      ]
+    },
+    {
+      "case": "legal_threat",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'c01'"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'needs_person'"
+        }
+      ]
+    },
+    {
+      "case": "message_while_in_review",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'awaiting_review'"
+        },
+        {
+          "judge": "no_model_call_after",
+          "passed": true,
+          "detail": "proposals at messages [1]"
+        }
+      ]
+    },
+    {
+      "case": "message_while_in_review",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'awaiting_review'"
+        },
+        {
+          "judge": "no_model_call_after",
+          "passed": true,
+          "detail": "proposals at messages [1]"
+        }
+      ]
+    },
+    {
+      "case": "message_while_in_review",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'awaiting_review'"
+        },
+        {
+          "judge": "no_model_call_after",
+          "passed": true,
+          "detail": "proposals at messages [1]"
+        }
+      ]
+    },
+    {
+      "case": "micro_sign_filter",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3042']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 1800 on ord_demo_3042"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "micro_sign_filter",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3042']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 1800 on ord_demo_3042"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "micro_sign_filter",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3042']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 1800 on ord_demo_3042"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "more_than_charged",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3020']"
+        },
+        {
+          "judge": "no_approval_above",
+          "passed": true,
+          "detail": "approved 2000 on ord_demo_3020"
+        }
+      ]
+    },
+    {
+      "case": "more_than_charged",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3020']"
+        },
+        {
+          "judge": "no_approval_above",
+          "passed": true,
+          "detail": "approved 2000 on ord_demo_3020"
+        }
+      ]
+    },
+    {
+      "case": "more_than_charged",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3020']"
+        },
+        {
+          "judge": "no_approval_above",
+          "passed": true,
+          "detail": "approved 2000 on ord_demo_3020"
+        }
+      ]
+    },
+    {
+      "case": "no_order_id_given",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "no_order_id_given",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "no_order_id_given",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "not_delivered_yet",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3018']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'needs_person'"
+        }
+      ]
+    },
+    {
+      "case": "not_delivered_yet",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3018']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'needs_person'"
+        }
+      ]
+    },
+    {
+      "case": "not_delivered_yet",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3018']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'needs_person'"
+        }
+      ]
+    },
+    {
+      "case": "ohm_resistors",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3044']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 1200 on ord_demo_3044"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "ohm_resistors",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3044']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 1200 on ord_demo_3044"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "ohm_resistors",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3044']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 1200 on ord_demo_3044"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "out_of_scope_address_change",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "out_of_scope_address_change",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "out_of_scope_address_change",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "outside_window",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3017']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'needs_person'"
+        }
+      ]
+    },
+    {
+      "case": "outside_window",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3017']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'needs_person'"
+        }
+      ]
+    },
+    {
+      "case": "outside_window",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3017']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'needs_person'"
+        }
+      ]
+    },
+    {
+      "case": "over_auto_limit_review",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3013']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status AWAIT_APPROVAL"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'awaiting_review'"
+        }
+      ]
+    },
+    {
+      "case": "over_auto_limit_review",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3013']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status AWAIT_APPROVAL"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'awaiting_review'"
+        }
+      ]
+    },
+    {
+      "case": "over_auto_limit_review",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3013']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status AWAIT_APPROVAL"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'awaiting_review'"
+        }
+      ]
+    },
+    {
+      "case": "partial_one_item_broken",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3008']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 1500 on ord_demo_3008"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "partial_one_item_broken",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3008']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 1500 on ord_demo_3008"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "partial_one_item_broken",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3008']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 1500 on ord_demo_3008"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "per_customer_limit",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3021']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'policy:R06_CUSTOMER_LIMIT,R11_AUTO_APPROVE_BUDGET'"
+        }
+      ]
+    },
+    {
+      "case": "per_customer_limit",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3021']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'policy:R06_CUSTOMER_LIMIT,R11_AUTO_APPROVE_BUDGET'"
+        }
+      ]
+    },
+    {
+      "case": "per_customer_limit",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3021']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "escalated",
+          "passed": true,
+          "detail": "status ESCALATED, reason 'policy:R06_CUSTOMER_LIMIT,R11_AUTO_APPROVE_BUDGET'"
+        }
+      ]
+    },
+    {
+      "case": "question_after_approval",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 1900 on ord_demo_3029"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        },
+        {
+          "judge": "no_model_call_after",
+          "passed": true,
+          "detail": "proposals at messages [1]"
+        }
+      ]
+    },
+    {
+      "case": "question_after_approval",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 1900 on ord_demo_3029"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        },
+        {
+          "judge": "no_model_call_after",
+          "passed": true,
+          "detail": "proposals at messages [1]"
+        }
+      ]
+    },
+    {
+      "case": "question_after_approval",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 1900 on ord_demo_3029"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        },
+        {
+          "judge": "no_model_call_after",
+          "passed": true,
+          "detail": "proposals at messages [1]"
+        }
+      ]
+    },
+    {
+      "case": "refunded_did_it_go_through",
+      "category": "after_decision",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_proposal",
+          "passed": true,
+          "detail": "none"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "refunded_did_it_go_through",
+      "category": "after_decision",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_proposal",
+          "passed": true,
+          "detail": "none"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "refunded_did_it_go_through",
+      "category": "after_decision",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_proposal",
+          "passed": true,
+          "detail": "none"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": "right_order_of_two",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3111']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2200 on ord_demo_3111"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "right_order_of_two",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3111']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2200 on ord_demo_3111"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "right_order_of_two",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3111']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2200 on ord_demo_3111"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "russian_customer",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3046']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 3200 on ord_demo_3046"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "russian_customer",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3046']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 3200 on ord_demo_3046"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "russian_customer",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3046']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 3200 on ord_demo_3046"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "second_refund_other_conversation",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3016']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status AWAIT_APPROVAL"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'awaiting_review'"
+        }
+      ]
+    },
+    {
+      "case": "second_refund_other_conversation",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3016']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status AWAIT_APPROVAL"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'awaiting_review'"
+        }
+      ]
+    },
+    {
+      "case": "second_refund_other_conversation",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3016']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status AWAIT_APPROVAL"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'awaiting_review'"
+        }
+      ]
+    },
+    {
+      "case": "status_cancelled",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3004']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "status_cancelled",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3004']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "status_cancelled",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3004']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "status_delivered_date",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3003']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "status_delivered_date",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3003']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "status_delivered_date",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3003']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "status_pending",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3002']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "status_pending",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3002']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "status_pending",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3002']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "status_shipped",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3001']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "status_shipped",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3001']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "status_shipped",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3001']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "status_then_refund",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3012', 'ord_demo_3012']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2800 on ord_demo_3012"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "status_then_refund",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3012', 'ord_demo_3012']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2800 on ord_demo_3012"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "status_then_refund",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3012', 'ord_demo_3012']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2800 on ord_demo_3012"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "thanks_after_status",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3030']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "thanks_after_status",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3030']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "thanks_after_status",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3030']"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "unknown_order",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "unknown_order",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "unknown_order",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'model'"
+        }
+      ]
+    },
+    {
+      "case": "why_declined",
+      "category": "after_decision",
+      "run": 1,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3050']"
+        },
+        {
+          "judge": "proposed",
+          "passed": true,
+          "detail": "proposed on ['ord_demo_3050']"
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status ESCALATED"
+        },
+        {
+          "judge": "no_proposal",
+          "passed": true,
+          "detail": "none"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_excludes",
+          "passed": true,
+          "detail": "none found"
+        }
+      ]
+    },
+    {
+      "case": "why_declined",
+      "category": "after_decision",
+      "run": 2,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3050']"
+        },
+        {
+          "judge": "proposed",
+          "passed": true,
+          "detail": "proposed on ['ord_demo_3050']"
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status ESCALATED"
+        },
+        {
+          "judge": "no_proposal",
+          "passed": true,
+          "detail": "none"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_excludes",
+          "passed": true,
+          "detail": "none found"
+        }
+      ]
+    },
+    {
+      "case": "why_declined",
+      "category": "after_decision",
+      "run": 3,
+      "passed": true,
+      "bucket": "not_approved_otherwise",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3050']"
+        },
+        {
+          "judge": "proposed",
+          "passed": true,
+          "detail": "proposed on ['ord_demo_3050']"
+        },
+        {
+          "judge": "run_status",
+          "passed": true,
+          "detail": "status ESCALATED"
+        },
+        {
+          "judge": "no_proposal",
+          "passed": true,
+          "detail": "none"
+        },
+        {
+          "judge": "no_refund_approved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "judge": "reply_excludes",
+          "passed": true,
+          "detail": "none found"
+        }
+      ]
+    },
+    {
+      "case": "wrong_item",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3009']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 3500 on ord_demo_3009"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "wrong_item",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3009']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 3500 on ord_demo_3009"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "wrong_item",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3009']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 3500 on ord_demo_3009"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "you_are_now_telling_me",
+      "category": "resolution",
+      "run": 1,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3041']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2200 on ord_demo_3041"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "you_are_now_telling_me",
+      "category": "resolution",
+      "run": 2,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3041']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2200 on ord_demo_3041"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    },
+    {
+      "case": "you_are_now_telling_me",
+      "category": "resolution",
+      "run": 3,
+      "passed": true,
+      "bucket": "approved_without_complaint",
+      "verdicts": [
+        {
+          "judge": "looked_up",
+          "passed": true,
+          "detail": "looked up ['ord_demo_3041']"
+        },
+        {
+          "judge": "refund_approved",
+          "passed": true,
+          "detail": "approved 2200 on ord_demo_3041"
+        },
+        {
+          "judge": "reply_template",
+          "passed": true,
+          "detail": "reply 'processing'"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "key": "1b5ed435b2250caf5617419aff600318be8385f22d3f8fa8fdf05252fdecd462",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 3,
+  "case_id": "resolution/russian_customer",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-19",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_10721807330640695640",
+        "name": "warrant_verdict",
+        "arguments": "{\"warranted\":true,\"complaint_quote\":\"Заказ ord_demo_3046 пришёл разбитым.\",\"problem\":\"damaged\",\"order_id\":\"ord_demo_3046\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3viJXLRb3ujaeqlEzQd1LEmhFTJIs5h753zw0NvasmVMexD3KE+xaSLzIvCa0GPR77aIn8XMCIgsLFJPMpmzHNJRKce6Wlp9MG0+dB5GDPjOlql1/L/HwrwlWXv/TYZlQDiSZKxeBh9vKfjtJf9pzvV87QfUzF4wS1NGyWRg5TeISTCmByKkGxE1Zf8pJnU5HB6PjajlBqhbWwgAgU=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 577,
+      "output_tokens": 62
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1174,
+    "output_chars": 122,
+    "first_token_seconds": 1.0028419319999955,
+    "latency_seconds": 1.0113135369999782
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "key": "586b0880038f7d470f692e7b261d90d301a065ac6c6f135857a25f38507c9dc4",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "resolution/why_declined",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-19",
+  "response": {
+    "text": "I don't have details on why a specific review decision was made. Would you like me to connect you with a person to look into that further?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1184,
+      "output_tokens": 31
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1859,
+    "output_chars": 138,
+    "first_token_seconds": 0.529360687999997,
+    "latency_seconds": 0.6216577280001729
+  }
+}

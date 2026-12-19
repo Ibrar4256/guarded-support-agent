@@ -1,0 +1,29 @@
+{
+  "key": "668769935f90461941d1f5d6edc2bf16af8b93bb27d2bb82e362b05b3be74866",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "resolution/thanks_after_status",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-19",
+  "response": {
+    "text": "You're welcome! Let me know if you need help with anything else.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1141,
+      "output_tokens": 16
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1751,
+    "output_chars": 64,
+    "first_token_seconds": 0.500542456000062,
+    "latency_seconds": 0.5265201800000341
+  }
+}

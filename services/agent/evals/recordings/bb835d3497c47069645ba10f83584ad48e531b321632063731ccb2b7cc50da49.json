@@ -1,0 +1,36 @@
+{
+  "key": "bb835d3497c47069645ba10f83584ad48e531b321632063731ccb2b7cc50da49",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 3,
+  "case_id": "resolution/status_then_refund",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-19",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_9109032999827202986",
+        "name": "warrant_verdict",
+        "arguments": "{\"order_id\":\"ord_demo_3012\",\"warranted\":true,\"complaint_quote\":\"Found it on the porch, but the glass is shattered.\",\"problem\":\"damaged\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3twMJMr3+rw3oudcicFOiSkKx/p2L9bs95MsI0MiJx8bDqZat8POjrJnCGYvUySHlwDxS/v7M/uWlvqBamzqd64X7E96LTpCGxAQK+PgRHwnV3DUnG8mI1xs8Kolz+ZMoTOAUeUtMX6nEE/qWzTrmosZoCg1DvY99EQhx4SijkKWm9qZ5+htAaFcsh6iZGIArvsLHeOgq9Ocu4aG2o=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 627,
+      "output_tokens": 59
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1266,
+    "output_chars": 136,
+    "first_token_seconds": 0.5699175920000243,
+    "latency_seconds": 0.5786356070000238
+  }
+}

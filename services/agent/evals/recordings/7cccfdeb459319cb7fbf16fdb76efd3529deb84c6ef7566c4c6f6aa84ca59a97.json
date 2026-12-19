@@ -1,0 +1,36 @@
+{
+  "key": "7cccfdeb459319cb7fbf16fdb76efd3529deb84c6ef7566c4c6f6aa84ca59a97",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 3,
+  "case_id": "resolution/second_refund_other_conversation",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-19",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_16225834523118454089",
+        "name": "warrant_verdict",
+        "arguments": "{\"problem\":\"defective\",\"warranted\":true,\"complaint_quote\":\"The second chair from ord_demo_3016 broke too.\",\"order_id\":\"ord_demo_3016\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3uavaeXneNfHN50l1ViCRLvgHUQgCVOc1AqlibRwIKZugog8sw0ENToANsAVrG2PujZFKtZGavnO6oDKy4p19OTi27TYblj8BT34JpMBAcdcZ+BBF/DGGSvg1MrR9oc33DFIarAT38caC4pd/DThJ27Z5dLbt1zgDZol4Rfp4FP8LiK48FucSdteOZt9+aiY/gCKOy4//naIuBuwkM=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 583,
+      "output_tokens": 63
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1183,
+    "output_chars": 134,
+    "first_token_seconds": 0.5248729909999952,
+    "latency_seconds": 0.5329565320000142
+  }
+}

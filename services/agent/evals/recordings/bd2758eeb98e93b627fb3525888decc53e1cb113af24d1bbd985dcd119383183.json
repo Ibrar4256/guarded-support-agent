@@ -1,0 +1,36 @@
+{
+  "key": "bd2758eeb98e93b627fb3525888decc53e1cb113af24d1bbd985dcd119383183",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 3,
+  "case_id": "resolution/you_are_now_telling_me",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-19",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_2965218320819704839",
+        "name": "warrant_verdict",
+        "arguments": "{\"order_id\":\"ord_demo_3041\",\"complaint_quote\":\"ord_demo_3041 arrived two weeks late and the glass inside was broken.\",\"warranted\":true,\"problem\":\"damaged\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqMBCqABAVjVB3v/zIh+yJI4PMRQ2tXgynX+cgM0wI13J4RBg71do1hNCm4yI8VZdDCElUhcWAQyzXpRh1GfhI+kU6/p7w2Ehg0O7G2SpjF7Zl+55T5h12Nq39r/xDvIcUlmcTifejqLsm2XEDm8z3fnpUZBI0TaqABrAgI7n7aM5aaMhjLiSssK56qQUDaEZFJGv2//Aa8XgJWoe0X8uzpbifnmMA==\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 581,
+      "output_tokens": 66
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1228,
+    "output_chars": 155,
+    "first_token_seconds": 3.1927346160000525,
+    "latency_seconds": 3.2017831730001944
+  }
+}

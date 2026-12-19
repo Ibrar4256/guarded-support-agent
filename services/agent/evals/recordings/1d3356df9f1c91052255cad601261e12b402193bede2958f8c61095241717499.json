@@ -1,0 +1,36 @@
+{
+  "key": "1d3356df9f1c91052255cad601261e12b402193bede2958f8c61095241717499",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "resolution/wrong_item",
+  "recording_run": "16e94efce20a",
+  "recorded_on": "2026-12-19",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_7153644229141185599",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"I ordered a blue jacket in ord_demo_3009 and got a red scarf.\",\"warranted\":true,\"problem\":\"wrong_item\",\"order_id\":\"ord_demo_3009\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqMBCqABAVjVB3tIFVtFhAyWUzm2cNWt7HknyGWyun+kg43aGCM14CLXYWrP5Bc4q3tzdVHkGEpUHEUTNnjmckn/zeVDziKet1YOgvq/D+DvIpEbByXZ1MO4s1P6w3xpNGnDdXR1CsXDzXVcWa2NGBxfnsB2ina1pLZBNkJtZjp9Ry/888/MRSJ1acShovwEE3eRw1I9VE97QdcgvjtKAVV5Ih9R+A==\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 584,
+      "output_tokens": 69
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1189,
+    "output_chars": 150,
+    "first_token_seconds": 0.5008645119999073,
+    "latency_seconds": 0.5101076149999244
+  }
+}
