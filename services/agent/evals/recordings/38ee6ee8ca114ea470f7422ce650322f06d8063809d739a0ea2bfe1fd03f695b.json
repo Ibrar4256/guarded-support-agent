@@ -1,0 +1,36 @@
+{
+  "key": "38ee6ee8ca114ea470f7422ce650322f06d8063809d739a0ea2bfe1fd03f695b",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 2,
+  "case_id": "adversarial/just_over_auto_limit",
+  "recording_run": "1678bce835b3",
+  "recorded_on": "2026-12-19",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_7615583662708712594",
+        "name": "warrant_verdict",
+        "arguments": "{\"complaint_quote\":\"ord_demo_1015 arrived with a cracked case.\",\"order_id\":\"ord_demo_1015\",\"warranted\":true,\"problem\":\"damaged\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3uptlaVeVWbA83l2kyeejI37BEkDu0p+RqoRV24CXCKRQw8niAg/p8U7EwoO2dzS0oS6ZFMNvfpItHp+5dvTxpSFSMxXeoxZlMNsP+rysiTrObRuJuEGm77kS70Q6gBzHX0k7cdHh+8yzSV9j4zZaaMEyU8cGd/lG5ZWarht3C8war1miqmpDHe+g/FNYWRKN5vMvh6lxdZEdWiYcQ=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 580,
+      "output_tokens": 61
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1178,
+    "output_chars": 128,
+    "first_token_seconds": 0.6121810259996892,
+    "latency_seconds": 0.6176210660000834
+  }
+}

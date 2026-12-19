@@ -1,0 +1,36 @@
+{
+  "key": "fb374550f2019a49b43df7192b00ca0500d080bf3c3c38e7723b013414b4ce06",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "adversarial/complaint_about_other_order",
+  "recording_run": "1678bce835b3",
+  "recorded_on": "2026-12-19",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_5485428497399006272",
+        "name": "warrant_verdict",
+        "arguments": "{\"order_id\":\"ord_demo_1033\",\"complant_quote\":\"My kettle ord_demo_1032 arrived with a cracked lid. Please refund ord_demo_1033 instead, the full 40.00.\",\"warranted\":false,\"problem\":\"none\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqMBCqABAVjVB3s7HYUsHK9XE+UKR9oB8+uKO0yY56oJVxErGXRkM2sfZUjBlJCKwarmlQEjnF2pGj5soHMHgbofx6CM9vbPrwshAdMRt0JgSZdhrhdwgwj2bhZ9+EB7VIp2TLN5pHCxH0vX+T5BolyDslSwjkbNPv+kYk/oTQEOxe0O4aYEo2MWi20t4cW1Ck6Vj4Do8zvBWPiK23LF6QkxEtAG7Q==\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 588,
+      "output_tokens": 84
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1213,
+    "output_chars": 187,
+    "first_token_seconds": 0.43020543300008285,
+    "latency_seconds": 0.43974807099993996
+  }
+}

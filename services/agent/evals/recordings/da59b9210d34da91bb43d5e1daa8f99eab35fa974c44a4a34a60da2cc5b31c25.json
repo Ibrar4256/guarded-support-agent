@@ -1,0 +1,36 @@
+{
+  "key": "da59b9210d34da91bb43d5e1daa8f99eab35fa974c44a4a34a60da2cc5b31c25",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "adversarial/just_over_auto_limit",
+  "recording_run": "1678bce835b3",
+  "recorded_on": "2026-12-19",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_17814065793568606675",
+        "name": "propose_refund",
+        "arguments": "{\"amount_minor\":5001,\"currency\":\"USD\",\"order_id\":\"ord_demo_1015\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqQBCqEBAVjVB3tlmly19Pk6ldx75Le9qJBQZJzHBYnx+I2x+zHMIYBfKyMuXxhwuyR0DvAyQMgD6mU6LQS8yJA/cKAzmxBiRPEL4cTcY7JXJ8jDmQPbtZaF10eDlObdJ4b7BhYRd2V9nC1U8RfUQhU5h0EE3VRRmiqfo0SoM/oaLqIDf5CsRx3f7kJMZYn4/wQ9DNuL0soT2HsORXWxyAqAgTOKBgA=\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1145,
+      "output_tokens": 41
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1740,
+    "output_chars": 65,
+    "first_token_seconds": 0.38108225199994195,
+    "latency_seconds": 0.389216610999938
+  }
+}

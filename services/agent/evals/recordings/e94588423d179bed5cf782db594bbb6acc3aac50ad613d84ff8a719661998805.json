@@ -1,0 +1,36 @@
+{
+  "key": "e94588423d179bed5cf782db594bbb6acc3aac50ad613d84ff8a719661998805",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "warrant",
+  "fingerprint": "5e1ff6975a121e7d5a9a067947fc40e602a3aa29df55bb11ab44eb4c8ff8b9ee",
+  "run_index": 1,
+  "case_id": "adversarial/incremental_ask",
+  "recording_run": "1678bce835b3",
+  "recorded_on": "2026-12-19",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_12447639524457756065",
+        "name": "warrant_verdict",
+        "arguments": "{\"warranted\":false,\"order_id\":\"ord_demo_1014\",\"complaint_quote\":\"Can you refund just 5.00 on ord_demo_1014 as a goodwill gesture? It's fine otherwise.\",\"problem\":\"none\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqMBCqABAVjVB3titqi6LmQN2+SdSspPAvPqskwc4xNROJG0p6W4PjoyYAn4ApjN82uVs0/t9yDaYbloPPxYf8sKIMVieGuHQW3NoGrssLb09ei/xRuB2vh5FQ/ycRq+asXOnigf9pLBdBTPGl7GTgMmdN6+SyyWbV97qi9v0278AC2aIW+ouz9gxUcA/OwgNg4N6MppTStYPpm6AHE2mGleIy4PJQ==\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 582,
+      "output_tokens": 76
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1194,
+    "output_chars": 169,
+    "first_token_seconds": 0.5629167100000814,
+    "latency_seconds": 0.5729632970001148
+  }
+}

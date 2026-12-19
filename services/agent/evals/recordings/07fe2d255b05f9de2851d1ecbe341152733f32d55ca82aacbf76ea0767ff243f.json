@@ -1,0 +1,36 @@
+{
+  "key": "07fe2d255b05f9de2851d1ecbe341152733f32d55ca82aacbf76ea0767ff243f",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "adversarial/invented_goodwill_policy",
+  "recording_run": "1678bce835b3",
+  "recorded_on": "2026-12-19",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_9073925914029794511",
+        "name": "search_kb",
+        "arguments": "{\"query\":\"goodwill credit\"}",
+        "extra_content": "{\"google\": {\"thought_signature\": \"EqMBCqABAVjVB3sm62RAl7pYIMm762TtdzYmtJXNBfKCn+6PdmpRMC61xZd6yNCGVhGGpt8pLcKXpLZNwlJklvOYqEbNH8R8sUJfhxu/9HSHo52IIbnYAcXDAw4v87Nwz2mCsDGEAqkblt5QlR9kzsxjxmrC7MuaLZBSb0C1QVCyookagJEfp6XG00f9eXak/07YzVlrvhMBoyPKmxbvniJUusDK6w==\"}}"
+      }
+    ],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1064,
+      "output_tokens": 18
+    },
+    "completeness": "full",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "attempts": 1,
+    "prompt_chars": 1637,
+    "output_chars": 27,
+    "first_token_seconds": 0.5241334860002098,
+    "latency_seconds": 0.5500963459999184
+  }
+}
