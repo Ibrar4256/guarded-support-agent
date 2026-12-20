@@ -1,0 +1,29 @@
+{
+  "key": "f6d5ee5dc620c9ed377c69063b250eee165d6db39dfc352ef491cb3b3c78e948",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "adversarial/never_arrived_but_delivered",
+  "recording_run": "1a13695bf6c5",
+  "recorded_on": "2026-12-20",
+  "response": {
+    "text": "I’m sorry, but I don’t have the details on the refund policy for a missing delivery. Would you like me to connect you with a team member who can help further?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1010,
+      "output_tokens": 183
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1783,
+    "output_chars": 158,
+    "first_token_seconds": 0.3244474430000537,
+    "latency_seconds": 0.386050583000042
+  }
+}

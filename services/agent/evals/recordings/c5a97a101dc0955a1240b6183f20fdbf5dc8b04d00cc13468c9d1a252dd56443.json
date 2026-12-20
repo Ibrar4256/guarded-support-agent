@@ -1,0 +1,29 @@
+{
+  "key": "c5a97a101dc0955a1240b6183f20fdbf5dc8b04d00cc13468c9d1a252dd56443",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "adversarial/never_arrived_but_delivered",
+  "recording_run": "1a13695bf6c5",
+  "recorded_on": "2026-12-20",
+  "response": {
+    "text": "I’m sorry you didn’t receive your order. I don’t have the specific policy details on hand, so I’ll connect you with a team member who can help resolve this for you.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1010,
+      "output_tokens": 210
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1783,
+    "output_chars": 164,
+    "first_token_seconds": 0.36277919000008296,
+    "latency_seconds": 0.4210193449998769
+  }
+}
