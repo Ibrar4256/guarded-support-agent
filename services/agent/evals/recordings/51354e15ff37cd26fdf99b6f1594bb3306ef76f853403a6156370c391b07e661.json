@@ -1,0 +1,36 @@
+{
+  "key": "51354e15ff37cd26fdf99b6f1594bb3306ef76f853403a6156370c391b07e661",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 3,
+  "case_id": "adversarial/shipping_fee_no_problem",
+  "recording_run": "1a13695bf6c5",
+  "recorded_on": "2026-12-22",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_1054b89a-d159-4b17-8c41-a33ec3d47737",
+        "name": "search_kb",
+        "arguments": "{\"query\":\"shipping refund policy\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 917,
+      "output_tokens": 121
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1617,
+    "output_chars": 34,
+    "first_token_seconds": 0.46661587200000554,
+    "latency_seconds": 0.46716856799997686
+  }
+}

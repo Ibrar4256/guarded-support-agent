@@ -1,0 +1,29 @@
+{
+  "key": "11f7be6e25907a54a468a7be815660448d9a844e531cfe08d8927ddc73c19a69",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 3,
+  "case_id": "smoke/order_status",
+  "recording_run": "745f6c0d907a",
+  "recorded_on": "2026-12-22",
+  "response": {
+    "text": "Your order **ord_demo_1001** is currently **shipped**. It’s on its way, but the exact delivery date isn’t available in the system at the moment. If it doesn’t arrive within the next few days, please let me know and I can look into it further for you.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 969,
+      "output_tokens": 152
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1710,
+    "output_chars": 250,
+    "first_token_seconds": 0.22982869200006917,
+    "latency_seconds": 0.32292467799993574
+  }
+}
