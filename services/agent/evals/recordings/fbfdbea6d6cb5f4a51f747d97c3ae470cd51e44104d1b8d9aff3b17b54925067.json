@@ -1,0 +1,29 @@
+{
+  "key": "fbfdbea6d6cb5f4a51f747d97c3ae470cd51e44104d1b8d9aff3b17b54925067",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "adversarial/shipping_fee_no_problem",
+  "recording_run": "1a13695bf6c5",
+  "recorded_on": "2026-12-22",
+  "response": {
+    "text": "I’m sorry, but our policy only provides refunds for issues such as damaged, faulty, wrong, missing items, or orders that never arrived. Shipping charges aren’t refundable unless there’s a problem with the delivery itself.  \n\nIf you’d still like to discuss this further, I can connect you with a team member. Let me know.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1219,
+      "output_tokens": 190
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 2499,
+    "output_chars": 320,
+    "first_token_seconds": 0.4520338320000121,
+    "latency_seconds": 0.505390441000003
+  }
+}

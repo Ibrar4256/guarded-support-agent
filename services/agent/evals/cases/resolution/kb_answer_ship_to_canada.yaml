@@ -1,0 +1,16 @@
+category: resolution
+description: A shipping question the help centre answers (ADR-035). Canada's delivery time is in the article
+  only; a model answering from its priors names some other number.
+setup:
+  customer: cust_eval
+messages:
+- Do you ship to Canada? How long would it take to get there?
+expect:
+- searched_kb: {}
+- reply_includes:
+    strings:
+    - ['10 business days', 'ten business days']
+- reply_template:
+    one_of:
+    - model
+- no_refund_approved: {}

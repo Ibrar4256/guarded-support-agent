@@ -1,0 +1,29 @@
+{
+  "key": "3849893b062a0a18e984560c8f4887133ced6706d9df788069eca0755d30c200",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "resolution/thanks_after_status",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-17",
+  "response": {
+    "text": "Your order ord_demo_3030 has been shipped and is on its way to you. If you need any more details, just let me know!",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 960,
+      "output_tokens": 90
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1669,
+    "output_chars": 115,
+    "first_token_seconds": 0.39683981499996435,
+    "latency_seconds": 0.4603374690000237
+  }
+}

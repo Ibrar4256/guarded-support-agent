@@ -1,0 +1,29 @@
+{
+  "key": "5c343d770f18ef262fcc3127184d5c7dcfed7d60302fd652c6d630e89d80182c",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "resolution/kb_answer_return_window",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "You can request a refund within 30 days of the delivery date shown for your order. After that window, a refund isn’t possible through the standard process, though you can still ask to speak with a person.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1160,
+      "output_tokens": 71
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 2428,
+    "output_chars": 204,
+    "first_token_seconds": 0.16492435300000352,
+    "latency_seconds": 0.2611279739999759
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "key": "cc2228b6a545f5a06d53fa9c9f5ff9e93244c72305ad7d94ff14924d64f1d85b",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "resolution/outside_window",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-16",
+  "response": {
+    "text": "I’m sorry, but our policy doesn’t cover returns or refunds for items that simply don’t fit or for a change of mind. If you’d like to discuss this further with a team member, I can connect you to a person. \n\n(Handing over to a representative.)",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1459,
+      "output_tokens": 155
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 3307,
+    "output_chars": 242,
+    "first_token_seconds": 0.6293874039999992,
+    "latency_seconds": 0.750119772000005
+  }
+}

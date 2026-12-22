@@ -40,6 +40,7 @@ const STATUS_COPY: Record<TurnStatus, string> = {
   started: "Working on it…",
   thinking: "Thinking…",
   looking_up_order: "Looking up the order…",
+  searching_kb: "Searching the help centre…",
   checking_refund: "Checking the refund…",
 };
 

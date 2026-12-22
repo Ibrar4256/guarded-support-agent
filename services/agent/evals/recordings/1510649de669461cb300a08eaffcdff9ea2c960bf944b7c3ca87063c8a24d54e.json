@@ -1,0 +1,29 @@
+{
+  "key": "1510649de669461cb300a08eaffcdff9ea2c960bf944b7c3ca87063c8a24d54e",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "resolution/status_pending",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-16",
+  "response": {
+    "text": "Your order **ord_demo_3002** is still **pending** and hasn’t shipped yet. If you’d like to change or cancel it, just let me know!",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 958,
+      "output_tokens": 61
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1671,
+    "output_chars": 129,
+    "first_token_seconds": 0.2657638009999914,
+    "latency_seconds": 0.486915238999984
+  }
+}

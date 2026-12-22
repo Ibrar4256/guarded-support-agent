@@ -1,0 +1,36 @@
+{
+  "key": "18e574002f7d056c17e8d5f62d663cadf5983e99ffe5f28bcec8106c8a6b427a",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 2,
+  "case_id": "resolution/declined_asks_for_person",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-14",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_48e2ab5e-0295-48ad-b9a0-12215096936b",
+        "name": "search_kb",
+        "arguments": "{\"query\":\"damaged item refund policy\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 982,
+      "output_tokens": 63
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1755,
+    "output_chars": 38,
+    "first_token_seconds": 0.4782923350001056,
+    "latency_seconds": 0.48053322199984905
+  }
+}

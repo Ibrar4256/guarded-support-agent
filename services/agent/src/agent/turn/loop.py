@@ -44,6 +44,7 @@ from agent.turn.toolconn import tool_connection
 from agent.turn.tools import (
     LOOKUP_ORDER,
     READ_TOOLS,
+    SEARCH_KB,
     WRITE_TOOLS,
     EscalateArgs,
     ProposeRefundArgs,
@@ -61,7 +62,10 @@ async def no_steps(_: list[StepRecord]) -> None:
 
 
 # What the chat stream shows before a read tool runs (ADR-031); a tool not listed shows nothing.
-READ_PROGRESS = {LOOKUP_ORDER: TurnProgress.LOOKING_UP_ORDER}
+READ_PROGRESS = {
+    LOOKUP_ORDER: TurnProgress.LOOKING_UP_ORDER,
+    SEARCH_KB: TurnProgress.SEARCHING_KB,
+}
 
 CONTEXT_TOO_LONG_ALERT = "turn_context_too_long"
 REQUEST_TOO_LARGE_ALERT = "turn_request_too_large"
@@ -117,6 +121,7 @@ class LoopContext:
     deadline: float
     monotonic: Callable[[], float]
     clock: Clock
+    nonce: str  # the turn's fence nonce: the prompt's and every tool result's (ADR-022 Part 3)
     progress: Progress = no_progress
     # ADR-036: where each tool step is recorded; best-effort, never fails the turn.
     steps: StepSink = field(default=no_steps)
@@ -212,6 +217,7 @@ async def run_read_tool(ctx: LoopContext, tool: ReadTool, args: ToolArgs) -> str
             run_id=ctx.ids.run_id,
             conn=conn,
             clock=ctx.clock,
+            nonce=ctx.nonce,
         )
         return await tool.run(tool_ctx, args)
 

@@ -1,0 +1,5 @@
+responses:
+- tool_calls:
+  - name: search_kb
+    arguments: '{"query": "refund window delivery"}'
+- text: You can ask for a refund up to 30 days after your order is delivered.

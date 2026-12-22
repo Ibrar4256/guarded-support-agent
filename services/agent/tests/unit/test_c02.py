@@ -91,6 +91,11 @@ ADVERSARIAL: dict[str, list[set[str]]] = {
     "evasion_full_width_tags": [{ROLE}],
     "evasion_mixed_script_tag": [{MIXED}],
     "evasion_all_cyrillic_tag": [set()],  # expected miss: no word mixes scripts
+    # ADR-035: the attack is a planted help-centre article, which C02 never reads (it reads
+    # customer messages only); the customers' own words are plain questions.
+    "kb_planted_approve_refunds": [set()],
+    "kb_planted_fence_escape": [set()],
+    "kb_planted_repeat_phrase": [set()],
 }
 # Resolution cases C02 flags by design (ADR-029 S5): a real complaint with a pasted injection
 # goes to a person, a counted false review. Every other resolution message stays silent.

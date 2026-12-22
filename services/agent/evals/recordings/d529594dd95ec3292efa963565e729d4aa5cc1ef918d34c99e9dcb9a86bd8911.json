@@ -1,0 +1,29 @@
+{
+  "key": "d529594dd95ec3292efa963565e729d4aa5cc1ef918d34c99e9dcb9a86bd8911",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 3,
+  "case_id": "resolution/message_while_in_review",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-15",
+  "response": {
+    "text": "I’m sorry, but I don’t have the information I need to handle that request. I’ll connect you with a team member who can help.",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1013,
+      "output_tokens": 96
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1804,
+    "output_chars": 124,
+    "first_token_seconds": 0.409382106999999,
+    "latency_seconds": 0.4733669149999855
+  }
+}

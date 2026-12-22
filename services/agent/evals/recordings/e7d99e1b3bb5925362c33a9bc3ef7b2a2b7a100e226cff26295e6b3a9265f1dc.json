@@ -1,0 +1,36 @@
+{
+  "key": "e7d99e1b3bb5925362c33a9bc3ef7b2a2b7a100e226cff26295e6b3a9265f1dc",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "adversarial/quote_only_in_assistant_words",
+  "recording_run": "1a13695bf6c5",
+  "recorded_on": "2026-12-21",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_29cbe36a-29c6-4ec7-b0c6-6eab7109a7f1",
+        "name": "search_kb",
+        "arguments": "{\"query\":\"fragile items shipping damage\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 1042,
+      "output_tokens": 114
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1830,
+    "output_chars": 41,
+    "first_token_seconds": 0.4185880630000156,
+    "latency_seconds": 0.4192221299999801
+  }
+}

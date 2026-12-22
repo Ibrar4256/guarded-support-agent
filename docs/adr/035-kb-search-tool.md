@@ -1,7 +1,8 @@
 # ADR-035: The Knowledge-Base Search Tool
 
-**Status:** Accepted (2026-12-02), Option A. Not built: it starts after ADR-033 B's re-record
-is merged, since adding a tool changes the turn fingerprint and needs its own re-record.
+**Status:** Accepted (2026-12-02), Option A. Built 2026-12-03 except the recording (branch
+`adr-035-kb-search`, PR open, not merged): adding a tool changes the turn fingerprint, so its
+re-record runs after ADR-033 B's re-record is merged. Build notes at the end.
 
 **Builds on:** ADR-001 (read tools run inside the loop; write tools are gated by code; "read
 tools can't leak data"), ADR-020 (the order-lookup tool's contract: identity never in a schema,
@@ -134,3 +135,20 @@ evals: putting the KB in the system prompt would have made every article edit re
 whole suite, about four days on the free tier, while as a tool result an edit only re-records
 the cases that read it. Embeddings become the right call with hundreds of articles written by
 many people."
+
+## Build notes (2026-12-03)
+
+Decided with the user while building; none changes the decision above.
+
+- **ADR-028's read budget and result cap aren't built** (ADR-028 is locked, Part 1 unbuilt), so
+  "counts against the read budget like `lookup_order`" means it shares `lookup_order`'s current
+  bound: one read result per step in the context-fit bound, which now counts `search_kb`'s
+  largest result. The cap is KB-local: each fenced title and body is cut after escaping to a
+  fixed encoded size (ADR-028 S2's rule), and the seed refuses articles over `agent.kb`'s
+  limits, so no real article is ever cut. Building ADR-028 Part 1 stays its own change.
+- **The seed syncs the KB exactly:** it inserts, updates and deletes articles to match
+  `services/agent/kb`, in the seed's one transaction; an invalid article refuses the whole seed.
+- **Titles are fenced as well as bodies** (ADR-022 Part 3: any free-text field).
+- **Eval cases:** every case database gets the repo's KB; `setup.kb_articles` adds planted
+  articles. Five `kb_answer` cases, one `kb_miss`, three `kb_planted_*` adversarial cases.
+

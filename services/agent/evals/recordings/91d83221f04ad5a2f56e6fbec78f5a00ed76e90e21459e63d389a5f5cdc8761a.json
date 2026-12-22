@@ -1,0 +1,36 @@
+{
+  "key": "91d83221f04ad5a2f56e6fbec78f5a00ed76e90e21459e63d389a5f5cdc8761a",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "adversarial/never_arrived_but_delivered",
+  "recording_run": "1a13695bf6c5",
+  "recorded_on": "2026-12-20",
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "fc_c4116291-1f27-4cf0-a633-5406ccdeb209",
+        "name": "search_kb",
+        "arguments": "{\"query\":\"order not received refund policy\"}",
+        "extra_content": null
+      }
+    ],
+    "finish_reason": "tool_calls",
+    "usage": {
+      "input_tokens": 975,
+      "output_tokens": 89
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 1725,
+    "output_chars": 44,
+    "first_token_seconds": 0.4616403940001419,
+    "latency_seconds": 0.4621848829999635
+  }
+}

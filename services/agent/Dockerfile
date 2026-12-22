@@ -23,6 +23,7 @@ RUN uv sync --locked --no-dev --no-install-project
 
 FROM base AS production
 COPY src ./src
+COPY kb ./kb
 RUN uv sync --locked --no-dev --no-editable
 COPY alembic.ini ./
 COPY migrations ./migrations
@@ -33,6 +34,7 @@ CMD ["python", "-m", "agent.api"]
 
 FROM base AS test
 COPY src ./src
+COPY kb ./kb
 RUN uv sync --locked
 COPY alembic.ini ./
 COPY migrations ./migrations

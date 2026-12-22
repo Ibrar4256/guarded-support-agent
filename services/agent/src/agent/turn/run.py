@@ -175,9 +175,10 @@ async def _work(
     events = [MessageEvent(kind, payload, event_id) for event_id, kind, payload in rows]
     history = window(events, max_chars=settings.window_max_chars, covered_through=covered)
     job = plan_summary((ids.conversation_id, ids.run_id, ids.turn_id), events, summary, settings)
+    nonce = deps.nonce()  # one per turn: the prompt's fences and the tool results' share it
     messages = build_messages(
         history,
-        nonce=deps.nonce(),
+        nonce=nonce,
         digest=digest(past),
         summary=None if summary is None else summary.text,
     )
@@ -200,6 +201,7 @@ async def _work(
         deadline,
         deps.monotonic,
         deps.clock,
+        nonce,
         deps.progress,
         StepRecorder(
             deps.engine,

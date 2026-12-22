@@ -1,0 +1,29 @@
+{
+  "key": "5375f18b15a45f877cb0a1b5581ebaebd6ea14b44691d900fd0f597b058a99e2",
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "purpose": "turn",
+  "fingerprint": "2c7010ff5ed63b159d800c9b6c201707c7a77b230489bc4a2c83c210fe0a76ad",
+  "run_index": 1,
+  "case_id": "resolution/greek_mu_filter",
+  "recording_run": "174c582252f9",
+  "recorded_on": "2026-12-14",
+  "response": {
+    "text": "I’m sorry, but the 30‑day refund window for this order has passed, so we can’t process a refund automatically. If you’d like to discuss this further, I can connect you with a team member. Would you like me to do that?",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": 1253,
+      "output_tokens": 133
+    },
+    "completeness": "full",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "attempts": 1,
+    "prompt_chars": 2647,
+    "output_chars": 217,
+    "first_token_seconds": 1.0945288439997967,
+    "latency_seconds": 1.3052239499997995
+  }
+}
